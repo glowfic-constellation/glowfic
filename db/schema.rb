@@ -500,6 +500,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
     t.string "type"
     t.text "description"
     t.boolean "owned", default: false
+    t.boolean "joinable", default: false, null: false
     t.index ["name"], name: "index_tags_on_name"
     t.index ["type"], name: "index_tags_on_type"
   end
