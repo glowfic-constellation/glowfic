@@ -7,7 +7,7 @@ class PostsController < WritableController
   CONTENT_PARAMS = %w(content character_id icon_id character_alias_id editor_mode).freeze
 
   # Post search parameters that change the query, recorded by name for monitoring (see record_search_shape).
-  SEARCH_FILTERS = %i(subject abbrev exact board_id exclude_board_ids setting_id completed author_id character_id hide_ignored show_blocked).freeze
+  SEARCH_FILTERS = %i(subject abbrev exact board_id exclude_board_ids setting_id access_circle_id completed author_id character_id hide_ignored show_blocked).freeze
 
   before_action :login_required, except: [:index, :show, :history, :warnings, :search, :stats]
   before_action :readonly_forbidden, only: [:owed]
@@ -292,6 +292,7 @@ class PostsController < WritableController
     @setting = Setting.where(id: params[:setting_id]) if params[:setting_id].present?
     @character = Character.where(id: params[:character_id]) if params[:character_id].present?
     @user = User.active.full.where(id: params[:author_id]).ordered if params[:author_id].present?
+    @access_circle = AccessCircle.attachable_by(current_user).where(id: params[:access_circle_id]) if params[:access_circle_id].present?
 
     no_tests = true
     if params[:board_id].present?
@@ -308,6 +309,10 @@ class PostsController < WritableController
     @search_results = @search_results.where(board_id: params[:board_id]) if params[:board_id].present?
     @search_results = @search_results.where.not(board_id: params[:exclude_board_ids]) if params[:exclude_board_ids].present?
     @search_results = @search_results.where(id: Setting.find(params[:setting_id]).post_tags.pluck(:post_id)) if params[:setting_id].present?
+    if params[:access_circle_id].present?
+      circle = AccessCircle.attachable_by(current_user).find_by(id: params[:access_circle_id])
+      @search_results = circle ? @search_results.where(id: circle.post_tags.pluck(:post_id)) : @search_results.none
+    end
     subject = params[:subject].to_s.strip
     if subject.present?
       if params[:abbrev].present?
