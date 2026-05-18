@@ -515,6 +515,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
     t.index ["user_id"], name: "index_templates_on_user_id"
   end
 
+  create_table "user_default_access_circles", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "tag_id", null: false
+    t.datetime "created_at"
+    t.datetime "updated_at"
+    t.index ["user_id", "tag_id"], name: "index_user_default_access_circles_on_user_id_and_tag_id", unique: true
+    t.index ["user_id"], name: "index_user_default_access_circles_on_user_id"
+  end
+
   create_table "user_tags", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "tag_id", null: false
