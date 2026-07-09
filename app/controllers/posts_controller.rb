@@ -109,6 +109,7 @@ class PostsController < WritableController
       user: current_user,
       authors_locked: true,
       editor_mode: Writable.editor_mode_or_nil(current_user.default_editor),
+      privacy: current_user.default_privacy,
     )
     @post.board_id = params[:board_id]
     @post.section_id = params[:section_id]

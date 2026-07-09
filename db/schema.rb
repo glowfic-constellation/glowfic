@@ -562,6 +562,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
     t.boolean "default_hide_add_bookmark_button", default: false
     t.boolean "moiety_colors_unread", default: false
     t.integer "notifications_per_page", default: 25
+    t.integer "default_privacy", default: 0, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
