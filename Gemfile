@@ -28,6 +28,8 @@ gem 'dartsass-sprockets'
 gem 'doorkeeper', '~> 5.9'
 gem 'doorkeeper-openid_connect', '~> 2.1'
 gem 'exception_notification'
+gem 'fast_gettext', '~> 4.1'
+gem 'gettext_i18n_rails', '~> 2.2'
 gem 'gon', '~> 8.0'
 gem 'haml-rails'
 gem 'httparty'
@@ -68,6 +70,8 @@ end
 
 group :development do
   gem "brakeman", '~> 8.1.1', require: false
+  # provides the `rake gettext:find` / `gettext:pack` tooling used to maintain locale/*.po
+  gem 'gettext', '~> 3.5', require: false
   gem 'haml_lint', '~> 0.78.0', require: false
   gem 'listen'
   gem 'memory_profiler'

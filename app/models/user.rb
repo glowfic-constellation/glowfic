@@ -54,10 +54,11 @@ class User < ApplicationRecord
   validates :moiety, format: { with: /\A([0-9A-F]{3}){0,2}\z/i }, length: { maximum: 255 }
   validates :moiety_name, length: { maximum: 255 }
   validates :profile_editor_mode, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true
-  # only checked on change so users with an invalid stored value can still save other settings
+  validates :locale, :content_language, inclusion: { in: Glowfic::Locales::CODES }, allow_nil: true
   # the privacy new posts start with; same values as a post's privacy (Concealable)
   enum :default_privacy, Concealable::PRIVACY_VALUES, prefix: true
 
+  # only checked on change so users with an invalid stored value can still save other settings
   validates :default_editor, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true, if: :default_editor_changed?
   validates :password, :password_confirmation, presence: { if: :validate_password? }
   validate :username_not_reserved
@@ -82,6 +83,20 @@ class User < ApplicationRecord
 
   def bcrypt_hash?
     crypted.to_s.start_with?('$2')
+  end
+
+  # The interface language to actually use. Only languages the interface has really
+  # been translated into count, so retiring a locale/*.po doesn't strand the users who
+  # had picked it — they fall back to the browser/default chain instead.
+  def ui_locale
+    return nil if locale.blank?
+    locale if Glowfic::Locales.ui_codes.include?(locale)
+  end
+
+  # The language this user writes in. Seeds the editor's language buttons and the
+  # default row in the tag translation editor.
+  def writing_language
+    content_language.presence || Glowfic::Locales::DEFAULT
   end
 
   def gon_attributes

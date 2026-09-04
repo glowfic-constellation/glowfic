@@ -105,7 +105,8 @@ class TagsController < ApplicationController
   end
 
   def build_editor
-    return unless @tag.is_a?(Setting)
+    # Every tag type gets the editor JS now, since the translation rows are common to all
+    # of them; the setting-specific parts of it check for their own fields before running.
     use_javascript('tags/edit')
   end
 
@@ -132,8 +133,8 @@ class TagsController < ApplicationController
 
   def permitted_params
     # :type is deliberately not permitted: it is the STI column, and the editor has no field for it.
-    permitted = [:description, :owned]
-    permitted.insert(0, :name, :user_id) if current_user.admin? || @tag.user == current_user
+    permitted = [:description, :owned, { tag_translations_attributes: [:id, :locale, :name, :description, :_destroy] }]
+    permitted.insert(0, :name, :user_id, :locale) if current_user.admin? || @tag.user == current_user
     params.fetch(:tag, {}).permit(permitted)
   end
 end

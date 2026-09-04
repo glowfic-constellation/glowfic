@@ -178,6 +178,9 @@ GEM
     factory_bot_rails (6.5.1)
       factory_bot (~> 6.5)
       railties (>= 6.1.0)
+    fast_gettext (4.4.0)
+      prime
+      racc
     ffi (1.17.4)
     ffi (1.17.4-aarch64-linux-gnu)
     ffi (1.17.4-aarch64-linux-musl)
@@ -187,6 +190,16 @@ GEM
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
+    fiddle (1.1.8)
+    forwardable (1.4.0)
+    gettext (3.5.2)
+      erubi
+      locale (>= 2.0.5)
+      prime
+      racc
+      text (>= 1.3.0)
+    gettext_i18n_rails (2.4.0)
+      fast_gettext (>= 0.9.0)
     globalid (1.4.0)
       activesupport (>= 6.1)
     gon (8.0.0)
@@ -264,6 +277,8 @@ GEM
       logger
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
+    locale (2.1.5)
+      fiddle
     logger (1.7.0)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -343,6 +358,9 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
+    prime (0.1.4)
+      forwardable
+      singleton
     prism (2.1.0)
     prism (2.1.0-aarch64-linux-gnu)
     prism (2.1.0-aarch64-linux-musl)
@@ -557,6 +575,7 @@ GEM
       rack-protection (= 4.2.2)
       rack-session (>= 2.0.0, < 3)
       tilt (~> 2.0)
+    singleton (0.3.0)
     sprockets (4.4.1)
       concurrent-ruby (~> 1.1)
       logger
@@ -573,6 +592,7 @@ GEM
       logger
     test-unit (3.7.9)
       power_assert
+    text (1.3.1)
     thor (1.5.0)
     tilt (2.9.0)
     timecop (0.9.11)
@@ -638,6 +658,9 @@ DEPENDENCIES
   dotenv
   exception_notification
   factory_bot_rails
+  fast_gettext (~> 4.1)
+  gettext (~> 3.5)
+  gettext_i18n_rails (~> 2.2)
   gon (~> 8.0)
   haml-rails
   haml_lint (~> 0.78.0)

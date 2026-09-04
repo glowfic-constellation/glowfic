@@ -312,6 +312,27 @@ div.post-subheader { width: 100%; }
   background-repeat: no-repeat;
 }
 
+/* The language wrapper controls for the HTML and Markdown editors; the Rich Text editor
+   has the equivalent in its own toolbar, so this is hidden while that one is selected. */
+#editor-language-bar {
+  margin: 5px 10px 5px 0;
+
+  &:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 5px;
+  }
+
+  .details {
+    flex-basis: 100%;
+    margin-top: 2px;
+  }
+
+  // forms without a column of field labels to line up with
+  &.unaligned label { min-width: 0; }
+}
+
 #post-editor { position: relative; }
 
 #post_form {
