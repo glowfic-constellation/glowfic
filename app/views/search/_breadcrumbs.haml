@@ -2,19 +2,19 @@
 
 - content_for :breadcrumbs do
   %b
-    Search:
-    = link_to_unless_current "Posts", search_posts_path
+    = _("Search:")
+    = link_to_unless_current _("Posts"), search_posts_path
     |
-    = link_to_unless_current "Replies", search_replies_path
+    = link_to_unless_current _("Replies"), search_replies_path
     |
-    = link_to_unless_current "Bookmarks", search_bookmarks_path
+    = link_to_unless_current _("Bookmarks"), search_bookmarks_path
     |
-    = link_to_unless_current "Characters", search_characters_path
+    = link_to_unless_current _("Characters"), search_characters_path
     |
-    = link_to_unless_current "Templates", search_templates_path
+    = link_to_unless_current _("Templates"), search_templates_path
     |
-    = link_to_unless_current "Galleries", search_galleries_path
+    = link_to_unless_current _("Galleries"), search_galleries_path
     |
-    = link_to_unless_current "Users", search_users_path
+    = link_to_unless_current _("Users"), search_users_path
     |
-    = link_to_unless_current "Continuities", search_continuities_path
+    = link_to_unless_current _("Continuities"), search_continuities_path

@@ -3,25 +3,25 @@
 = form_for post, html: { id: 'post_form' } do |f|
   - content_for :form do
     - unless post.id.present? && !post.editable_by?(current_user)
-      %button.view-button#rtf{type: 'button', class: ('selected' if @post.editor_mode == 'rtf')} Rich Text
-      %button.view-button#md{type: 'button', class: ('selected' if @post.editor_mode == 'md')} Markdown
-      %button.view-button#html{type: 'button', class: ('selected' if @post.editor_mode == 'html')} HTML
-      %button.view-button#editor-help{type: 'button', title: 'Help'} ?
-    = f.label :subject, 'Subject:'
-    = f.text_field :subject, placeholder: 'Subject'
+      %button.view-button#rtf{type: 'button', class: ('selected' if @post.editor_mode == 'rtf')}= _("Rich Text")
+      %button.view-button#md{type: 'button', class: ('selected' if @post.editor_mode == 'md')}= _("Markdown")
+      %button.view-button#html{type: 'button', class: ('selected' if @post.editor_mode == 'html')}= _("HTML")
+      %button.view-button#editor-help{type: 'button', title: _("Help")} ?
+    = f.label :subject, _("Subject:")
+    = f.text_field :subject, placeholder: _("Subject")
     %br
-    = f.label :description, 'Description:'
-    = f.text_field :description, placeholder: 'Description'
-    .details (Optional: describe the thread's setting and major players, e.g. A Bell and Vorkosigans in Chronicle)
+    = f.label :description, _("Description:")
+    = f.text_field :description, placeholder: _("Description")
+    .details= _("(Optional: describe the thread's setting and major players, e.g. A Bell and Vorkosigans in Chronicle)")
     - unless post.id.present? && !post.editable_by?(current_user)
       %br
       = render 'writable/language_bar'
       #post-form-wrapper
         = f.text_area :content, class: 'tinymce'
         - unless current_user.id == post.user_id
-          %b= f.label :audit_comment, 'Moderator note'
+          %b= f.label :audit_comment, _("Moderator note")
           %br
-          = f.text_area :audit_comment, placeholder: 'Explain reason for moderation here', class: 'mod'
+          = f.text_area :audit_comment, placeholder: _("Explain reason for moderation here"), class: 'mod'
           %br
         = f.hidden_field :character_id, id: 'reply_character_id'
         = f.hidden_field :icon_id, id: 'reply_icon_id'
@@ -33,65 +33,65 @@
       = render 'writable/editor_help', editor_location: 'post'
   - content_for :buttons do
     - if post.id.present? && !post.editable_by?(current_user)
-      = submit_tag 'Save', class: 'button', id: 'submit_button', data: { disable_with: 'Saving...' }
+      = submit_tag _("Save"), class: 'button', id: 'submit_button', data: { disable_with: _("Saving...") }
     - else
-      = submit_tag (post.new_record? ? 'Post' : 'Save'), class: 'button', id: 'submit_button', data: { disable_with: 'Saving...' }
-      = submit_tag "Preview", class: 'button', id: 'preview_button', name: 'button_preview', data: { disable_with: 'Previewing...' }
+      = submit_tag (post.new_record? ? 'Post' : 'Save'), class: 'button', id: 'submit_button', data: { disable_with: _("Saving...") }
+      = submit_tag _("Preview"), class: 'button', id: 'preview_button', name: 'button_preview', data: { disable_with: _("Previewing...") }
       - unless post.new_record?
-        %label.vmid{title: "A minor edit will not update the post's last-updated time or bump it in recently-updated listings."}
+        %label.vmid{title: _("A minor edit will not update the post's last-updated time or bump it in recently-updated listings.")}
           = check_box_tag :minor, '1', false, class: 'vmid'
-          Minor edit
+          = _("Minor edit")
 
-  .subber Metadata
+  .subber= _("Metadata")
   .even
-    = f.label :board_id, 'Continuity:'
+    = f.label :board_id, _("Continuity:")
     = f.select :board_id, options_from_collection_for_select(allowed_boards(post, current_user), :id, :name, post.board_id)
     %br
     #section{class: ('hidden' unless post.board&.board_sections&.exists?)}
-      = f.label :section_id, 'Continuity section:'
-      = f.select :section_id, options_from_collection_for_select(BoardSection.where(board_id: post.board_id).ordered, :id, :name, post.section_id), include_blank: '— Choose Section —'
-    = f.label :privacy, 'Privacy:'
+      = f.label :section_id, _("Continuity section:")
+      = f.select :section_id, options_from_collection_for_select(BoardSection.where(board_id: post.board_id).ordered, :id, :name, post.section_id), include_blank: _("— Choose Section —")
+    = f.label :privacy, _("Privacy:")
     = f.select :privacy, options_from_collection_for_select(post_privacy_settings.to_a, :second, :first, post.privacy)
     #access_list
-      = f.label :viewer_ids, '&#8627; Who can view this post? '.html_safe
+      = f.label :viewer_ids, _("↳ Who can view this post? ").html_safe
       = f.collection_select(:viewer_ids, User.active.where.not(id: post.user_id).ordered,
         :id, :username, { selected: @viewer_ids.nil? ? post.viewer_ids : @viewer_ids }, { multiple: true })
     = hidden_field_tag :allow_privacy, @allow_privacy
 
     #current_authors
-      = f.label :joined_author_ids, 'Current authors:'
+      = f.label :joined_author_ids, _("Current authors:")
       - if post.persisted?
         - authors = post.joined_authors.ordered
         = safe_join(authors.map { |author| user_link(author) }, ', ')
       - else
         = user_link(current_user)
 
-    %div{title: 'Invite users to be authors in this post. Once they post, they will be removed from this section and moved to a Current Authors section. Invited authors will have this post show on their Replies Owed page, even if they have not yet joined the post. If the post is locked, invited users will have permission to reply. This field will not override privacy settings. You are automatically added as an author when you create a new post.'}
-      = f.label :unjoined_author_ids, 'Invite coauthors:'
+    %div{title: _("Invite users to be authors in this post. Once they post, they will be removed from this section and moved to a Current Authors section. Invited authors will have this post show on their Replies Owed page, even if they have not yet joined the post. If the post is locked, invited users will have permission to reply. This field will not override privacy settings. You are automatically added as an author when you create a new post.")}
+      = f.label :unjoined_author_ids, _("Invite coauthors:")
       = f.collection_select(:unjoined_author_ids, @permitted_authors, :id, :username, { selected: @author_ids }, { multiple: true })
 
-    %div{title: 'If a post is locked, it doesn\'t accept new authors. Current or invited authors can still reply.'}
-      = f.label :authors_locked, 'Lock post to authors?'
+    %div{title: _("If a post is locked, it doesn't accept new authors. Current or invited authors can still reply.")}
+      = f.label :authors_locked, _("Lock post to authors?")
       = f.check_box :authors_locked, class: 'vmid', checked: @authors_from_board || @post.authors_locked
-      = f.label :authors_locked, 'Only allow current or invited authors to reply to this post', class: 'vmid'
+      = f.label :authors_locked, _("Only allow current or invited authors to reply to this post"), class: 'vmid'
 
-    = f.label :setting_ids, 'Setting:'
+    = f.label :setting_ids, _("Setting:")
     = tag_select(post, f, :settings)
     %br
-    = f.label :content_warning_ids, 'Content Warnings:'
+    = f.label :content_warning_ids, _("Content Warnings:")
     = tag_select(post, f, :content_warnings)
     %br
-    = f.label :label_ids, 'Labels:'
+    = f.label :label_ids, _("Labels:")
     = tag_select(post, f, :labels)
 
   - if !post.persisted? || post.author_ids.include?(current_user.id)
-    #post-notes.subber Notes
+    #post-notes.subber= _("Notes")
     .even
-      .details Notes written here are visible only to you. They will be displayed by the New Reply form.
+      .details= _("Notes written here are visible only to you. They will be displayed by the New Reply form.")
       %br
       = f.text_area :private_note, value: params[:post].try(:[], :private_note) || post.author_for(current_user)&.private_note, 'aria-labelledby': 'post-notes'
 
-  .subber Content
+  .subber= _("Content")
   - if post.id.present? && !post.editable_by?(current_user)
     #post-editor.padding-10= yield :form
     .subber.centered= yield :buttons

@@ -1,11 +1,11 @@
 - content_for :breadcrumbs do
-  = link_to 'OAuth Applications', oauth_clients_path
+  = link_to _("OAuth Applications"), oauth_clients_path
   &raquo;
   = link_to @application.name_was, oauth_client_path(@application)
   &raquo;
-  %b Edit
+  %b= _("Edit")
 
 = form_with model: @application, scope: :application, url: oauth_client_path(@application), method: :patch do |f|
   .form-table
-    .editor-title Edit Application
+    .editor-title= _("Edit Application")
     = render 'editor', f: f

@@ -2,10 +2,10 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Index Name"
+  .even= f.text_field :name, placeholder: _("Index Name")
 %div
-  .sub Owner
-  .odd= @index.user.deleted? ? '(deleted user)' : @index.user.username
+  .sub= _("Owner")
+  .odd= @index.user.deleted? ? _("(deleted user)") : @index.user.username
 -# other editors of an open index can't hide it or lock it (IndexesController#permitted_params)
 - if @index.new_record? || @index.managed_by?(current_user)
   %div
@@ -13,13 +13,13 @@
     .even
       = f.select :privacy, options_from_collection_for_select(index_privacy_settings.to_a, :second, :first, @index.privacy)
   %div
-    .sub.vtop Editors
+    .sub.vtop= _("Editors")
     .odd.radio-fields
       = f.radio_button :authors_locked, true, class: 'checkbox'
-      = f.label :authors_locked, 'Just me', value: true
+      = f.label :authors_locked, _("Just me"), value: true
       = f.radio_button :authors_locked, false, class: 'checkbox'
-      = f.label :authors_locked, 'Any Constellation user', value: false
+      = f.label :authors_locked, _("Any Constellation user"), value: false
 %div
   .sub.vtop= f.label :description
   .even= f.text_area :description
-.form-table-ender= submit_tag "Save", class: 'button'
+.form-table-ender= submit_tag _("Save"), class: 'button'

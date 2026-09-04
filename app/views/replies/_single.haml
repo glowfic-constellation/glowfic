@@ -13,7 +13,7 @@
     = render 'replies/permalink_read_notice', reply: reply, post: @post
   - if reply == @unread
     .unread-marker-container
-      %a#unread.unread-marker First unread marker
+      %a#unread.unread-marker= _("First unread marker")
   .padding-10
     .post-info-box
       - if reply.icon_id && reply.keyword
@@ -26,7 +26,7 @@
             - if reply.name
               = link_to reply.name, character_path(reply.character_id)
             - else
-              [Deleted]
+              = _("[Deleted]")
           - if reply.screenname
             .post-screenname= breakable_text(reply.screenname)
         - else
@@ -39,36 +39,35 @@
             -# Show the Split button when Split UI is enabled, the reply is a Reply, and the current user is an author of the thread
             -# But don't show any buttons on a post when the Split UI is enabled
             = link_to split_post_path(@post, reply_id: reply.id) do
-              = image_tag "icons/cut_red.png".freeze, title: 'Split Post Here'.freeze, alt: 'Split Post Here'.freeze
+              = image_tag "icons/cut_red.png".freeze, title: _("Split Post Here").freeze, alt: _("Split Post Here").freeze
         - else
           = link_to post_or_reply_link(reply), rel: 'alternate'.freeze do
-            = image_tag "icons/link.png".freeze, title: 'Permalink'.freeze, alt: 'Permalink'.freeze
+            = image_tag "icons/link.png".freeze, title: _("Permalink").freeze, alt: _("Permalink").freeze
           - if !current_user.try(:default_hide_edit_delete_buttons) || params[:show_all_reply_buttons] == "true"
             - if reply.editable_by?(current_user) || (reply.is_a?(Post) && reply.metadata_editable_by?(current_user))
               = link_to path_for(reply, 'edit_%s') do
-                = image_tag "icons/pencil.png".freeze, title: 'Edit'.freeze, alt: 'Edit'.freeze
+                = image_tag "icons/pencil.png".freeze, title: _("Edit").freeze, alt: _("Edit").freeze
             - if reply.deletable_by?(current_user)
-              = link_to path_for(reply, '%s'), method: :delete, data: { confirm: "Are you sure you wish to delete this #{reply.class.to_s.downcase}?" } do
-                = image_tag "icons/cross.png".freeze, title: 'Delete'.freeze, alt: 'Delete'.freeze
+              = link_to path_for(reply, '%s'), method: :delete, data: { confirm: format(_("Are you sure you wish to delete this %{class}?"), class: reply.class.to_s.downcase) } do
+                = image_tag "icons/cross.png".freeze, title: _("Delete").freeze, alt: _("Delete").freeze
           - if reply.is_a?(Reply) && logged_in?
             - if !current_user.try(:default_hide_add_bookmark_button) || params[:show_all_reply_buttons] == "true"
               - if (bookmark_id = @reply_bookmarks[reply.id])
                 = link_to bookmark_path(bookmark_id), method: :delete do
-                  = image_tag "icons/bookmark_delete.png".freeze, title: 'Remove Bookmark'.freeze, alt: 'Remove Bookmark'.freeze
+                  = image_tag "icons/bookmark_delete.png".freeze, title: _("Remove Bookmark").freeze, alt: _("Remove Bookmark").freeze
               - else
                 = link_to bookmarks_path(at_id: reply.id), method: :post do
-                  = image_tag "icons/bookmark.png".freeze, title: 'Add Bookmark'.freeze, alt: 'Add Bookmark'.freeze
+                  = image_tag "icons/bookmark.png".freeze, title: _("Add Bookmark").freeze, alt: _("Add Bookmark").freeze
             = link_to post_path(@post, unread: true, at_id: reply.id), method: :put do
-              = image_tag "icons/eye.png".freeze, title: 'Mark Unread Here'.freeze, alt: 'Mark Unread Here'.freeze
+              = image_tag "icons/eye.png".freeze, title: _("Mark Unread Here"), alt: _("Mark Unread Here")
     .post-content= written_content(reply)
   .post-footer
     - unless hide_footer
       .right-align>
         .padding-5>
           - if reply.created_at
-            = precede 'Posted '.freeze do
-              %span.post-posted=pretty_time(reply.created_at)
+            = safe_format(_("Posted %{time}"), time: tag.span(pretty_time(reply.created_at), class: 'post-posted'))
           - if has_edit_audits?(@audits, reply)
-            = surround ' | Updated '.freeze, ' | '.freeze do
-              %span.post-updated=pretty_time(reply.last_updated)
-            = link_to 'See History'.freeze, path_for(reply, 'history_%s'), class: 'post-history'.freeze
+            = surround ' | '.freeze do
+              = safe_format(_("Updated %{time}"), time: tag.span(pretty_time(reply.last_updated), class: 'post-updated'))
+            = link_to _("See History").freeze, path_for(reply, 'history_%s'), class: 'post-history'.freeze

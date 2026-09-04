@@ -14,3 +14,2452 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "# of Icons"
+msgstr ""
+
+msgid "%d of %d"
+msgstr ""
+
+msgid "%{application} by %{user}"
+msgstr ""
+
+msgid "%{application} registered by %{user}"
+msgstr ""
+
+msgid "%{count} result"
+msgid_plural "%{count} results"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%{subject} | Glowfic Constellation"
+msgstr ""
+
+msgid "%{time} by %{user}"
+msgstr ""
+
+msgid "%{type}: %{tag}"
+msgstr ""
+
+msgid "%{username}'s Characters"
+msgstr ""
+
+msgid "%{username}'s Continuities"
+msgstr ""
+
+msgid "%{username}'s Galleries"
+msgstr ""
+
+msgid "%{username}'s NPCs"
+msgstr ""
+
+msgid "(%{count} Galleries)"
+msgstr ""
+
+msgid "(%{num_in_thread})"
+msgstr ""
+
+msgid "(If you don't know what this is, please leave it blank!)"
+msgstr ""
+
+msgid "(Incomplete)"
+msgstr ""
+
+msgid "(NPC)"
+msgstr ""
+
+msgid "(Optional: describe the thread's setting and major players, e.g. A Bell and Vorkosigans in Chronicle)"
+msgstr ""
+
+msgid "(Original)"
+msgstr ""
+
+msgid "(Unnamed)"
+msgstr ""
+
+msgid "(You haven't written a note yet!)"
+msgstr ""
+
+msgid "(Your profile is empty.)"
+msgstr ""
+
+msgid "(deleted user)"
+msgstr ""
+
+msgid "(invited)"
+msgstr ""
+
+msgid "*If none are selected, replaces all uses*"
+msgstr ""
+
+msgid "*This does NOT replace icons*"
+msgstr ""
+
+msgid "+ Add Icons"
+msgstr ""
+
+msgid "+ Add Post to Index"
+msgstr ""
+
+msgid "+ Add Post to Section"
+msgstr ""
+
+msgid "+ Block User"
+msgstr ""
+
+msgid "+ Join Thread"
+msgstr ""
+
+msgid "+ New Alias"
+msgstr ""
+
+msgid "+ New Character"
+msgstr ""
+
+msgid "+ New Continuity"
+msgstr ""
+
+msgid "+ New Gallery"
+msgstr ""
+
+msgid "+ New Index"
+msgstr ""
+
+msgid "+ New Instance"
+msgstr ""
+
+msgid "+ New News Post"
+msgstr ""
+
+msgid "+ New Post"
+msgstr ""
+
+msgid "+ New Section"
+msgstr ""
+
+msgid "+ New Template"
+msgstr ""
+
+msgid "+ Register Application"
+msgstr ""
+
+msgid "+ Show First Post"
+msgstr ""
+
+msgid "+ Write Message"
+msgstr ""
+
+msgid "- Remove selected icons from gallery"
+msgstr ""
+
+msgid "... and %{per_page} more ..."
+msgstr ""
+
+msgid "< Newer"
+msgstr ""
+
+msgid "A minor edit will not bump the post in recently-updated listings or mark it unread for readers."
+msgstr ""
+
+msgid "A minor edit will not update the post's last-updated time or bump it in recently-updated listings."
+msgstr ""
+
+msgid "Abandoned"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+msgid "Acronym"
+msgstr ""
+
+msgid "Add Bookmark"
+msgstr ""
+
+msgid "Add Existing"
+msgstr ""
+
+msgid "Add Existing Icons to Gallery: %{name}"
+msgstr ""
+
+msgid "Add Existing Icons »"
+msgstr ""
+
+msgid "Add Icons"
+msgstr ""
+
+msgid "Add Icons to Gallery"
+msgstr ""
+
+msgid "Add More Replies"
+msgstr ""
+
+msgid "Add New"
+msgstr ""
+
+msgid "Add New Icons"
+msgstr ""
+
+msgid "Add New Icons to Gallery: %{Galleryless}"
+msgstr ""
+
+msgid "Add New Icons »"
+msgstr ""
+
+msgid "Add Post"
+msgstr ""
+
+msgid "Add Post to Index"
+msgstr ""
+
+msgid "Add Row"
+msgstr ""
+
+msgid "Add translation"
+msgstr ""
+
+msgid "Adding multiple replies"
+msgstr ""
+
+msgid "Adding..."
+msgstr ""
+
+msgid "Additionally, any threads not locked to their authors will not be covered by post blocking."
+msgstr ""
+
+msgid "Admin Tools"
+msgstr ""
+
+msgid "Alias"
+msgstr ""
+
+msgid "Aliases"
+msgstr ""
+
+msgid "Aliases and Pseudonyms"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All Characters"
+msgstr ""
+
+msgid "All Posts"
+msgstr ""
+
+msgid "All Threads With Replies Owed Disabled"
+msgstr ""
+
+msgid "All Threads »"
+msgstr ""
+
+msgid "All Today"
+msgstr ""
+
+msgid "All search terms are too common to search for (%{words}). Add a less common word."
+msgstr ""
+
+msgid "All search terms were too common for full-text search (%{words}). Falling back to exact string matching."
+msgstr ""
+
+msgid "Allowed attributes (by tag):"
+msgstr ""
+
+msgid "Allowed tags:"
+msgstr ""
+
+msgid "Alternatively, you can use the keyword dropdown box to select an icon."
+msgstr ""
+
+msgid "Any Constellation user"
+msgstr ""
+
+msgid "Anyone"
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "Application name"
+msgstr ""
+
+msgid "Applications"
+msgstr ""
+
+msgid "Are you sure you want to delete %{application}? Every user's access through it will be revoked."
+msgstr ""
+
+msgid "Are you sure you want to delete %{char_name}?"
+msgstr ""
+
+msgid "Are you sure you want to delete %{name}?"
+msgstr ""
+
+msgid "Are you sure you want to delete %{tag}?"
+msgstr ""
+
+msgid "Are you sure you want to delete these messages?"
+msgstr ""
+
+msgid "Are you sure you want to delete these notifications?"
+msgstr ""
+
+msgid "Are you sure you want to delete this alias?"
+msgstr ""
+
+msgid "Are you sure you want to delete this character?"
+msgstr ""
+
+msgid "Are you sure you want to delete this continuity?"
+msgstr ""
+
+msgid "Are you sure you want to delete this gallery? (This will not delete the icons.)"
+msgstr ""
+
+msgid "Are you sure you want to delete this icon?"
+msgstr ""
+
+msgid "Are you sure you want to delete this index?"
+msgstr ""
+
+msgid "Are you sure you want to delete this section?"
+msgstr ""
+
+msgid "Are you sure you want to delete this tag?"
+msgstr ""
+
+msgid "Are you sure you want to delete this template?"
+msgstr ""
+
+msgid "Are you sure you want to duplicate this character?"
+msgstr ""
+
+msgid "Are you sure you want to mark your reading position here?"
+msgstr ""
+
+msgid "Are you sure you want to remove %{subject} from this index?"
+msgstr ""
+
+msgid "Are you sure you want to unblock %{username}?"
+msgstr ""
+
+msgid "Are you sure you wish to delete this %{class}?"
+msgstr ""
+
+msgid "Are you sure you wish to delete this news post?"
+msgstr ""
+
+msgid "Are you sure? %{application} will no longer be able to act as you."
+msgstr ""
+
+msgid "Are you sure? The current secret will stop working immediately."
+msgstr ""
+
+msgid "Are you sure? These icons will be gone from the site!"
+msgstr ""
+
+msgid "Are you sure? You will not see content warnings again until you restart your browser!"
+msgstr ""
+
+msgid "Audience"
+msgstr ""
+
+msgid "Author"
+msgstr ""
+
+msgid "Author Profile"
+msgstr ""
+
+msgid "Author profile"
+msgstr ""
+
+msgid "Author warnings"
+msgstr ""
+
+msgid "Authorization Error"
+msgstr ""
+
+msgid "Authorize"
+msgstr ""
+
+msgid "Authorize Application"
+msgstr ""
+
+msgid "Authorize URL"
+msgstr ""
+
+msgid "Authorized Applications"
+msgstr ""
+
+msgid "Authors"
+msgstr ""
+
+msgid "Automatic (browser setting)"
+msgstr ""
+
+msgid "Avatar"
+msgstr ""
+
+msgid "Back to Top"
+msgstr ""
+
+msgid "Best match"
+msgstr ""
+
+msgid "Beware:"
+msgstr ""
+
+msgid "Block User"
+msgstr ""
+
+msgid "Block on %{username}"
+msgstr ""
+
+msgid "Blocked Interaction"
+msgstr ""
+
+msgid "Blocked User"
+msgstr ""
+
+msgid "Blocks"
+msgstr ""
+
+msgid "Bookmark Name"
+msgstr ""
+
+msgid "Bookmarks"
+msgstr ""
+
+msgid "Cameo Continuities"
+msgstr ""
+
+msgid "Cameos"
+msgstr ""
+
+msgid "Can the application keep its secret private? (Uncheck for mobile and in-browser apps.)"
+msgstr ""
+
+msgid "Captcha"
+msgstr ""
+
+msgid "Change Password"
+msgstr ""
+
+msgid "Changed from"
+msgstr ""
+
+msgid "Character"
+msgstr ""
+
+msgid "Character Group:"
+msgstr ""
+
+msgid "Character Ids"
+msgstr ""
+
+msgid "Character Name"
+msgstr ""
+
+msgid "Character Quick Switcher"
+msgstr ""
+
+msgid "Character Relocate"
+msgstr ""
+
+msgid "Character Relocator"
+msgstr ""
+
+msgid "Character Tools"
+msgstr ""
+
+msgid "Characters"
+msgstr ""
+
+msgid "Characters Tagged: %{tag}"
+msgstr ""
+
+msgid "Choose Alias"
+msgstr ""
+
+msgid "Choose Character"
+msgstr ""
+
+msgid "Choose NPC"
+msgstr ""
+
+msgid "Click icons to select, then press Add Icons to Gallery at the bottom."
+msgstr ""
+
+msgid "Click to collapse"
+msgstr ""
+
+msgid "Clicking these boxes allows you to switch back between them more easily, or to your default user account."
+msgstr ""
+
+msgid "Client ID"
+msgstr ""
+
+msgid "Client Secret"
+msgstr ""
+
+msgid "Cluster"
+msgstr ""
+
+msgid "Coauthors"
+msgstr ""
+
+msgid "Comma-separated list"
+msgstr ""
+
+msgid "Complete"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Completed Only"
+msgstr ""
+
+msgid "Completed Posts"
+msgstr ""
+
+msgid "Compose New Message"
+msgstr ""
+
+msgid "Condensed"
+msgstr ""
+
+msgid "Confidential"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Confirm Password"
+msgstr ""
+
+msgid "Contact Us"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Content Warning"
+msgstr ""
+
+msgid "Content Warning: "
+msgstr ""
+
+msgid "Content Warnings"
+msgstr ""
+
+msgid "Content Warnings:"
+msgstr ""
+
+msgid "Continuities"
+msgstr ""
+
+msgid "Continuity"
+msgstr ""
+
+msgid "Continuity Name"
+msgstr ""
+
+msgid "Continuity section:"
+msgstr ""
+
+msgid "Continuity:"
+msgstr ""
+
+msgid "Contribute"
+msgstr ""
+
+msgid "Contribute to the Constellation"
+msgstr ""
+
+msgid "Copy All"
+msgstr ""
+
+msgid "Copy Bookmark"
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create %{name} Section"
+msgstr ""
+
+msgid "Create Continuity"
+msgstr ""
+
+msgid "Create Index"
+msgstr ""
+
+msgid "Create New"
+msgstr ""
+
+msgid "Create New Template"
+msgstr ""
+
+msgid "Create News Post"
+msgstr ""
+
+msgid "Create a new post"
+msgstr ""
+
+msgid "Creator"
+msgstr ""
+
+msgid "Credit"
+msgstr ""
+
+msgid "Current"
+msgstr ""
+
+msgid "Current authors:"
+msgstr ""
+
+msgid "Current password (only needed to change your email address)"
+msgstr ""
+
+msgid "DMCA"
+msgstr ""
+
+msgid "Daily Report"
+msgstr ""
+
+msgid "Daily Report - %{day}"
+msgstr ""
+
+msgid "Date Joined"
+msgstr ""
+
+msgid "Default privacy"
+msgstr ""
+
+msgid "Default view"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete %{type}"
+msgstr ""
+
+msgid "Delete Character"
+msgstr ""
+
+msgid "Delete Draft"
+msgstr ""
+
+msgid "Delete Gallery"
+msgstr ""
+
+msgid "Delete History"
+msgstr ""
+
+msgid "Delete Icon"
+msgstr ""
+
+msgid "Delete Row"
+msgstr ""
+
+msgid "Delete draft?"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+msgid "Deleted Replies"
+msgstr ""
+
+msgid "Deleting..."
+msgstr ""
+
+msgid "Deny"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Description:"
+msgstr ""
+
+msgid "Disable Split UI"
+msgstr ""
+
+msgid "Discard Changes"
+msgstr ""
+
+msgid "Discard Replies"
+msgstr ""
+
+msgid "Discard all replies added?"
+msgstr ""
+
+msgid "Discarding..."
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "Dismiss all content warnings"
+msgstr ""
+
+msgid "Dismiss content warnings"
+msgstr ""
+
+msgid "Dismiss for this post"
+msgstr ""
+
+msgid "Display opened threads only"
+msgstr ""
+
+msgid "Do not display in character selector"
+msgstr ""
+
+msgid "Do not display member characters in character selector"
+msgstr ""
+
+msgid "Do not group characters page"
+msgstr ""
+
+msgid "Donate via Paypal"
+msgstr ""
+
+msgid "Drafting..."
+msgstr ""
+
+msgid "Dreamwidth URL"
+msgstr ""
+
+msgid "Duplicate Character"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit %{name}"
+msgstr ""
+
+msgid "Edit %{type}"
+msgstr ""
+
+msgid "Edit Alias"
+msgstr ""
+
+msgid "Edit Application"
+msgstr ""
+
+msgid "Edit Block"
+msgstr ""
+
+msgid "Edit Character"
+msgstr ""
+
+msgid "Edit Continuity"
+msgstr ""
+
+msgid "Edit Gallery"
+msgstr ""
+
+msgid "Edit History (Oldest to Newest)"
+msgstr ""
+
+msgid "Edit Icon"
+msgstr ""
+
+msgid "Edit Icons"
+msgstr ""
+
+msgid "Edit Index"
+msgstr ""
+
+msgid "Edit Index Section"
+msgstr ""
+
+msgid "Edit News Post"
+msgstr ""
+
+msgid "Edit Post"
+msgstr ""
+
+msgid "Edit Post In Index"
+msgstr ""
+
+msgid "Edit Profile"
+msgstr ""
+
+msgid "Edit Template"
+msgstr ""
+
+msgid "Edit in index"
+msgstr ""
+
+msgid "Edit post"
+msgstr ""
+
+msgid "Edit previewed post"
+msgstr ""
+
+msgid "Edit profile"
+msgstr ""
+
+msgid "Edit reply"
+msgstr ""
+
+msgid "Editing reply and adding more"
+msgstr ""
+
+msgid "Editors"
+msgstr ""
+
+msgid "Email about new tags"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+msgid "Error, please refresh"
+msgstr ""
+
+msgid "Error, please try again"
+msgstr ""
+
+msgid "Exact"
+msgstr ""
+
+msgid "Exact string match"
+msgstr ""
+
+msgid "Exclude"
+msgstr ""
+
+msgid "Exclude Continuity"
+msgstr ""
+
+msgid "Exit Split Post mode"
+msgstr ""
+
+msgid "Expand"
+msgstr ""
+
+msgid "Expandos are always shown collapsed once posted."
+msgstr ""
+
+msgid "Explain reason for moderation here"
+msgstr ""
+
+msgid "Facecast"
+msgstr ""
+
+msgid "Facecasts"
+msgstr ""
+
+msgid "Favorite"
+msgstr ""
+
+msgid "Favorite Type"
+msgstr ""
+
+msgid "Favorites"
+msgstr ""
+
+msgid "Fields Changed"
+msgstr ""
+
+msgid "First Unread"
+msgstr ""
+
+msgid "First unread marker"
+msgstr ""
+
+msgid "Flat Post Regenerator"
+msgstr ""
+
+msgid "Following context"
+msgstr ""
+
+msgid "Force Regenerate?"
+msgstr ""
+
+msgid "Forgot Password?"
+msgstr ""
+
+msgid "From:"
+msgstr ""
+
+msgid "Galleries"
+msgstr ""
+
+msgid "Galleries Tagged: %{tag}"
+msgstr ""
+
+msgid "Gallery Group"
+msgstr ""
+
+msgid "Gallery Groups"
+msgstr ""
+
+msgid "Gallery Name"
+msgstr ""
+
+msgid "Galleryless"
+msgstr ""
+
+msgid "Galleryless Icons"
+msgstr ""
+
+msgid "Galleryless icons"
+msgstr ""
+
+msgid "General editor help"
+msgstr ""
+
+msgid "Generate New Secret"
+msgstr ""
+
+msgid "Generated: %{updated_at}"
+msgstr ""
+
+msgid "Glowfic API"
+msgstr ""
+
+msgid "Glowfic Constellation home"
+msgstr ""
+
+msgid "Go to previous position"
+msgstr ""
+
+msgid "Group"
+msgstr ""
+
+msgid "Group characters page by template"
+msgstr ""
+
+msgid "Group the icon picker by gallery"
+msgstr ""
+
+msgid "Group: %{name}"
+msgstr ""
+
+msgid "Grouped »"
+msgstr ""
+
+msgid "Groups"
+msgstr ""
+
+msgid "Groups:"
+msgstr ""
+
+msgid "HTML"
+msgstr ""
+
+msgid "HTML editor"
+msgstr ""
+
+msgid "Has Warnings"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Here Ends This Thread"
+msgstr ""
+
+msgid "Hex code"
+msgstr ""
+
+msgid "Hiatused"
+msgstr ""
+
+msgid "Hiatused Threads You Owe Replies In"
+msgstr ""
+
+msgid "Hidden (Theirs)"
+msgstr ""
+
+msgid "Hidden (Yours)"
+msgstr ""
+
+msgid "Hidden from Unread"
+msgstr ""
+
+msgid "Hidden »"
+msgstr ""
+
+msgid "Hidden. Generate a new secret if you have lost it."
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "Hide \"Add Bookmark\" button"
+msgstr ""
+
+msgid "Hide \"Edit\" and \"Delete\" buttons"
+msgstr ""
+
+msgid "Hide Reply Buttons"
+msgstr ""
+
+msgid "Hide Retired"
+msgstr ""
+
+msgid "Hide all content warnings until you restart your browser?"
+msgstr ""
+
+msgid "Hide content warnings"
+msgstr ""
+
+msgid "Hide from Unread"
+msgstr ""
+
+msgid "Hide hiatused threads"
+msgstr ""
+
+msgid "Hide hidden posts from recently updated and other post lists"
+msgstr ""
+
+msgid "Hide ignored posts"
+msgstr ""
+
+msgid "Hide retired characters"
+msgstr ""
+
+msgid "Hide screennames and icons"
+msgstr ""
+
+msgid "Hide the content warnings for %{post}? They will show again if new warnings are added later."
+msgstr ""
+
+msgid "Hide unread notice"
+msgstr ""
+
+msgid "Hide yourself"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "History of Deleted Replies"
+msgstr ""
+
+msgid "I have read and agree to the %{tos} and the %{privacy}"
+msgstr ""
+
+msgid "Icon"
+msgstr ""
+
+msgid "Icons"
+msgstr ""
+
+msgid "Id of reply for new top post"
+msgstr ""
+
+msgid "If a post is locked, it doesn't accept new authors. Current or invited authors can still reply."
+msgstr ""
+
+msgid "If the character you select has aliases attached, you can use the 'Choose Alias' symbol on the character's name bar to swap between those and the character's default name."
+msgstr ""
+
+msgid "If you have text selected, it becomes the summary."
+msgstr ""
+
+msgid "If you then submit the editor and reply to the thread, you will then be listed as one of its authors."
+msgstr ""
+
+msgid "If you use an unpermitted tag, it will not show when you save your profile."
+msgstr ""
+
+msgid "If you use an unpermitted tag, it will not show when you use the preview button or save your reply."
+msgstr ""
+
+msgid "Ignored"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import a post"
+msgstr ""
+
+msgid "Import »"
+msgstr ""
+
+msgid "In Progress"
+msgstr ""
+
+msgid "Inactive »"
+msgstr ""
+
+msgid "Inbox"
+msgstr ""
+
+msgid "Include Flatposts Regenerated Since Post Last Tagged"
+msgstr ""
+
+msgid "Index"
+msgstr ""
+
+msgid "Index Name"
+msgstr ""
+
+msgid "Index Section"
+msgstr ""
+
+msgid "Indexes"
+msgstr ""
+
+msgid "Info"
+msgstr ""
+
+msgid "Interactions"
+msgstr ""
+
+msgid "Interface language"
+msgstr ""
+
+msgid "Invite coauthors:"
+msgstr ""
+
+msgid "Invite users to be authors in this post. Once they post, they will be removed from this section and moved to a Current Authors section. Invited authors will have this post show on their Replies Owed page, even if they have not yet joined the post. If the post is locked, invited users will have permission to reply. This field will not override privacy settings. You are automatically added as an author when you create a new post."
+msgstr ""
+
+msgid "It also permits more control over the formatting of your text if you know HTML or CSS."
+msgstr ""
+
+msgid "It also provides a toolbar for more formatting options, most of which are also accessible using standard keyboard shortcuts."
+msgstr ""
+
+msgid "It does not, however, support multiple inline breaks very well, unless they are manually specified. For long vertical spaces typical in some glowfic posts, you'll need to switch to another editor for now!"
+msgstr ""
+
+msgid "It will also wrap blocks of text split by an empty line in paragraphs, unless any of the text contains a %{p} or a %{br} tag."
+msgstr ""
+
+msgid "Join our community on:"
+msgstr ""
+
+msgid "Join us"
+msgstr ""
+
+msgid "Joining a thread"
+msgstr ""
+
+msgid "Jump To End"
+msgstr ""
+
+msgid "Just me"
+msgstr ""
+
+msgid "Keyword"
+msgstr ""
+
+msgid "Label"
+msgstr ""
+
+msgid "Labels"
+msgstr ""
+
+msgid "Labels:"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language:"
+msgstr ""
+
+msgid "Last Active"
+msgstr ""
+
+msgid "Last Regenerated Before"
+msgstr ""
+
+msgid "Last Updated"
+msgstr ""
+
+msgid "Last »"
+msgstr ""
+
+msgid "List"
+msgstr ""
+
+msgid "Loading"
+msgstr ""
+
+msgid "Loading..."
+msgstr ""
+
+msgid "Lock Authors"
+msgstr ""
+
+msgid "Lock post to authors?"
+msgstr ""
+
+msgid "Locked?"
+msgstr ""
+
+msgid "Log in"
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Login"
+msgstr ""
+
+msgid "Make Avatar"
+msgstr ""
+
+msgid "Make a Patreon pledge"
+msgstr ""
+
+msgid "Make all bookmarks public"
+msgstr ""
+
+msgid "Manage"
+msgstr ""
+
+msgid "Manage Block"
+msgstr ""
+
+msgid "Mark Abandoned"
+msgstr ""
+
+msgid "Mark Complete"
+msgstr ""
+
+msgid "Mark Entire Continuity"
+msgstr ""
+
+msgid "Mark In Progress"
+msgstr ""
+
+msgid "Mark On Hiatus"
+msgstr ""
+
+msgid "Mark Read"
+msgstr ""
+
+msgid "Mark Unread"
+msgstr ""
+
+msgid "Mark Unread Here"
+msgstr ""
+
+msgid "Mark read here"
+msgstr ""
+
+msgid "Mark this as a large continuity with many authors"
+msgstr ""
+
+msgid "Markdown"
+msgstr ""
+
+msgid "Markdown editor"
+msgstr ""
+
+msgid "Marks a passage as being in another language, so screen readers pronounce it correctly and browsers hyphenate it properly."
+msgstr ""
+
+msgid "Mega?"
+msgstr ""
+
+msgid "Metadata"
+msgstr ""
+
+msgid "Metadata:"
+msgstr ""
+
+msgid "Minor edit"
+msgstr ""
+
+msgid "Moderator Note"
+msgstr ""
+
+msgid "Moderator edit"
+msgstr ""
+
+msgid "Moderator note"
+msgstr ""
+
+msgid "Moderator note from %{user} - "
+msgstr ""
+
+msgid "Moiety"
+msgstr ""
+
+msgid "Moiety hex"
+msgstr ""
+
+msgid "Moiety name"
+msgstr ""
+
+msgid "Monthly Report"
+msgstr ""
+
+msgid "Most Recently Updated Threads"
+msgstr ""
+
+msgid "Most threads"
+msgstr ""
+
+msgid "Move Down"
+msgstr ""
+
+msgid "Move Up"
+msgstr ""
+
+msgid "NPC"
+msgstr ""
+
+msgid "NPC?"
+msgstr ""
+
+msgid "NPCs"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name (case-insensitive)"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "New Alias"
+msgstr ""
+
+msgid "New Character"
+msgstr ""
+
+msgid "New Gallery"
+msgstr ""
+
+msgid "New Message"
+msgstr ""
+
+msgid "New Password"
+msgstr ""
+
+msgid "New Reply"
+msgstr ""
+
+msgid "New Section"
+msgstr ""
+
+msgid "New Subject"
+msgstr ""
+
+msgid "New Template"
+msgstr ""
+
+msgid "New Today"
+msgstr ""
+
+msgid "New User"
+msgstr ""
+
+msgid "New User Id"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "News"
+msgstr ""
+
+msgid "Next Post »"
+msgstr ""
+
+msgid "Nickname"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No (PKCE is required)"
+msgstr ""
+
+msgid "No Character"
+msgstr ""
+
+msgid "No Icon"
+msgstr ""
+
+msgid "No Template"
+msgstr ""
+
+msgid "No icon"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Note that just clicking the \"Join Thread\" expander will not cause you to join the thread, but will show the editor."
+msgstr ""
+
+msgid "Notes"
+msgstr ""
+
+msgid "Notes written here are visible only to you. They will be displayed by the New Reply form."
+msgstr ""
+
+msgid "Notification"
+msgstr ""
+
+msgid "Notification paging"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "Notify when a favorited author makes a new post"
+msgstr ""
+
+msgid "OAuth Applications"
+msgstr ""
+
+msgid "Old"
+msgstr ""
+
+msgid "Old Password"
+msgstr ""
+
+msgid "Older >"
+msgstr ""
+
+msgid "Oldest first"
+msgstr ""
+
+msgid "Oldest »"
+msgstr ""
+
+msgid "On Hiatus"
+msgstr ""
+
+msgid "Once you have used a character in a thread, they can then be found under the info box by their default icon (or the first letters of their name, if no default icon is set)."
+msgstr ""
+
+msgid "One per line. Must use https, except for localhost."
+msgstr ""
+
+msgid "Only New Today"
+msgstr ""
+
+msgid "Only allow authors to create new posts in this continuity"
+msgstr ""
+
+msgid "Only allow current or invited authors to reply to this post"
+msgstr ""
+
+msgid "OpenID Configuration"
+msgstr ""
+
+msgid "Opened"
+msgstr ""
+
+msgid "Opened Threads »"
+msgstr ""
+
+msgid "Optional: Select Post(s)"
+msgstr ""
+
+msgid "Organize Continuity Sections"
+msgstr ""
+
+msgid "Organize Index Sections"
+msgstr ""
+
+msgid "Organize Section Posts"
+msgstr ""
+
+msgid "Organize Unsectioned Posts"
+msgstr ""
+
+msgid "Original Post"
+msgstr ""
+
+msgid "Original language"
+msgstr ""
+
+msgid "Original post"
+msgstr ""
+
+msgid "Our community social Discord"
+msgstr ""
+
+msgid "Our website feedback Discord"
+msgstr ""
+
+msgid "Outbox"
+msgstr ""
+
+msgid "Outbox »"
+msgstr ""
+
+msgid "Outline when jumping to unread"
+msgstr ""
+
+msgid "Owned?"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Paging"
+msgstr ""
+
+msgid "Paragraphs are inserted using the Return key."
+msgstr ""
+
+msgid "Parent Setting"
+msgid_plural "Parent Settings"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Permalink"
+msgstr ""
+
+msgid "Permissions"
+msgstr ""
+
+msgid "Pick default icon (optional):"
+msgstr ""
+
+msgid "Please enter five times two plus four as a number (e.g. 3 not three)"
+msgstr ""
+
+msgid "Please instead paste without formatting (usually available on right-click) and re-format with bold, italics, underline (etc.) as necessary, to avoid breaking the display of the text for users on other layouts."
+msgstr ""
+
+msgid "Please set your avatar directly from the desired icon's page."
+msgstr ""
+
+msgid "Post"
+msgstr ""
+
+msgid "Post Importer"
+msgstr ""
+
+msgid "Post Tools"
+msgstr ""
+
+msgid "Post last updated: %{tagged_at}"
+msgstr ""
+
+msgid "Posted %{time}"
+msgstr ""
+
+msgid "Posted on %{time} by %{user}"
+msgstr ""
+
+msgid "Posts"
+msgstr ""
+
+msgid "Posts Containing Icon"
+msgstr ""
+
+msgid "Posts In"
+msgstr ""
+
+msgid "Posts Per Page:"
+msgstr ""
+
+msgid "Posts Tagged: %{tag}"
+msgstr ""
+
+msgid "Posts with Template Instances"
+msgstr ""
+
+msgid "Preceding context"
+msgstr ""
+
+msgid "Press OK to confirm logout"
+msgstr ""
+
+msgid "Prevent them from interacting with you?"
+msgstr ""
+
+msgid "Prevent them from seeing your:"
+msgstr ""
+
+msgid "Prevent you from seeing their:"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Preview Current"
+msgstr ""
+
+msgid "Previewing"
+msgstr ""
+
+msgid "Previewing..."
+msgstr ""
+
+msgid "Privacy"
+msgstr ""
+
+msgid "Privacy Policy"
+msgstr ""
+
+msgid "Privacy:"
+msgstr ""
+
+msgid "Private notes"
+msgstr ""
+
+msgid "Quick switcher"
+msgstr ""
+
+msgid "RTF editor"
+msgstr ""
+
+msgid "Readers see the name in their own interface language when one exists, and the original otherwise."
+msgstr ""
+
+msgid "Received"
+msgstr ""
+
+msgid "Recent Threads"
+msgstr ""
+
+msgid "Recently Updated"
+msgstr ""
+
+msgid "Recipient"
+msgstr ""
+
+msgid "Redirect URIs"
+msgstr ""
+
+msgid "Redirects to"
+msgstr ""
+
+msgid "Regenerate"
+msgstr ""
+
+msgid "Regenerate Flat Posts"
+msgstr ""
+
+msgid "Regenerate Flatposts"
+msgstr ""
+
+msgid "Regenerating..."
+msgstr ""
+
+msgid "Register Application"
+msgstr ""
+
+msgid "Register an application here to let it use the %{api_link} on behalf of the users who approve it, or to let them log in to it with their Glowfic account through OpenID Connect."
+msgstr ""
+
+msgid "Relocate Characters"
+msgstr ""
+
+msgid "Remember Me"
+msgstr ""
+
+msgid "Remove Bookmark"
+msgstr ""
+
+msgid "Remove from Gallery"
+msgstr ""
+
+msgid "Remove from Replies Owed"
+msgstr ""
+
+msgid "Remove from character page and show in separate dropdown when writing"
+msgstr ""
+
+msgid "Remove from index"
+msgstr ""
+
+msgid "Remove this translation when saving"
+msgstr ""
+
+msgid "Rename Bookmark"
+msgstr ""
+
+msgid "Reorder"
+msgstr ""
+
+msgid "Replace"
+msgstr ""
+
+msgid "Replace All Uses of %{class}"
+msgstr ""
+
+msgid "Replace Character"
+msgstr ""
+
+msgid "Replace Icon"
+msgstr ""
+
+msgid "Replace with character"
+msgstr ""
+
+msgid "Replace with icon"
+msgstr ""
+
+msgid "Replies"
+msgstr ""
+
+msgid "Replies Owed"
+msgstr ""
+
+msgid "Reply"
+msgstr ""
+
+msgid "Reply Id"
+msgstr ""
+
+msgid "Reply defaults"
+msgstr ""
+
+msgid "Reply deleted %{created_at} by %{user}"
+msgstr ""
+
+msgid "Reply to Thread"
+msgstr ""
+
+msgid "Request Password Reset"
+msgstr ""
+
+msgid "Reset Password"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+msgid "Retired?"
+msgstr ""
+
+msgid "Revoke"
+msgstr ""
+
+msgid "Rich Text"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save Draft"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saving..."
+msgstr ""
+
+msgid "Screen Name"
+msgstr ""
+
+msgid "Screen readers then pronounce it with the right voice, and browsers hyphenate and spellcheck it with the right rules."
+msgstr ""
+
+msgid "Screenname"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search Bookmarks"
+msgstr ""
+
+msgid "Search Characters"
+msgstr ""
+
+msgid "Search Continuities"
+msgstr ""
+
+msgid "Search Post"
+msgstr ""
+
+msgid "Search Posts"
+msgstr ""
+
+msgid "Search Replies"
+msgstr ""
+
+msgid "Search Users"
+msgstr ""
+
+msgid "Search by name:"
+msgstr ""
+
+msgid "Search by username:"
+msgstr ""
+
+msgid "Search for a tag:"
+msgstr ""
+
+msgid "Search for acronym"
+msgstr ""
+
+msgid "Search:"
+msgstr ""
+
+msgid "Searching for name in:"
+msgstr ""
+
+msgid "Secret"
+msgstr ""
+
+msgid "Secret (optional)"
+msgstr ""
+
+msgid "Secret word - ask around the community"
+msgstr ""
+
+msgid "Section Name"
+msgstr ""
+
+msgid "See History"
+msgstr ""
+
+msgid "Select NPC or type to create"
+msgstr ""
+
+msgid "Select all icons"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Send Message"
+msgstr ""
+
+msgid "Sender"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "Sent %{created_at}"
+msgstr ""
+
+msgid "Setting"
+msgstr ""
+
+msgid "Setting:"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings Tagged: %{tag}"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Show Hidden Reply Buttons"
+msgstr ""
+
+msgid "Show Menu"
+msgstr ""
+
+msgid "Show in Replies Owed"
+msgstr ""
+
+msgid "Show in Unread"
+msgstr ""
+
+msgid "Show moiety colors on author names"
+msgstr ""
+
+msgid "Show user character"
+msgstr ""
+
+msgid "Sign In"
+msgstr ""
+
+msgid "Sign Up"
+msgstr ""
+
+msgid "Sign up"
+msgstr ""
+
+msgid "Single linebreaks can be inserted by also holding the Shift key when you press the Return key."
+msgstr ""
+
+msgid "Site"
+msgstr ""
+
+msgid "Site News"
+msgstr ""
+
+msgid "Some search terms were too common for full-text search and were ignored: %{words}. Use \"Exact string match\" to search for the full phrase."
+msgstr ""
+
+msgid "Some search terms were too common to search for and were ignored: %{words}."
+msgstr ""
+
+msgid "Sort"
+msgstr ""
+
+msgid "Split"
+msgstr ""
+
+msgid "Split Post"
+msgstr ""
+
+msgid "Split Post Here"
+msgstr ""
+
+msgid "Split icon picker"
+msgstr ""
+
+msgid "Splitting %{post} at reply id # %{reply_id}. New Post:"
+msgstr ""
+
+msgid "Splitting..."
+msgstr ""
+
+msgid "Stats"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Subject:"
+msgstr ""
+
+msgid "Submit a pull request"
+msgstr ""
+
+msgid "Subsection"
+msgstr ""
+
+msgid "Tag Name"
+msgstr ""
+
+msgid "Tag belongs to owner"
+msgstr ""
+
+msgid "Tags"
+msgstr ""
+
+msgid "Template"
+msgstr ""
+
+msgid "Template Cluster Name"
+msgstr ""
+
+msgid "Template Name"
+msgstr ""
+
+msgid "Template Nickname"
+msgstr ""
+
+msgid "Template:"
+msgstr ""
+
+msgid "Template: %{name}"
+msgstr ""
+
+msgid "Templates"
+msgstr ""
+
+msgid "Terms"
+msgstr ""
+
+msgid "Terms of Service"
+msgstr ""
+
+msgid "The %{control} control above the editor does this to the selected text for you, starting from the writing language set in your %{settings}."
+msgstr ""
+
+msgid "The HTML editor doesn't offer you the same functionality that the RTF editor does, but allows a simpler interface."
+msgstr ""
+
+msgid "The HTML tags permitted are listed below."
+msgstr ""
+
+msgid "The RTF editor (powered by TinyMCE) allows you to type text while showing you approximately how it will be displayed on the page."
+msgstr ""
+
+msgid "The Rich Text editor has the same thing in its toolbar."
+msgstr ""
+
+msgid "The bottom bar is your username, and pressing the 'Choose Character' symbol in this bar allows you to swap to a character, or to your default user account."
+msgstr ""
+
+msgid "The expando button inserts a collapsible section: readers see only the summary line, and click it to reveal the text inside."
+msgstr ""
+
+msgid "The icon can be clicked to open a display of the galleries attached to the character."
+msgstr ""
+
+msgid "The info box"
+msgstr ""
+
+msgid "The language the name and description above are written in."
+msgstr ""
+
+msgid "The language you usually write in. The editor's language buttons default to this, so marking up a passage in another language is one click."
+msgstr ""
+
+msgid "The left panel (or upper panel, on mobile) offers information about the character you're posting with."
+msgstr ""
+
+msgid "The markdown editor provides a step between the html and rtf editors. A guide to markdown syntax can be found %{link}, and it also supports inline html."
+msgstr ""
+
+msgid "The name above is the tag's canonical name; add a row here for each language it also has a name in."
+msgstr ""
+
+msgid "The reply currently in the editor will not be posted. Continue?"
+msgstr ""
+
+msgid "The site will automatically insert linebreak tags into the HTML when you use a manual linebreak in the editor."
+msgstr ""
+
+msgid "The user account can be hidden from this list in your account settings, and the number of characters shown here is limited to the ten most recent in the thread."
+msgstr ""
+
+msgid "There is a (work in progress) community %{link}."
+msgstr ""
+
+msgid "This"
+msgstr ""
+
+msgid "This Thread Has Been Permanently Abandoned"
+msgstr ""
+
+msgid "This Thread Is On Hiatus"
+msgstr ""
+
+msgid "This author has set some general content warnings which might apply to their posts even when not otherwise warned."
+msgstr ""
+
+msgid "This post has the following content warnings:"
+msgstr ""
+
+msgid "This post's authors %{also}have general content warnings that might apply to the current post."
+msgstr ""
+
+msgid "This setting is not marked as owned"
+msgstr ""
+
+msgid "Thread"
+msgstr ""
+
+msgid "Thread Abandoned"
+msgstr ""
+
+msgid "Thread Complete"
+msgstr ""
+
+msgid "Thread On Hiatus"
+msgstr ""
+
+msgid "Threaded?"
+msgstr ""
+
+msgid "Threads You Owe Replies In"
+msgstr ""
+
+msgid "Three stars, colored green, purple and blue"
+msgstr ""
+
+msgid "Time Begun"
+msgstr ""
+
+msgid "Time Last Updated"
+msgstr ""
+
+msgid "Time zone"
+msgstr ""
+
+msgid "Times Used"
+msgstr ""
+
+msgid "To join a thread, press the \"Join Thread\" expander, then write a reply and submit it."
+msgstr ""
+
+msgid "To make a collapsible expando, use %{example}"
+msgstr ""
+
+msgid "To mark a passage as being in another language, wrap it in a span with a %{attribute} attribute: %{example}."
+msgstr ""
+
+msgid "To move them into a gallery, open that gallery, choose + Add Icons, then Add Existing Icons."
+msgstr ""
+
+msgid "To see or revoke the applications you have approved, go to %{authorized_link}."
+msgstr ""
+
+msgid "To:"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Token URL"
+msgstr ""
+
+msgid "Total:"
+msgstr ""
+
+msgid "Transfer Templates"
+msgstr ""
+
+msgid "Transferring the following characters from %{username} to %{new_user_username}"
+msgstr ""
+
+msgid "Translations"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Under Construction"
+msgstr ""
+
+msgid "Unfavorite"
+msgstr ""
+
+msgid "Ungroup"
+msgstr ""
+
+msgid "Ungrouped Characters"
+msgstr ""
+
+msgid "Ungrouped »"
+msgstr ""
+
+msgid "Unhide"
+msgstr ""
+
+msgid "Unlock Authors"
+msgstr ""
+
+msgid "Unread"
+msgstr ""
+
+msgid "Unread »"
+msgstr ""
+
+msgid "Unseen Replies"
+msgstr ""
+
+msgid "Unset"
+msgstr ""
+
+msgid "Unsorted icons without a gallery will appear here. They can still be individually assigned to a character with no galleries."
+msgstr ""
+
+msgid "Updated"
+msgstr ""
+
+msgid "Updated %{time}"
+msgstr ""
+
+msgid "Upgrade Account"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Upload Files"
+msgstr ""
+
+msgid "Uploaded"
+msgstr ""
+
+msgid "Uploaded to site"
+msgstr ""
+
+msgid "User"
+msgstr ""
+
+msgid "User characters"
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "Users With Content Warning: %{tag}"
+msgstr ""
+
+msgid "Version: %{version}"
+msgstr ""
+
+msgid "View Bookmarks"
+msgstr ""
+
+msgid "View Flat HTML"
+msgstr ""
+
+msgid "View Metadata"
+msgstr ""
+
+msgid "Warning: full blocking is not yet implemented, and will function the same as simply blocking posts."
+msgstr ""
+
+msgid "Warnings"
+msgstr ""
+
+msgid "Welcome to the Glowfic Constellation. Admire the tiny, tiny words."
+msgstr ""
+
+msgid "What would you like to do with your unsaved changes?"
+msgstr ""
+
+msgid "Which language to show the site's own text in. Translations are contributed by volunteers, so not every language is available yet."
+msgstr ""
+
+msgid "With Templates"
+msgstr ""
+
+msgid "Word Count"
+msgstr ""
+
+msgid "Wrap selection"
+msgstr ""
+
+msgid "Wrap the selected text in a span with this language"
+msgstr ""
+
+msgid "Write something!"
+msgstr ""
+
+msgid "Writer"
+msgstr ""
+
+msgid "Writing language"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "You"
+msgstr ""
+
+msgid "You are in Split Post mode. Please click the scissors icon on the reply you wish to make the start of the new post."
+msgstr ""
+
+msgid "You can safely reload the page and you will not have joined the thread."
+msgstr ""
+
+msgid "You can then click one of these icons to select it."
+msgstr ""
+
+msgid "Your Applications"
+msgstr ""
+
+msgid "Your Author Notes"
+msgstr ""
+
+msgid "Your Characters"
+msgstr ""
+
+msgid "Your Continuities"
+msgstr ""
+
+msgid "Your Daily Output: %{total} words"
+msgstr ""
+
+msgid "Your Favorites"
+msgstr ""
+
+msgid "Your Galleries"
+msgstr ""
+
+msgid "Your NPCs"
+msgstr ""
+
+msgid "Your Output Today"
+msgstr ""
+
+msgid "Your author note has unsaved changes!"
+msgstr ""
+
+msgid "Your reading position on this thread is earlier than this page, so it has not been updated."
+msgstr ""
+
+msgid "[Deleted]"
+msgstr ""
+
+msgid "[Galleryless]"
+msgstr ""
+
+msgid "account settings"
+msgstr ""
+
+msgid "are not"
+msgstr ""
+
+msgid "authorized applications"
+msgstr ""
+
+msgid "deleted user"
+msgstr ""
+
+msgid "does not"
+msgstr ""
+
+msgid "guide to Glowfic"
+msgstr ""
+
+msgid "here"
+msgstr ""
+
+msgid "intended to be open to the public, so please ensure you only join threads where that's allowed."
+msgstr ""
+
+msgid "necessarily correspond to continuities that have \"Anyone\" as their listed authors."
+msgstr ""
+
+msgid "to"
+msgstr ""
+
+msgid "when pasting content into the editor, such as from another reply or from another website, you may accidentally transfer font or background formatting properties."
+msgstr ""
+
+msgid "x Delete"
+msgstr ""
+
+msgid "x Delete Gallery"
+msgstr ""
+
+msgid "x Delete Template"
+msgstr ""
+
+msgid "x Delete selected icons permanently"
+msgstr ""
+
+msgid "« First"
+msgstr ""
+
+msgid "« Inbox"
+msgstr ""
+
+msgid "« Newest"
+msgstr ""
+
+msgid "« Previous Day"
+msgstr ""
+
+msgid "« Previous Post"
+msgstr ""
+
+msgid "» Next Day"
+msgstr ""
+
+msgid "— Choose Author —"
+msgstr ""
+
+msgid "— Choose Character —"
+msgstr ""
+
+msgid "— Choose Continuity —"
+msgstr ""
+
+msgid "— Choose Language —"
+msgstr ""
+
+msgid "— Choose Post —"
+msgstr ""
+
+msgid "— Choose Section —"
+msgstr ""
+
+msgid "— Choose Setting —"
+msgstr ""
+
+msgid "— Choose Template —"
+msgstr ""
+
+msgid "— Choose Type —"
+msgstr ""
+
+msgid "— Choose User —"
+msgstr ""
+
+msgid "— No alias —"
+msgstr ""
+
+msgid "— No aliases yet —"
+msgstr ""
+
+msgid "— No applications yet —"
+msgstr ""
+
+msgid "— No authorized applications —"
+msgstr ""
+
+msgid "— No blocks yet —"
+msgstr ""
+
+msgid "— No characters yet —"
+msgstr ""
+
+msgid "— No continuities hidden —"
+msgstr ""
+
+msgid "— No continuities yet —"
+msgstr ""
+
+msgid "— No favorites yet —"
+msgstr ""
+
+msgid "— No galleries yet —"
+msgstr ""
+
+msgid "— No icons yet —"
+msgstr ""
+
+msgid "— No items yet —"
+msgstr ""
+
+msgid "— No matching tags —"
+msgstr ""
+
+msgid "— No messages yet —"
+msgstr ""
+
+msgid "— No posts hidden —"
+msgstr ""
+
+msgid "— No posts yet —"
+msgstr ""
+
+msgid "— Nothing written today —"
+msgstr ""
+
+msgid "— Site default —"
+msgstr ""
+
+msgid "↳ Name"
+msgstr ""
+
+msgid "↳ Who can view this post? "
+msgstr ""
