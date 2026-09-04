@@ -7,7 +7,7 @@
     = user_link(@template.user)
     - unless @template.user.deleted?
       &raquo;
-      = link_to "#{@template.user.username}'s Characters", user_characters_path(@template.user)
+      = link_to format(_("%{username}'s Characters"), username: @template.user.username), user_characters_path(@template.user)
   &raquo;
   %b= @template.name
 

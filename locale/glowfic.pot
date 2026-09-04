@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: glowfic 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 17:35-0500\n"
-"PO-Revision-Date: 2026-12-08 17:35-0500\n"
+"POT-Creation-Date: 2026-12-08 17:36-0500\n"
+"PO-Revision-Date: 2026-12-08 17:36-0500\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -30,12 +30,21 @@ msgstr ""
 msgid "%{application} registered by %{user}"
 msgstr ""
 
+msgid "%{count} %{time_count}"
+msgstr ""
+
 msgid "%{count} result"
 msgid_plural "%{count} results"
 msgstr[0] ""
 msgstr[1] ""
 
 msgid "%{subject} | Glowfic Constellation"
+msgstr ""
+
+msgid "%{subject}."
+msgstr ""
+
+msgid "%{subject}. See it here:"
 msgstr ""
 
 msgid "%{time} by %{user}"
@@ -275,6 +284,12 @@ msgstr ""
 msgid "Alternatively, you can use the keyword dropdown box to select an icon."
 msgstr ""
 
+msgid "An author you favorited has joined a post"
+msgstr ""
+
+msgid "An author you favorited has written a new post"
+msgstr ""
+
 msgid "Any Constellation user"
 msgstr ""
 
@@ -491,6 +506,9 @@ msgstr ""
 msgid "Choose NPC"
 msgstr ""
 
+msgid "Choose New Password »"
+msgstr ""
+
 msgid "Click icons to select, then press Add Icons to Gallery at the bottom."
 msgstr ""
 
@@ -548,10 +566,15 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Content Warning"
 msgstr ""
 
 msgid "Content Warning: "
+msgstr ""
+
+msgctxt "tag type"
+msgid "Content Warnings"
 msgstr ""
 
 msgid "Content Warnings"
@@ -902,7 +925,12 @@ msgstr ""
 msgid "Galleries Tagged: %{tag}"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Gallery Group"
+msgstr ""
+
+msgctxt "tag type"
+msgid "Gallery Groups"
 msgstr ""
 
 msgid "Gallery Groups"
@@ -1073,6 +1101,9 @@ msgstr ""
 msgid "If you have text selected, it becomes the summary."
 msgstr ""
 
+msgid "If you made this change, you can ignore this email. If you did not, please contact the site administrators right away; your password may be compromised."
+msgstr ""
+
 msgid "If you then submit the editor and reply to the thread, you will then be listed as one of its authors."
 msgstr ""
 
@@ -1163,7 +1194,12 @@ msgstr ""
 msgid "Keyword"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Label"
+msgstr ""
+
+msgctxt "tag type"
+msgid "Labels"
 msgstr ""
 
 msgid "Labels"
@@ -1373,6 +1409,15 @@ msgstr ""
 msgid "New User Id"
 msgstr ""
 
+msgid "New message from %{sender}: %{subject}"
+msgstr ""
+
+msgid "New reply in %{post}"
+msgstr ""
+
+msgid "New reply in the thread %{subject}"
+msgstr ""
+
 msgid "Newest first"
 msgstr ""
 
@@ -1475,6 +1520,9 @@ msgstr ""
 msgid "Optional: Select Post(s)"
 msgstr ""
 
+msgid "Or copy and paste this link into your browser:"
+msgstr ""
+
 msgid "Organize Continuity Sections"
 msgstr ""
 
@@ -1531,6 +1579,12 @@ msgstr[1] ""
 msgid "Password"
 msgstr ""
 
+msgid "Password Reset"
+msgstr ""
+
+msgid "Password Reset Link"
+msgstr ""
+
 msgid "Permalink"
 msgstr ""
 
@@ -1552,13 +1606,28 @@ msgstr ""
 msgid "Post"
 msgstr ""
 
+msgid "Post All"
+msgstr ""
+
 msgid "Post Importer"
+msgstr ""
+
+msgid "Post Previewed"
 msgstr ""
 
 msgid "Post Tools"
 msgstr ""
 
+msgid "Post import failed"
+msgstr ""
+
+msgid "Post import succeeded"
+msgstr ""
+
 msgid "Post last updated: %{tagged_at}"
+msgstr ""
+
+msgid "Posted"
 msgstr ""
 
 msgid "Posted %{time}"
@@ -1762,7 +1831,13 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+msgid "Save All"
+msgstr ""
+
 msgid "Save Draft"
+msgstr ""
+
+msgid "Save Previewed"
 msgstr ""
 
 msgid "Saved"
@@ -1837,6 +1912,9 @@ msgstr ""
 msgid "See History"
 msgstr ""
 
+msgid "See it here:"
+msgstr ""
+
 msgid "Select NPC or type to create"
 msgstr ""
 
@@ -1858,10 +1936,18 @@ msgstr ""
 msgid "Sent %{created_at}"
 msgstr ""
 
+msgctxt "tag type"
+msgid "Setting"
+msgstr ""
+
 msgid "Setting"
 msgstr ""
 
 msgid "Setting:"
+msgstr ""
+
+msgctxt "tag type"
+msgid "Settings"
 msgstr ""
 
 msgid "Settings"
@@ -2006,6 +2092,9 @@ msgid "The Rich Text editor has the same thing in its toolbar."
 msgstr ""
 
 msgid "The bottom bar is your username, and pressing the 'Choose Character' symbol in this bar allows you to swap to a character, or to your default user account."
+msgstr ""
+
+msgid "The email address on your Glowfic account \"%{username}\" was just changed. Messages and password reset links now go to the new address instead of this one."
 msgstr ""
 
 msgid "The expando button inserts a collapsible section: readers see only the summary line, and click it to reveal the text inside."
@@ -2296,10 +2385,19 @@ msgstr ""
 msgid "Your Galleries"
 msgstr ""
 
+msgid "Your Glowfic email address was changed"
+msgstr ""
+
 msgid "Your NPCs"
 msgstr ""
 
 msgid "Your Output Today"
+msgstr ""
+
+msgid "Your account's password has been reset."
+msgstr ""
+
+msgid "Your account's password has been reset. Follow this link to choose a new password:"
 msgstr ""
 
 msgid "Your author note has unsaved changes!"
@@ -2375,6 +2473,9 @@ msgid "« Previous Post"
 msgstr ""
 
 msgid "» Next Day"
+msgstr ""
+
+msgid "— Any Alias —"
 msgstr ""
 
 msgid "— Choose Author —"
