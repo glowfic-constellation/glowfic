@@ -137,9 +137,8 @@ msgstr ""
 msgid "+ New Instance"
 msgstr ""
 
-#, fuzzy
 msgid "+ New News Post"
-msgstr "Novedades"
+msgstr ""
 
 msgid "+ New Post"
 msgstr ""
@@ -360,9 +359,8 @@ msgstr ""
 msgid "Are you sure you want to unblock %{username}?"
 msgstr ""
 
-#, fuzzy
 msgid "Are you sure you wish to delete this %{class}?"
-msgstr "¿Seguro que quieres eliminar esta etiqueta?"
+msgstr ""
 
 msgid "Are you sure you wish to delete this news post?"
 msgstr ""
@@ -447,9 +445,8 @@ msgstr ""
 msgid "Blocks"
 msgstr "Bloqueos"
 
-#, fuzzy
 msgid "Bookmark Name"
-msgstr "Nombre"
+msgstr ""
 
 msgid "Bookmarks"
 msgstr "Marcadores"
@@ -1137,6 +1134,9 @@ msgstr ""
 msgid "In Progress"
 msgstr ""
 
+msgid "In order of preference: pick the one you'd rather read first. Tag names and, with the interface language on Automatic, the site itself are shown in the first of these that has a translation."
+msgstr "En orden de preferencia: elige primero el que prefieras leer. Los nombres de las etiquetas y, con el idioma de la interfaz en Automático, el propio sitio se muestran en el primero de estos que tenga traducción."
+
 msgid "Inactive »"
 msgstr ""
 
@@ -1223,6 +1223,9 @@ msgstr "Idioma"
 
 msgid "Language:"
 msgstr "Idioma:"
+
+msgid "Languages you read"
+msgstr "Idiomas que lees"
 
 msgid "Last Active"
 msgstr ""
@@ -1637,15 +1640,15 @@ msgstr ""
 msgid "Post import succeeded"
 msgstr ""
 
-#, fuzzy
 msgid "Post last updated: %{tagged_at}"
-msgstr "Publicar"
+msgstr ""
 
 msgid "Posted"
 msgstr "Publicado"
 
+#, fuzzy
 msgid "Posted %{time}"
-msgstr "Publicado %{time}"
+msgstr "Publicado"
 
 msgid "Posted on %{time} by %{user}"
 msgstr "Publicado el %{time} por %{user}"
@@ -1659,9 +1662,8 @@ msgstr ""
 msgid "Posts In"
 msgstr ""
 
-#, fuzzy
 msgid "Posts Per Page:"
-msgstr "Publicaciones"
+msgstr ""
 
 msgid "Posts Tagged: %{tag}"
 msgstr "Publicaciones etiquetadas: %{tag}"
@@ -1875,9 +1877,8 @@ msgstr ""
 msgid "Search"
 msgstr "Buscar"
 
-#, fuzzy
 msgid "Search Bookmarks"
-msgstr "Marcadores"
+msgstr ""
 
 msgid "Search Characters"
 msgstr ""
@@ -1891,9 +1892,8 @@ msgstr ""
 msgid "Search Posts"
 msgstr ""
 
-#, fuzzy
 msgid "Search Replies"
-msgstr "Buscar"
+msgstr ""
 
 msgid "Search Users"
 msgstr ""
@@ -2011,9 +2011,8 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
-#, fuzzy
 msgid "Site News"
-msgstr "Novedades"
+msgstr ""
 
 msgid "Some search terms were too common for full-text search and were ignored: %{words}. Use \"Exact string match\" to search for the full phrase."
 msgstr ""
@@ -2030,9 +2029,8 @@ msgstr ""
 msgid "Split Post"
 msgstr ""
 
-#, fuzzy
 msgid "Split Post Here"
-msgstr "Publicar"
+msgstr ""
 
 msgid "Split icon picker"
 msgstr ""
@@ -2235,7 +2233,7 @@ msgid "Token URL"
 msgstr ""
 
 msgid "Total:"
-msgstr ""
+msgstr "Total:"
 
 msgid "Transfer Templates"
 msgstr ""
@@ -2291,8 +2289,9 @@ msgstr ""
 msgid "Updated"
 msgstr "Actualizado"
 
+#, fuzzy
 msgid "Updated %{time}"
-msgstr "Actualizado %{time}"
+msgstr "Actualizado"
 
 msgid "Upgrade Account"
 msgstr ""
@@ -2514,9 +2513,8 @@ msgstr "— Elige una continuidad —"
 msgid "— Choose Language —"
 msgstr "— Elige un idioma —"
 
-#, fuzzy
 msgid "— Choose Post —"
-msgstr "— Elige un tipo —"
+msgstr ""
 
 msgid "— Choose Section —"
 msgstr ""

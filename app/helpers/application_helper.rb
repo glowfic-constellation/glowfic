@@ -78,6 +78,24 @@ module ApplicationHelper
     options_for_select(layouts, default)
   end
 
+  # lang (and, for right-to-left languages, dir) for the <html> element. Built as a hash
+  # so a left-to-right page gets no dir attribute at all rather than an empty one.
+  def html_language_attrs
+    attrs = { lang: I18n.locale }
+    attrs[:dir] = 'rtl' if Glowfic::Locales.rtl?(I18n.locale)
+    attrs
+  end
+
+  # The languages to show content in, best first: the reader's preferences when they have
+  # set any, always ending with the language the page itself is in so there is a fallback.
+  # Tag names resolve against this. `try` because mailer and bare helper contexts have no
+  # current_user; they just get the page language.
+  def reading_languages
+    reader = try(:current_user)
+    return reader.reading_languages(I18n.locale) if reader
+    [I18n.locale.to_s]
+  end
+
   # Interpolates into a translated string whose values are markup — a link, an icon, a
   # name wrapped in <span lang>. Plain `format` returns an ordinary String, so the markup
   # in it would be escaped on the way into the page; SafeBuffer#% escapes the values that
@@ -99,6 +117,14 @@ module ApplicationHelper
   def content_language_options(default=nil)
     languages = Glowfic::Locales.content_options.to_h { |name, code| [name, code] }
     options_for_select({ _('Unset') => '' }.merge(languages), default.to_s)
+  end
+
+  # The languages a user reads, for an ordered multi-select: the saved ones first in their
+  # saved order, since a <select multiple> submits values in option order, then the rest.
+  def preferred_language_options(selected)
+    selected = Array(selected)
+    chosen, rest = Glowfic::Locales.content_options.partition { |_name, code| selected.include?(code) }
+    options_for_select(chosen.sort_by { |_name, code| selected.index(code) } + rest, selected)
   end
 
   def time_display_options(default=nil)

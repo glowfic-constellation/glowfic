@@ -1128,6 +1128,9 @@ msgstr ""
 msgid "In Progress"
 msgstr ""
 
+msgid "In order of preference: pick the one you'd rather read first. Tag names and, with the interface language on Automatic, the site itself are shown in the first of these that has a translation."
+msgstr ""
+
 msgid "Inactive »"
 msgstr ""
 
@@ -1212,6 +1215,9 @@ msgid "Language"
 msgstr ""
 
 msgid "Language:"
+msgstr ""
+
+msgid "Languages you read"
 msgstr ""
 
 msgid "Last Active"
