@@ -13,4 +13,4 @@
               %li
                 = link_to post_tag.tag.name, tag_path(post_tag.tag)
                 - if post_tag.applies_from_reply_order.present?
-                  %span.subber from reply #{post_tag.applies_from_reply_order}
+                  %span.details from reply #{post_tag.applies_from_reply_order}
