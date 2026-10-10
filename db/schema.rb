@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -378,7 +378,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000000) do
     t.boolean "suggested", default: false
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
+    t.boolean "spoiler", default: false, null: false
+    t.integer "applies_from_reply_order"
     t.index ["post_id"], name: "index_post_tags_on_post_id"
+    t.index ["tag_id", "post_id"], name: "index_post_tags_unspoilered", where: "(spoiler = false)"
     t.index ["tag_id"], name: "index_post_tags_on_tag_id"
   end
 
@@ -563,6 +566,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000000) do
     t.boolean "moiety_colors_unread", default: false
     t.integer "notifications_per_page", default: 25
     t.integer "default_privacy", default: 0, null: false
+    t.boolean "reveal_spoiler_tags", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
