@@ -2,19 +2,6 @@
 class ApplicationController < ActionController::Base
   include Authentication::Web
 
-  # Postgres's built-in english tsearch dictionary (tsearch_data/english.stop).
-  POSTGRES_ENGLISH_STOP_WORDS = Set.new(%w[
-    i me my myself we our ours ourselves you your yours yourself yourselves
-    he him his himself she her hers herself it its itself they them their
-    theirs themselves what which who whom this that these those am is are
-    was were be been being have has had having do does did doing a an the
-    and but if or because as until while of at by for with about against
-    between into through during before after above below to from up down in
-    out on off over under again further then once here there when where why
-    how all any both each few more most other some such no nor not only own
-    same so than too very s t can will just don should now
-  ]).freeze
-
   rescue_from ActionController::InvalidAuthenticityToken, with: :handle_invalid_token
 
   before_action :check_tos
@@ -48,9 +35,7 @@ class ApplicationController < ActionController::Base
   # Words of a full-text search that Postgres drops as too common, so the search page can say so (a search made only of
   # them matches nothing). Quotes and other punctuation around a word don't count: "can do" drops both words.
   def detect_pruned_words(query)
-    words = query.split(/\s+/).map { |word| word.gsub(/\A[^[:alnum:]]+|[^[:alnum:]]+\z/, '') }.compact_blank
-    pruned_words = words.select { |word| POSTGRES_ENGLISH_STOP_WORDS.include?(word.downcase) }
-    { pruned_words: pruned_words, all_pruned: pruned_words.length == words.length && words.any? }
+    Post.pruned_search_words(query)
   end
 
   def login_required

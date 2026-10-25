@@ -111,6 +111,13 @@ RSpec.describe PostsController, 'GET search' do
         expect(assigns(:search_results)).to match_array([post1, post2, post3])
       end
 
+      it "requires a full-text word match by default" do
+        create(:post, subject: 'Starship')
+        get :search, params: { commit: true, subject: 'stars' }
+        expect(assigns(:search_results)).to match_array([post1, post2])
+        expect(assigns(:pruned_words)).to be_nil
+      end
+
       it "exact match" do
         create(:post, subject: 'stars contains')
         get :search, params: { commit: true, subject: 'contains stars', exact: true }
