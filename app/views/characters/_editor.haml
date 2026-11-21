@@ -46,8 +46,8 @@
   %div
     .sub= @character.user.galleries.present? ? 'More Galleries' : 'Galleries'
     %div{class: cycle('even', 'odd')}
-      = link_to new_gallery_path, class: 'gallery-new' do
-        .link-box.action-new + New Gallery
+      = link_to new_gallery_path do
+        %button{type: 'button'} New Gallery
 %div
   .sub= f.label :pb, 'Facecast'
   %div{class: cycle('even', 'odd')}= f.text_field :pb, placeholder: "Facecast"
