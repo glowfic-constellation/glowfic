@@ -466,6 +466,21 @@ RSpec.describe CharactersController do
 
     context "with views" do
       render_views
+
+      it "links to the new gallery page for the owner" do
+        character = create(:character)
+        login_as(character.user)
+        get :edit, params: { id: character.id }
+        expect(response.body).to include(new_gallery_path)
+      end
+
+      it "does not link to the new gallery page for other editors" do
+        character = create(:character)
+        login_as(create(:admin_user))
+        get :edit, params: { id: character.id }
+        expect(response.body).not_to include(new_gallery_path)
+      end
+
       it "sets correct variables" do
         user = create(:user)
         group = create(:gallery_group)

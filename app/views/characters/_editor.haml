@@ -42,6 +42,12 @@
   %div
     .sub= f.label :gallery_group_ids, 'Gallery Groups'
     .select2-field{class: cycle('even', 'odd')}= tag_select(@character, f, :gallery_groups)
+- if @character.user_id == current_user.id
+  %div
+    .sub Galleries
+    %div{class: cycle('even', 'odd')}
+      = link_to new_gallery_path, class: 'gallery-new' do
+        .link-box.action-new + New Gallery
 %div
   .sub= f.label :pb, 'Facecast'
   %div{class: cycle('even', 'odd')}= f.text_field :pb, placeholder: "Facecast"
