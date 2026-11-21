@@ -44,7 +44,7 @@
     .select2-field{class: cycle('even', 'odd')}= tag_select(@character, f, :gallery_groups)
 - if @character.user_id == current_user.id
   %div
-    .sub Galleries
+    .sub= @character.user.galleries.present? ? 'More Galleries' : 'Galleries'
     %div{class: cycle('even', 'odd')}
       = link_to new_gallery_path, class: 'gallery-new' do
         .link-box.action-new + New Gallery
