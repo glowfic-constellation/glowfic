@@ -25,20 +25,25 @@ class Reply < ApplicationRecord
 
   attr_accessor :skip_notify, :skip_post_update, :is_import, :skip_regenerate
 
-  pg_search_scope(
-    :search,
-    against: %i(content),
-    using: { tsearch: { dictionary: "english", highlight: { MaxFragments: 10 } } },
-  )
+  # Options shared by both search scopes. Once REPLY_SEARCH_TSVECTOR is set, they search the stored content_tsv column
+  # (and its GIN index) instead of tokenising every reply on the fly. Only set it after the content_tsv backfill and index
+  # migrations have run (see lib/tasks/reply_search.rake); unset it to go back to the old expression index immediately.
+  def self.content_search_options(query)
+    tsearch = { dictionary: "english", highlight: { MaxFragments: 10 } }
+    options = { query: query, against: %i(content), using: { tsearch: tsearch } }
+    if ENV['REPLY_SEARCH_TSVECTOR'].present?
+      tsearch[:tsvector_column] = 'content_tsv'
+      # content_tsv is built from unaccent(content), so this path can ignore accents; the old expression index cannot
+      options[:ignoring] = :accents
+    end
+    options
+  end
+
+  pg_search_scope(:search, ->(query) { content_search_options(query) })
 
   # Same match as :search, but newest replies first instead of by ts_rank. Ranking has to re-tokenise every
   # matching reply, which for very common words takes longer than the statement timeout.
-  pg_search_scope(
-    :search_newest_first,
-    against: %i(content),
-    using: { tsearch: { dictionary: "english", highlight: { MaxFragments: 10 } } },
-    ranked_by: "replies.created_at",
-  )
+  pg_search_scope(:search_newest_first, ->(query) { content_search_options(query).merge(ranked_by: "replies.created_at") })
 
   scope :visible_to, ->(user) { where(post_id: Post.visible_to(user).select(:id)) }
   scope :bookmark_visible_to, ->(bookmark_owner, viewing_user) { where(bookmarks: bookmark_owner.bookmarks.visible_to(viewing_user)) }
