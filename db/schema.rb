@@ -10,10 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
 
   create_table "audits", id: :serial, force: :cascade do |t|
     t.integer "auditable_id"
@@ -449,6 +450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_000004) do
     t.integer "word_count"
     t.text "rendered_content"
     t.integer "rendered_content_version"
+    t.tsvector "content_tsv"
     t.index "to_tsvector('english'::regconfig, COALESCE(content, ''::text))", name: "idx_fts_reply_content", using: :gin
     t.index ["character_id", "created_at"], name: "index_replies_on_character_id_and_created_at"
     t.index ["character_id", "post_id"], name: "index_replies_on_character_id_and_post_id"
