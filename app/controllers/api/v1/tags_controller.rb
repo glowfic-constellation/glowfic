@@ -7,7 +7,7 @@ class Api::V1::TagsController < Api::ApiController
   end
 
   api :GET, '/tags', 'Load all the tags of the specified type that match the given query, results ordered by name'
-  param :q, String, required: false, desc: "Query string"
+  param :q, String, required: false, desc: "If provided, will return only tags with q anywhere in their name (case-insensitive)"
   param :page, :number, required: false, desc: 'Page in results (25 per page)'
   param :t, Tag::TYPES, required: true, desc: 'Type of the tag to search'
   param :user_id, :number, required: false, desc: 'Filter GalleryGroups to the current user'
@@ -15,7 +15,7 @@ class Api::V1::TagsController < Api::ApiController
   error 422, "Invalid parameters provided"
   def index
     type = find_type
-    queryset = type.where("name ILIKE ?", params[:q].to_s + '%').ordered_by_name
+    queryset = type.where("name ILIKE ?", "%#{Tag.sanitize_sql_like(params[:q].to_s)}%").ordered_by_name
 
     # gallery groups only searches groups the specified user has used
     if (user_id = params[:user_id]) && type == GalleryGroup

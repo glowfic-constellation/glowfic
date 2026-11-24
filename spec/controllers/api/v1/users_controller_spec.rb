@@ -22,7 +22,13 @@ RSpec.describe Api::V1::UsersController do
       create_search_users
       get :index, params: { q: 'b' }
       expect(response).to have_http_status(200)
-      expect(response.parsed_body['results'].count).to eq(2)
+      expect(response.parsed_body['results'].count).to eq(6)
+    end
+
+    it "matches the query anywhere in the username" do
+      create_search_users
+      get :index, params: { q: 'Ab' }
+      expect(response.parsed_body['results'].pluck('username')).to match_array(['aba', 'aab', 'ABAc', 'AABc'])
     end
 
     it "raises error on invalid page", :show_in_doc do
