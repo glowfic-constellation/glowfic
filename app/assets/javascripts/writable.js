@@ -1,3 +1,5 @@
+// TinyMCE (about 170 KiB gzipped) is only needed by the editor pages, which all load this file.
+//= require tinymce
 /* global gon, tinyMCE */
 /* exported setupEditorHelpBox, toggleEditor, setupTinyMCE */
 
