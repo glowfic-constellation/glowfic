@@ -169,10 +169,13 @@ div.post-subheader { width: 100%; }
 
 // Post, reply and message text wraps around the floated icon box and buttons, so it can't use paint containment
 // (which makes a box ignore floats). A transform makes the box the containing block for positioned descendants,
-// fixed ones included, and clip-path clips them, without changing layout.
+// fixed ones included, and clip-path clips them, without changing layout. The right side stays unclipped: a long word or
+// preformatted line wider than the box must stay readable when its container scrolls sideways (where .post-container's
+// overflow: auto keeps positioned elements inside the reply). The left side stays clipped, so nothing can cover the icon
+// box or, on search pages, the form beside the results.
 .post-content, .message-content {
   transform: translate(0);
-  clip-path: inset(-8px);
+  clip-path: inset(-8px -100000px -8px -8px);
 }
 
 // The transform puts the text in a later paint layer, and its box runs underneath the floats beside it; lift the
