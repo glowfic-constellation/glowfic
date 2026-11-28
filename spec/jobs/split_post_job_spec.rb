@@ -155,4 +155,24 @@ RSpec.describe SplitPostJob do
     expect(new_post.replies.count).to eq(4)
     expect(other_post.replies.count).to eq(10)
   end
+
+  it "regenerates both posts' flat views" do
+    post = create(:post)
+    create(:reply, post: post, content: 'stays in the old post')
+    split_at = create(:reply, post: post, content: 'starts the new post')
+    create(:reply, post: post, content: 'moves to the new post')
+    $redis.del(GenerateFlatPostJob.lock_key(post.id))
+    GenerateFlatPostJob.perform_now(post.id)
+    expect(post.flat_post.reload.content).to include('moves to the new post')
+    clear_enqueued_jobs
+
+    perform_enqueued_jobs(only: GenerateFlatPostJob) do
+      SplitPostJob.perform_now(split_at.id, title)
+    end
+
+    new_post = Post.last
+    expect(post.flat_post.reload.content).to include('stays in the old post')
+    expect(post.flat_post.content).not_to include('moves to the new post')
+    expect(new_post.flat_post.reload.content).to include('moves to the new post')
+  end
 end
