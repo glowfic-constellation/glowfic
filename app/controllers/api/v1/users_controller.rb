@@ -7,8 +7,8 @@ class Api::V1::UsersController < Api::ApiController
   end
 
   api :GET, '/users', 'Load all the users that match the given query, results ordered by username'
-  param :q, String, required: false, desc: "Query string"
-  param :match, String, required: false, desc: "If set to 'exact', requires exact username match on q instead of prefix match"
+  param :q, String, required: false, desc: "If provided, will return only users with q anywhere in their username (case-insensitive)"
+  param :match, String, required: false, desc: "If set to 'exact', requires exact username match on q instead of a match anywhere in the username"
   param :page, :number, required: false, desc: 'Page in results (25 per page)'
   param :hide_unblockable, ['true', 'false'], required: false, desc: "If set to 'true', elimiates users who cannot be blocked from the result"
   error 422, "Invalid parameters provided"
@@ -16,7 +16,7 @@ class Api::V1::UsersController < Api::ApiController
     queryset = if params[:match] == 'exact'
       User.where(username: params[:q])
     else
-      User.where("username ILIKE ?", params[:q].to_s + '%').ordered
+      User.where("username ILIKE ?", "%#{User.sanitize_sql_like(params[:q].to_s)}%").ordered
     end
     if params[:hide_unblockable].present? && params[:hide_unblockable] == 'true' && logged_in?
       blocked_users = Block.where(blocking_user_id: current_user.id).pluck(:blocked_user_id)
