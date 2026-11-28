@@ -81,11 +81,22 @@ end
 # The reply search API is not autocomplete: one request costs the same as one
 # /replies/search page, so it stays in the same bucket as that page.
 def autocomplete_api_request?(req)
+  return false if post_search_api_request?(req)
   req.get? && req.path.start_with?('/api/v1/') && ['/api/v1/replies', '/api/v1/replies.json'].exclude?(req.path.chomp('/'))
 end
 
 def csp_report_request?(req)
   req.post? && req.path == '/csp_reports'
+end
+
+# A post list request with a subject search is not autocomplete: it runs the
+# same full-text search as one /posts/search page, so it stays in the same
+# bucket as that page.
+def post_search_api_request?(req)
+  return false unless req.get? && ['/api/v1/posts', '/api/v1/posts.json'].include?(req.path.chomp('/'))
+  req.GET['subject'].present?
+rescue Rack::QueryParser::ParameterTypeError, Rack::QueryParser::InvalidParameterError
+  false
 end
 
 # Calls an OAuth client makes from its own server: the token and OpenID Connect endpoints,
