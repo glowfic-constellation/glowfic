@@ -13,13 +13,18 @@ Rails.application.configure do
     asset_host = ENV.fetch('ASSET_HOST', nil)
     icon_host = ENV.fetch('ICON_HOST', nil)
     bucket = ENV.fetch('S3_BUCKET_NAME', nil)
+    domain = ENV.fetch('DOMAIN_NAME', nil)
     s3_hosts = bucket.present? ? ["https://#{bucket}.s3.amazonaws.com", "https://s3.amazonaws.com"] : []
 
     policy.default_src :self
-    policy.script_src  :self, *asset_host
+    # js-agent.newrelic.com serves the New Relic browser agent's script. :report_sample makes eval and inline-script
+    # reports carry the first 40 characters of the code, since most eval reports arrive without a source file.
+    policy.script_src  :self, *asset_host, 'https://js-agent.newrelic.com', :report_sample
     policy.style_src   :self, :unsafe_inline, *asset_host
     policy.font_src    :self, :data, *asset_host
-    policy.img_src     :self, :https, :data, :blob
+    # http: too: old posts and icons link http:// images, which browsers upgrade or block as mixed content anyway, so
+    # listing it only stops those from filling the reports.
+    policy.img_src     :self, :https, :http, :data, :blob
     # New Relic's browser agent beacons (seen in the first production violation reports)
     policy.connect_src :self, *s3_hosts, *icon_host, 'https://bam.nr-data.net', 'https://bam-cell.nr-data.net'
     policy.media_src   :self
@@ -32,7 +37,9 @@ Rails.application.configure do
     # carry the first 40 characters of the handler (script-sample) so the source can be found. If they turn out to be
     # unavoidable, use :unsafe_inline here before enforcing.
     policy.script_src_attr :report_sample
-    policy.base_uri :self
+    # The editor (TinyMCE) sets <base href> in its frame to the canonical host (gon.base_url, from DOMAIN_NAME), which
+    # isn't 'self' when the page was opened on the bare domain.
+    policy.base_uri :self, *("https://#{domain}" if domain)
     policy.frame_ancestors :self
     policy.report_uri "/csp_reports"
   end
