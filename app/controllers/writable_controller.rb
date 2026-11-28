@@ -123,12 +123,11 @@ class WritableController < ApplicationController
       if @post.taggable_by?(current_user)
         build_template_groups
 
-        session_params = ActionController::Parameters.new(reply: session.fetch(:attempted_reply, {}))
-        reply_hash = if params[:draft].present?
-          permitted_params(ActionController::Parameters.new(reply: params[:draft]))
+        # ?draft[content]=... prefills the reply form; anything other than a hash (?draft=abc) is ignored
+        reply_hash = if params[:draft].is_a?(ActionController::Parameters)
+          permitted_reply_params(ActionController::Parameters.new(reply: params[:draft]))
         else
-          session_params = ActionController::Parameters.new(reply: session.fetch(:attempted_reply, {}))
-          permitted_params(session_params)
+          permitted_reply_params(ActionController::Parameters.new(reply: session.fetch(:attempted_reply, {})))
         end
         session.delete(:attempted_reply)
 
@@ -241,6 +240,12 @@ class WritableController < ApplicationController
   end
 
   def permitted_params(param_hash=nil, extra_params=[])
+    permitted_reply_params(param_hash, extra_params)
+  end
+
+  # show_post builds the new-reply form for posts#show as well, where PostsController#permitted_params (the post's
+  # params) overrides the method above, so it calls this one by name.
+  def permitted_reply_params(param_hash=nil, extra_params=[])
     (param_hash || params).fetch(:reply, {}).permit(
       :post_id,
       :content,

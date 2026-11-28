@@ -310,6 +310,25 @@ RSpec.describe PostsController, 'GET show' do
       expect(assigns(:reply)).not_to be_nil
       expect(assigns(:javascripts)).to include('posts/show', 'posts/editor')
     end
+
+    it "prefills the reply from a draft param" do
+      get :show, params: { id: post.id, draft: { content: 'prefilled text' } }
+      expect(response).to have_http_status(200)
+      expect(assigns(:reply).content).to eq('prefilled text')
+    end
+
+    it "restores a reply attempted before logging in" do
+      session[:attempted_reply] = { content: 'attempted text' }
+      get :show, params: { id: post.id }
+      expect(assigns(:reply).content).to eq('attempted text')
+      expect(session[:attempted_reply]).to be_nil
+    end
+
+    it "ignores a draft param that isn't a hash" do
+      get :show, params: { id: post.id, draft: 'abc' }
+      expect(response).to have_http_status(200)
+      expect(assigns(:reply).content).to be_blank
+    end
   end
 
   context "with non-author who can write" do
