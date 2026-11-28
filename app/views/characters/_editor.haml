@@ -32,13 +32,19 @@
 %div
   .sub= f.label :cluster
   %div{class: cycle('even', 'odd')}= f.text_field :cluster, placeholder: "Template Cluster Name"
-- if @character.user.galleries.present?
+- has_galleries = @character.user.galleries.present?
+- if has_galleries || @character.user_id == current_user.id
   %div
-    .sub= f.label :ungrouped_gallery_ids, 'Galleries'
-    .select2-field{class: cycle('even', 'odd')}
-      = f.collection_select(:ungrouped_gallery_ids,
-      @character.user.galleries.ordered_by_name,
-      :id, :name, { selected: @character.ungrouped_gallery_ids }, { multiple: true })
+    .sub= has_galleries ? f.label(:ungrouped_gallery_ids, 'Galleries') : 'Galleries'
+    %div{class: [cycle('even', 'odd'), ('select2-field' if has_galleries)]}
+      - if has_galleries
+        = f.collection_select(:ungrouped_gallery_ids,
+        @character.user.galleries.ordered_by_name,
+        :id, :name, { selected: @character.ungrouped_gallery_ids }, { multiple: true })
+      - if @character.user_id == current_user.id
+        = link_to new_gallery_path do
+          %button{type: 'button'} New Gallery
+- if has_galleries
   %div
     .sub= f.label :gallery_group_ids, 'Gallery Groups'
     .select2-field{class: cycle('even', 'odd')}= tag_select(@character, f, :gallery_groups)
