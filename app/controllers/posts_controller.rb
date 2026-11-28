@@ -494,7 +494,8 @@ class PostsController < WritableController
     return true if @post.board.mega? # we care less about confirming if it's a megacont
     priv = Concealable::PRIVACY_ORDERING.find_index(@post.privacy)
     authors = User.where(id: @post.unjoined_author_ids + [@post.user_id])
-    lowest = authors.map(&:default_privacy).map { |p| Concealable::PRIVACY_ORDERING.find_index(p) }.min
+    lowest = authors.filter_map { |author| Concealable::PRIVACY_ORDERING.find_index(author.default_privacy) }.min
+    return true if priv.nil? || lowest.nil?
     priv <= lowest
   end
 

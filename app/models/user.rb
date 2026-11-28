@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 class User < ApplicationRecord
-  alias_attribute :privacy, :default_privacy
-
   include Blockable
-  include Concealable
   include Presentable
   include Permissible
 
@@ -58,6 +55,9 @@ class User < ApplicationRecord
   validates :moiety_name, length: { maximum: 255 }
   validates :profile_editor_mode, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true
   # only checked on change so users with an invalid stored value can still save other settings
+  # the privacy new posts start with; same values as a post's privacy (Concealable)
+  enum :default_privacy, Concealable::PRIVACY_VALUES, prefix: true
+
   validates :default_editor, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true, if: :default_editor_changed?
   validates :password, :password_confirmation, presence: { if: :validate_password? }
   validate :username_not_reserved
