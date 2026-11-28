@@ -88,6 +88,7 @@ Rails.application.routes.draw do
       get :delete_history
       get :stats
       post :warnings
+      get :warnings, action: :confirm_warnings # the dismiss link without JavaScript
       get :split
       post :do_split
     end

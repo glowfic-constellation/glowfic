@@ -9,9 +9,11 @@ class PostsController < WritableController
   # Post search parameters that change the query, recorded by name for monitoring (see record_search_shape).
   SEARCH_FILTERS = %i(subject abbrev exact board_id exclude_board_ids setting_id completed author_id character_id hide_ignored show_blocked).freeze
 
-  before_action :login_required, except: [:index, :show, :history, :warnings, :search, :stats]
+  before_action :login_required, except: [:index, :show, :history, :warnings, :confirm_warnings, :search, :stats]
   before_action :readonly_forbidden, only: [:owed]
-  before_action :find_model, only: [:show, :history, :delete_history, :stats, :warnings, :edit, :update, :destroy, :split, :do_split, :preview_split]
+  before_action :find_model, only: [
+    :show, :history, :delete_history, :stats, :warnings, :confirm_warnings, :edit, :update, :destroy, :split, :do_split, :preview_split,
+  ]
   before_action :require_edit_permission, only: [:edit, :delete_history, :split, :do_split, :preview_split]
   before_action :require_locked_authorship, only: [:split, :do_split, :preview_split]
   before_action :require_import_permission, only: [:new, :create]
@@ -333,6 +335,13 @@ class PostsController < WritableController
     @search_results = @search_results.with_character(params[:character_id]) if params[:character_id].present?
     @search_results = @search_results.not_ignored_by(current_user) if current_user&.hide_from_all && params[:hide_ignored].present?
     @search_results = posts_from_relation(@search_results, show_blocked: !!params[:show_blocked], no_tests: no_tests)
+  end
+
+  # The dismiss link on a post posts through rails-ujs; without JavaScript it arrives here as a GET. Show a plain form
+  # that makes the same POST instead of a 404.
+  def confirm_warnings
+    response.headers['X-Robots-Tag'] = 'noindex'
+    @page_title = 'Dismiss content warnings'
   end
 
   def warnings

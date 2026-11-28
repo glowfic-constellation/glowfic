@@ -1,0 +1,10 @@
+.content-header Dismiss content warnings
+.form-table
+  .centered.padding-10
+    - if logged_in?
+      Hide the content warnings for #{link_to @post.subject, post_path(@post)}? They will show again if new warnings are added later.
+    - else
+      Hide all content warnings until you restart your browser?
+    %br
+    %br
+    = button_to (logged_in? ? 'Dismiss for this post' : 'Dismiss all content warnings'), warnings_post_path(@post, page: params[:page], per_page: params[:per_page]), method: :post, form: { rel: 'nofollow' }
