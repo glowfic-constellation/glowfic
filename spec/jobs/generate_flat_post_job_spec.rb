@@ -1,5 +1,6 @@
 RSpec.describe GenerateFlatPostJob do
   include ActiveJob::TestHelper
+  include QueryCountHelper
 
   before(:each) { clear_enqueued_jobs }
 
@@ -120,6 +121,30 @@ RSpec.describe GenerateFlatPostJob do
 
       GenerateFlatPostJob.perform_now(post.id)
       expect(FlatPost.find_by(post: post)).not_to be_nil
+    end
+
+    it "does not look up each reply's user or alias" do
+      post = create(:post)
+      add_aliased_reply = lambda do
+        user = create(:user)
+        character_alias = create(:alias, character: create(:character, user: user))
+        create(:reply, post: post, user: user, character: character_alias.character, character_alias: character_alias)
+      end
+      render = lambda do
+        $redis.del(GenerateFlatPostJob.lock_key(post.id))
+        count_queries { GenerateFlatPostJob.perform_now(post.id) }
+      end
+
+      add_aliased_reply.call
+      baseline = render.call
+      replies = Array.new(3) { add_aliased_reply.call }
+      expect(render.call).to eq(baseline)
+
+      content = post.flat_post.reload.content
+      replies.each do |reply|
+        expect(content).to include(reply.character_alias.name)
+        expect(content).not_to include(reply.character.name)
+      end
     end
 
     context "with another worker rendering the same post" do

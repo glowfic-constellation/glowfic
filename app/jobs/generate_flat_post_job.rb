@@ -35,12 +35,7 @@ class GenerateFlatPostJob < ApplicationJob
     end
 
     begin
-      replies = post.replies
-        .select('replies.*, characters.name, characters.screenname, icons.keyword, icons.url, users.username')
-        .joins(:user)
-        .left_outer_joins(:character)
-        .left_outer_joins(:icon)
-        .ordered
+      replies = post.replies.with_display_attributes.ordered
 
       flat_post = post.flat_post || post.build_flat_post
       flat_post.content = PostsController.render :_generate_flat, layout: false, locals: { replies: replies }
