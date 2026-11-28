@@ -5,7 +5,7 @@ module ApplicationHelper
   def loading_tag(**args)
     klass = 'vmid loading-icon'
     klass += ' ' + args[:class] if args[:class]
-    image_tag 'icons/loading.gif', title: 'Loading...', class: klass, alt: '...', id: args[:id]
+    image_tag 'icons/loading.gif', title: 'Loading...', class: klass, alt: 'Loading', id: args[:id]
   end
 
   def swap_icon_url
