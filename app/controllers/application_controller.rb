@@ -66,7 +66,7 @@ class ApplicationController < ActionController::Base
 
   def icons_per_page
     default = 100
-    per = params[:per_page].present? ? params[:per_page].to_i : default
+    per = params[:per_page].present? ? params[:per_page].to_s.to_i : default
     per = default if per <= 0 || per > default
     @per_page = per || @per_page || default
   end

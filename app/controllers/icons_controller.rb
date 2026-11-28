@@ -167,7 +167,7 @@ class IconsController < UploadingController
   def calculate_page_for_gallery(gallery)
     per = icons_per_page
     max_page = [(gallery.icons.count / per.to_f).ceil, 1].max
-    requested_page = [params[:page].to_i, 1].max
+    requested_page = [params[:page].to_s.to_i, 1].max
     page_to_use = [requested_page, max_page].min
     page_to_use = nil if page_to_use <= 1
     page_to_use

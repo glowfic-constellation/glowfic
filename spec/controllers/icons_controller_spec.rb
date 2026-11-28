@@ -168,6 +168,18 @@ RSpec.describe IconsController do
           expect(response).to redirect_to(gallery_url(gallery, per_page: 10))
           expect(flash[:success]).to eq("Icons removed from gallery.")
         end
+
+        it "ignores malformed page params instead of failing" do
+          delete :delete_multiple, params: {
+            marked_ids: [extra_icons.first.id],
+            gallery_id: gallery.id,
+            gallery_delete: true,
+            page: ['2'],
+            per_page: ['10'],
+          }
+          expect(extra_icons.first.galleries.count).to eq(0)
+          expect(response).to redirect_to(gallery_url(gallery))
+        end
       end
     end
 
