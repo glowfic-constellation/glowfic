@@ -39,6 +39,18 @@ RSpec.describe Api::V1::RepliesController do
       expect(response.headers['Link']).not_to be_nil
       expect(response.parsed_body.size).to eq(1)
     end
+
+    it "counts the post's replies without the page query's joins" do
+      post = create(:post, num_replies: 3, with_icon: true, with_character: true)
+      counts = []
+      callback = lambda { |*, payload| counts << payload[:sql] if payload[:sql].include?('SELECT COUNT(*) FROM "replies"') }
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+        get :index, params: { post_id: post.id }
+      end
+      expect(response.headers['Total'].to_i).to eq(3)
+      expect(counts.size).to eq(1)
+      expect(counts.first).not_to include('JOIN')
+    end
   end
 
   describe "GET search" do

@@ -27,7 +27,8 @@ class Api::V1::RepliesController < Api::ApiController
     replies = post.replies
       .with_display_attributes
       .ordered
-    paginate json: replies, per_page: per_page
+    # Count the post's replies on their own: will_paginate would otherwise COUNT over all four joins above.
+    paginate json: replies, per_page: per_page, total_entries: post.replies.count
   end
 
   api :GET, '/replies', 'Search replies, with the same filters and visibility rules as the reply search page. Returns 25 replies per page.'
