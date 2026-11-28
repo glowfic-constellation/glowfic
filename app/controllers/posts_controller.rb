@@ -7,7 +7,9 @@ class PostsController < WritableController
   CONTENT_PARAMS = %w(content character_id icon_id character_alias_id editor_mode).freeze
 
   # Post search parameters that change the query, recorded by name for monitoring (see record_search_shape).
-  SEARCH_FILTERS = %i(subject abbrev exact board_id exclude_board_ids setting_id access_circle_id completed author_id character_id hide_ignored show_blocked).freeze
+  SEARCH_FILTERS = %i(
+    subject abbrev exact board_id exclude_board_ids setting_id access_circle_id completed author_id character_id hide_ignored show_blocked
+  ).freeze
 
   before_action :login_required, except: [:index, :show, :history, :warnings, :search, :stats]
   before_action :readonly_forbidden, only: [:owed]
