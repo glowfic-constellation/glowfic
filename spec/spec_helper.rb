@@ -56,6 +56,7 @@ require 'support/env_helper'
 require 'support/posts_controller_shared'
 require 'support/query_count_helper'
 require 'capybara/rspec'
+require 'support/capybara_chrome_reset'
 
 RSpec.configure do |config|
   # rspec-expectations config goes here. You can use an alternate
