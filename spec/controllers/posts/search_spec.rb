@@ -133,6 +133,28 @@ RSpec.describe PostsController, 'GET search' do
       end
     end
 
+    context "with stop words" do
+      it "names the stop words it ignored" do
+        post = create(:post, subject: 'the stars above')
+        get :search, params: { commit: true, subject: 'the stars' }
+        expect(assigns(:search_results)).to match_array([post])
+        expect(assigns(:pruned_words)).to eq(['the'])
+        expect(assigns(:all_pruned)).to be_nil
+      end
+
+      it "falls back to matching the whole subject when every word is a stop word, ignoring quotes" do
+        post = create(:post, subject: 'What we can do')
+        create(:post, subject: 'unrelated')
+        get :search, params: { commit: true, subject: '"can do"' }
+        expect(assigns(:all_pruned)).to be(true)
+        expect(assigns(:pruned_words)).to eq(['can', 'do'])
+        expect(assigns(:search_results)).to be_empty # the fallback matches the subject text as typed, quotes included
+
+        get :search, params: { commit: true, subject: 'can do' }
+        expect(assigns(:search_results)).to match_array([post])
+      end
+    end
+
     it "does not mix up subject with content" do
       create(:post, subject: 'unrelated', content: 'contains stars')
       get :search, params: { commit: true, subject: 'stars' }
