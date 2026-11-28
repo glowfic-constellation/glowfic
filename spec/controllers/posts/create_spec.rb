@@ -494,6 +494,27 @@ RSpec.describe PostsController, 'POST create' do
     end
   end
 
+  context "with too many invited coauthors" do
+    before(:each) { login_as(user) }
+
+    it "refuses to create the post" do
+      invitees = create_list(:user, Post::MAX_UNJOINED_AUTHORS + 1)
+      expect {
+        post :create, params: { post: { subject: 'test', content: 'test', board_id: board.id, unjoined_author_ids: [user.id] + invitees.map(&:id) } }
+      }.not_to change { Post.count }
+      expect(response).to render_template(:new)
+      expect(flash[:error]).to eq("You can invite at most #{Post::MAX_UNJOINED_AUTHORS} coauthors who haven't replied yet.")
+    end
+
+    it "allows the limit, not counting the creator" do
+      invitees = create_list(:user, Post::MAX_UNJOINED_AUTHORS)
+      expect {
+        post :create, params: { post: { subject: 'test', content: 'test', board_id: board.id, unjoined_author_ids: [user.id] + invitees.map(&:id) } }
+      }.to change { Post.count }.by(1)
+      expect(Post.last.unjoined_authors).to match_array(invitees)
+    end
+  end
+
   context "with blocks" do
     let(:user) { create(:user) }
     let(:blocked) { create(:user) }

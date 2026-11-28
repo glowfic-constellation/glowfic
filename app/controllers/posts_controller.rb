@@ -140,6 +140,14 @@ class PostsController < WritableController
     import_thread and return if params[:button_import].present?
     preview and return if params[:button_preview].present?
 
+    if (limit_error = unjoined_author_limit_error)
+      @post = current_user.posts.new(permitted_params.except(:unjoined_author_ids))
+      flash.now[:error] = limit_error
+      editor_setup
+      @page_title = 'New Post'
+      render :new and return
+    end
+
     @post = current_user.posts.new(permitted_params)
     @post.settings = process_tags(Setting, obj_param: :post, id_param: :setting_ids)
     @post.content_warnings = process_tags(ContentWarning, obj_param: :post, id_param: :content_warning_ids)
@@ -226,6 +234,12 @@ class PostsController < WritableController
     change_status and return if params[:status].present?
     change_authors_locked and return if params[:authors_locked].present?
     preview and return if params[:button_preview].present?
+
+    if (limit_error = unjoined_author_limit_error)
+      flash.now[:error] = limit_error
+      editor_setup
+      render :edit and return
+    end
 
     @post.assign_attributes(update_params)
     @post.board ||= Board.find_by(id: Board::ID_SANDBOX)
@@ -525,6 +539,18 @@ class PostsController < WritableController
     return if @post.authors_locked
     flash[:error] = "Post must be locked to current authors to be split."
     redirect_to @post
+  end
+
+  # Inviting coauthors who haven't replied yet is capped: otherwise one post could invite everyone, e.g. to find
+  # out who has blocked you. Unjoined invites are assigned as soon as they're set on a saved post, so this is checked
+  # before assigning. A post already over the cap (from before it existed) can keep its list but not grow it.
+  def unjoined_author_limit_error
+    ids = permitted_params[:unjoined_author_ids]
+    return if ids.nil?
+    ids = ids.compact_blank.map(&:to_i).uniq - [current_user.id, @post&.user_id]
+    allowed = [Post::MAX_UNJOINED_AUTHORS, @post&.persisted? ? @post.unjoined_post_authors.count : 0].max
+    return if ids.size <= allowed
+    "You can invite at most #{Post::MAX_UNJOINED_AUTHORS} coauthors who haven't replied yet."
   end
 
   def update_params
