@@ -132,7 +132,7 @@ RSpec.describe SessionsController do
     it "logs in successfully without salt_uuid and sets it" do
       password = 'password'
       user = create(:user)
-      user.update_columns(salt_uuid: nil, crypted: user.send(:old_crypted_password, password)) # rubocop:disable Rails/SkipsModelValidations
+      user.update_columns(salt_uuid: nil, crypted: user.send(:legacy_username_salted_sha1, password)) # rubocop:disable Rails/SkipsModelValidations
       user.reload
       expect(user.salt_uuid).to be_nil
       expect(session[:user_id]).to be_nil
@@ -155,6 +155,18 @@ RSpec.describe SessionsController do
       post :create, params: { username: user.username, password: password, remember_me: true }
       expect(controller.send(:logged_in?)).to eq(true)
       expect(cookies.signed[:user_id]).to eq(user.id)
+    end
+
+    it "makes the remember me cookie HttpOnly with a one-year expiry" do
+      password = 'password'
+      user = create(:user, password: password)
+      post :create, params: { username: user.username, password: password, remember_me: true }
+      header = Array(response.headers['Set-Cookie']).join("\n")
+      cookie = header.lines.find { |l| l.start_with?('user_id=') }
+      expect(cookie).to be_present
+      expect(cookie.downcase).to include('httponly')
+      expires = Time.zone.parse(cookie[/expires=([^;]+)/i, 1])
+      expect(expires).to be_within(1.day).of(1.year.from_now)
     end
 
     it "disallows logins from deleted users" do

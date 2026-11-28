@@ -22,7 +22,7 @@ class Authentication < Object
       return false
     end
 
-    ensure_uuid_set(user, password)
+    upgrade_password_hash(user, password)
     @user = user
   end
 
@@ -47,6 +47,27 @@ class Authentication < Object
     ENV.fetch("SECRET_KEY_API")
   end
 
+  # The user an OAuth access token or API JWT acts for, unless they have since been deleted or suspended.
+  def self.oauth_user(id)
+    user = User.active.find_by(id: id)
+    user unless user&.suspended?
+  end
+
+  def self.oidc_signing_key
+    return ENV.fetch("OIDC_SIGNING_KEY") if Rails.env.production?
+    @oidc_signing_key ||= ENV["OIDC_SIGNING_KEY"] || development_oidc_signing_key
+  end
+
+  # Kept in tmp/ in development so that every server process signs with the same key.
+  def self.development_oidc_signing_key
+    return OpenSSL::PKey::RSA.new(2048).to_pem if Rails.env.test?
+    path = Rails.root.join('tmp', 'oidc_signing_key.pem')
+    path.dirname.mkpath
+    path.write(OpenSSL::PKey::RSA.new(2048).to_pem) unless path.exist?
+    path.read
+  end
+  private_class_method :development_oidc_signing_key
+
   private
 
   def valid_user?(user)
@@ -70,11 +91,13 @@ class Authentication < Object
     ExceptionNotifier.notify_exception(e)
   end
 
-  def ensure_uuid_set(user, password)
-    return if user.salt_uuid.present?
+  # Replaces a legacy salted-SHA1 hash with bcrypt now that we have the plaintext password.
+  def upgrade_password_hash(user, password)
+    return if user.bcrypt_hash? && user.salt_uuid.present?
 
-    user.salt_uuid = SecureRandom.uuid
-    user.crypted = user.send(:crypted_password, password)
+    # Not used by bcrypt (it stores its own salt in the hash); see User#hash_password
+    user.salt_uuid ||= SecureRandom.uuid
+    user.crypted = BCrypt::Password.create(password)
     user.save!
   end
 end

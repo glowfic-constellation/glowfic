@@ -105,6 +105,37 @@ RSpec.describe SplitPostJob do
     expect(new_post.label_ids).to match_array([label.id])
   end
 
+  it "keeps the authors' settings" do
+    user = create(:user)
+    coauthor = create(:user)
+    post = create(:post, user: user, unjoined_authors: [coauthor])
+    create(:reply, post: post, user: coauthor)
+    reply = create(:reply, post: post, user: user)
+    create(:reply, post: post, user: coauthor)
+    post.author_for(coauthor).update!(can_owe: false)
+
+    SplitPostJob.perform_now(reply.id, title)
+
+    author = Post.last.author_for(coauthor)
+    expect(author.joined).to be(true)
+    expect(author.can_owe).to be(false)
+    expect(author.can_reply).to be(true)
+  end
+
+  it "keeps the access list of an access-listed post" do
+    user = create(:user)
+    viewer = create(:user)
+    post = create(:post, user: user, privacy: :access_list, viewers: [viewer])
+    reply = create(:reply, post: post, user: user)
+
+    SplitPostJob.perform_now(reply.id, title)
+
+    new_post = Post.last
+    expect(new_post).to be_privacy_access_list
+    expect(new_post.viewers).to eq([viewer])
+    expect(new_post.visible_to?(viewer)).to be(true)
+  end
+
   it "does not affect other posts" do
     user = create(:user)
     coauthor = create(:user)
@@ -123,5 +154,25 @@ RSpec.describe SplitPostJob do
     expect(post.replies.count).to eq(5)
     expect(new_post.replies.count).to eq(4)
     expect(other_post.replies.count).to eq(10)
+  end
+
+  it "regenerates both posts' flat views" do
+    post = create(:post)
+    create(:reply, post: post, content: 'stays in the old post')
+    split_at = create(:reply, post: post, content: 'starts the new post')
+    create(:reply, post: post, content: 'moves to the new post')
+    $redis.del(GenerateFlatPostJob.lock_key(post.id))
+    GenerateFlatPostJob.perform_now(post.id)
+    expect(post.flat_post.reload.content).to include('moves to the new post')
+    clear_enqueued_jobs
+
+    perform_enqueued_jobs(only: GenerateFlatPostJob) do
+      SplitPostJob.perform_now(split_at.id, title)
+    end
+
+    new_post = Post.last
+    expect(post.flat_post.reload.content).to include('stays in the old post')
+    expect(post.flat_post.content).not_to include('moves to the new post')
+    expect(new_post.flat_post.reload.content).to include('moves to the new post')
   end
 end

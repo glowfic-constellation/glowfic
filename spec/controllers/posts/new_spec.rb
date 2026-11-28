@@ -14,6 +14,13 @@ RSpec.describe PostsController, 'GET new' do
     expect(flash[:error]).to eq("You do not have permission to create posts.")
   end
 
+  it "ignores an invalid default editor" do
+    user.update_columns(default_editor: 'txt') # rubocop:disable Rails/SkipsModelValidations
+    login_as(user)
+    get :new
+    expect(assigns(:post).editor_mode).to be_nil
+  end
+
   it "sets relevant fields" do
     char1 = create(:character, user: user, name: 'alphafirst')
     user.update!(active_character: char1)
@@ -46,6 +53,31 @@ RSpec.describe PostsController, 'GET new' do
     expect(templateless.plucked_characters).to eq([[char1.id, char1.name], [char2.id, char2.name]])
   end
 
+  context "with views rendered" do
+    render_views
+
+    # Controller specs stub out templates by default, so a template that fails to compile (e.g. a Haml parser
+    # regression, as with prism 2.x on the writable editor partial) is otherwise never caught.
+    it "renders the editor with a character selected" do
+      char = create(:character, user: user, name: 'renderchar')
+      user.update!(active_character: char)
+      login_as(user.reload)
+
+      get :new
+
+      expect(response).to have_http_status(200)
+      expect(response.body).to include('post-character')
+      expect(response.body).to include('renderchar')
+    end
+
+    it "renders the editor without a character" do
+      login_as(user)
+      get :new
+      expect(response).to have_http_status(200)
+      expect(response.body).to include('post-editor')
+    end
+  end
+
   context "import" do
     before(:each) { login_as(user) }
 
@@ -55,8 +87,8 @@ RSpec.describe PostsController, 'GET new' do
       expect(flash[:error]).to eq('You do not have access to this feature.')
     end
 
-    it "works for importer" do
-      user.update!(role_id: Permissible::IMPORTER)
+    it "works for power user" do
+      user.update!(role_id: Permissible::POWER_USER)
       get :new, params: { view: :import }
       expect(response).to have_http_status(200)
     end
@@ -82,6 +114,14 @@ RSpec.describe PostsController, 'GET new' do
       get :new, params: { board_id: board.id }
       expect(assigns(:post).board).to eq(board)
       expect(assigns(:author_ids)).to match_array([coauthor.id])
+    end
+
+    it "defaults authors to be current user in closed megacontinuities" do
+      login_as(user)
+      board = create(:board, authors_locked: true, mega: true)
+      get :new, params: { board_id: board.id }
+      expect(assigns(:post).board).to eq(board)
+      expect(assigns(:author_ids)).to eq([])
     end
   end
 end

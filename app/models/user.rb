@@ -29,6 +29,7 @@ class User < ApplicationRecord
   has_many :indexes
   has_many :news
   has_one :report_view
+  has_many :oauth_applications, class_name: 'Doorkeeper::Application', as: :owner, inverse_of: :owner
   belongs_to :avatar, class_name: 'Icon', inverse_of: :user, optional: true
   belongs_to :active_character, class_name: 'Character', inverse_of: :user, optional: true
 
@@ -52,11 +53,13 @@ class User < ApplicationRecord
     confirmation: { if: :validate_password? }
   validates :moiety, format: { with: /\A([0-9A-F]{3}){0,2}\z/i }, length: { maximum: 255 }
   validates :moiety_name, length: { maximum: 255 }
-  validates :profile_editor_mode, inclusion: { in: ['html', 'rtf', 'md'] }, allow_nil: true
+  validates :profile_editor_mode, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true
+  # only checked on change so users with an invalid stored value can still save other settings
+  validates :default_editor, inclusion: { in: Writable::EDITOR_MODES }, allow_nil: true, if: :default_editor_changed?
   validates :password, :password_confirmation, presence: { if: :validate_password? }
   validate :username_not_reserved
 
-  before_validation :encrypt_password, :strip_spaces
+  before_validation :hash_password, :strip_spaces
   after_update :update_flat_posts
   after_save :clear_password
 
@@ -66,9 +69,16 @@ class User < ApplicationRecord
 
   nilify_blanks
 
+  # New and re-hashed passwords are bcrypt hashes in `crypted`. Older accounts still hold a
+  # salted SHA1 hash there until their next login (see Authentication#upgrade_password_hash).
   def authenticate(password)
-    return crypted == crypted_password(password) if salt_uuid.present?
-    crypted == old_crypted_password(password)
+    return bcrypt_matches?(password) if bcrypt_hash?
+    return crypted == legacy_salted_sha1(password) if salt_uuid.present?
+    crypted == legacy_username_salted_sha1(password)
+  end
+
+  def bcrypt_hash?
+    crypted.to_s.start_with?('$2')
   end
 
   def gon_attributes
@@ -132,19 +142,30 @@ class User < ApplicationRecord
     self.username = self.username.strip if self.username.present?
   end
 
-  def encrypt_password
+  def hash_password
     return unless password.present?
+    # bcrypt does NOT use this salt: BCrypt::Password.create generates its own random salt and stores it
+    # inside the hash string in `crypted`. salt_uuid only salted the legacy SHA1 hash; we keep setting it
+    # because ApplicationController#show_password_warning logs out any user whose salt_uuid is nil.
     self.salt_uuid ||= SecureRandom.uuid
-    self.crypted = crypted_password(password)
+    self.crypted = BCrypt::Password.create(password)
   end
 
-  def crypted_password(unencrypted)
+  def bcrypt_matches?(unencrypted)
+    BCrypt::Password.new(crypted) == unencrypted
+  rescue BCrypt::Errors::InvalidHash
+    false
+  end
+
+  # Legacy hash (17 rounds of SHA1 with the per-user salt_uuid), only used to verify and upgrade old passwords
+  def legacy_salted_sha1(unencrypted)
     crypted = "Adding #{salt_uuid} to #{unencrypted}"
     17.times { crypted = Digest::SHA1.hexdigest(crypted) }
     crypted
   end
 
-  def old_crypted_password(unencrypted)
+  # Older legacy hash, salted with a constant plus the username
+  def legacy_username_salted_sha1(unencrypted)
     crypted = "Adding #{old_salt} to #{unencrypted}"
     17.times { crypted = Digest::SHA1.hexdigest(crypted) }
     crypted

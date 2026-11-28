@@ -1,3 +1,5 @@
+// TinyMCE (about 170 KiB gzipped) is only needed by the editor pages, which all load this file.
+//= require tinymce
 /* global gon, tinyMCE */
 /* exported setupEditorHelpBox, toggleEditor, setupTinyMCE */
 
@@ -8,8 +10,8 @@ function tinyMCEConfig(selector) {
   return {
     // integration configs
     selector: selector,
-    plugins: ["wordcount", "image", "link", "autoresize"],
-    cache_suffix: '?v=7.8.0-2025-05-11',
+    plugins: ["wordcount", "image", "link", "autoresize", "accordion"],
+    cache_suffix: '?v=8.10.2-2026-11-11',
     license_key: 'gpl',
     // interface configs
     menubar: false, // disable "File", "Edit", etc
@@ -17,7 +19,7 @@ function tinyMCEConfig(selector) {
     min_height: height,
     // - toolbar
     toolbar_sticky: true,
-    toolbar: ["bold italic underline strikethrough forecolor | link image | blockquote hr bullist numlist | undo redo"],
+    toolbar: ["bold italic underline strikethrough forecolor | link image | blockquote hr bullist numlist accordion | undo redo"],
     // - statusbar
     statusbar: true,
     branding: false,
@@ -49,7 +51,7 @@ function setupEditorHelpBox() {
     height: defaultHelpHeight
   });
 
-  $('#editor-help').click(function() {
+  $('#editor-help').on('click', function() {
     if (editorHelp.dialog('isOpen')) {
       editorHelp.dialog('close');
     } else {
@@ -99,6 +101,13 @@ function setupTinyMCE() {
   if (typeof tinyMCE === 'undefined') {
     setTimeout(setupTinyMCE, 50);
   } else {
+    // relabel the accordion plugin (<details><summary>) as an "expando"
+    tinyMCE.addI18n('en', {
+      'Insert accordion': 'Insert expando',
+      'Accordion': 'Expando',
+      'Accordion summary...': 'Click to expand',
+      'Accordion body...': 'Expanded text',
+    });
     tinyMCE.init(tinyMCEConfig(selector));
     tinyMCEInit = true;
   }

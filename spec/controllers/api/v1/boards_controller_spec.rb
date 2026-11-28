@@ -22,7 +22,20 @@ RSpec.describe Api::V1::BoardsController do
       create_search_boards
       get :index, params: { q: 'b' }
       expect(response).to have_http_status(200)
-      expect(response.parsed_body['results'].count).to eq(2)
+      expect(response.parsed_body['results'].count).to eq(6)
+    end
+
+    it "matches the query anywhere in the name" do
+      create_search_boards
+      get :index, params: { q: 'Ab' }
+      expect(response.parsed_body['results'].pluck('name')).to match_array(['aba', 'aab', 'ABAc', 'AABc'])
+    end
+
+    it "treats LIKE wildcards in the query literally" do
+      board = create(:board, name: '100% Chelcon')
+      create(:board, name: '100 Chelcon')
+      get :index, params: { q: '0%' }
+      expect(response.parsed_body['results'].pluck('id')).to eq([board.id])
     end
 
     it "raises error on invalid page", :show_in_doc do
@@ -112,6 +125,25 @@ RSpec.describe Api::V1::BoardsController do
       expect(response.parsed_body['results'][0]['id']).to eq(user_post.id)
       expect(response.parsed_body['results'][0]['board']['id']).to eq(user_post.board_id)
       expect(response.parsed_body['results'][0]['section']['id']).to eq(user_post.section_id)
+    end
+
+    it 'includes reply counts, in id order' do
+      board = create(:board)
+      first_post = create(:post, board: board)
+      second_post = create(:post, board: board)
+      create_list(:reply, 2, post: second_post)
+      get :posts, params: { id: board.id }
+      results = response.parsed_body['results']
+      expect(results.pluck('id')).to eq([first_post.id, second_post.id])
+      expect(results.pluck('num_replies')).to eq([0, 2])
+    end
+
+    it 'sets pagination headers from the visible posts' do
+      board = create(:board)
+      create_list(:post, 26, board: board)
+      create(:post, board: board, privacy: :private)
+      get :posts, params: { id: board.id }
+      expect(response.headers['Total']).to eq('26')
     end
 
     it 'paginates results' do

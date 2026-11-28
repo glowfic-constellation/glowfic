@@ -195,9 +195,32 @@ RSpec.describe BoardSectionsController do
       expect(assigns(:page_title)).to eq("Edit #{section.name}")
       expect(assigns(:board_section)).to eq(section)
     end
+
+    it "excludes posts not visible to the editor" do
+      coauthor = create(:user)
+      board = create(:board, writers: [coauthor])
+      section = create(:board_section, board: board)
+      visible_post = create(:post, board: board, section: section, user: board.creator)
+      private_post = create(:post, board: board, section: section, user: coauthor, privacy: :private)
+      login_as(board.creator)
+      get :edit, params: { id: section.id }
+      expect(assigns(:posts)).to eq([visible_post])
+      expect(assigns(:posts)).not_to include(private_post)
+    end
   end
 
   describe "PUT update" do
+    it "does not allow moving a section out of a board the user cannot edit" do
+      user = create(:user)
+      own_board = create(:board, creator: user)
+      board_section = create(:board_section)
+      other_board = board_section.board
+      expect(other_board).not_to be_editable_by(user)
+      login_as(user)
+      put :update, params: { id: board_section.id, board_section: { board_id: own_board.id } }
+      expect(board_section.reload.board_id).to eq(other_board.id)
+    end
+
     it "requires login" do
       put :update, params: { id: -1 }
       expect(response).to redirect_to(root_url)

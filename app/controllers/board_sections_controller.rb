@@ -3,7 +3,7 @@ class BoardSectionsController < ApplicationController
   before_action :login_required, except: :show
   before_action :readonly_forbidden, except: :show
   before_action :find_model, except: [:new, :create]
-  before_action :require_permission, except: [:show, :update]
+  before_action :require_permission, except: :show
 
   def new
     @board_section = BoardSection.new(board_id: params[:board_id])
@@ -40,6 +40,7 @@ class BoardSectionsController < ApplicationController
     @page_title = 'Edit ' + @board_section.name
     use_javascript('board_sections')
     gon.section_id = @board_section.id
+    @posts = @board_section.posts.visible_to(current_user).ordered_in_section
   end
 
   def update

@@ -103,6 +103,35 @@ RSpec.describe PostsController, 'GET show' do
     end
   end
 
+  context "with an invalid per_page" do
+    it "falls back to the default for zero and negative values" do
+      create_list(:reply, 3, post: post)
+      ['-5', '-1', '0'].each do |per_page|
+        get :show, params: { id: post.id, per_page: per_page }
+        expect(response).to have_http_status(200)
+        expect(assigns(:replies).per_page).to eq(25)
+      end
+    end
+
+    it "falls back to the default for a negative per_page saved on the user" do
+      user = create(:user, per_page: -1)
+      login_as(user)
+      get :show, params: { id: post.id }
+      expect(response).to have_http_status(200)
+      expect(assigns(:replies).per_page).to eq(25)
+    end
+  end
+
+  context "with malformed paging params" do
+    it "does not error on array or oversized values" do
+      create_list(:reply, 3, post: post)
+      [{ page: ['1'] }, { page: '99999999999999999999' }, { per_page: ['5'] }, { at_id: ['1'] }].each do |extra|
+        get :show, params: { id: post.id }.merge(extra)
+        expect(response.status).to be < 500
+      end
+    end
+  end
+
   context "handles page=last" do
     it "with replies" do
       create_list(:reply, 5, post: post)
@@ -297,9 +326,10 @@ RSpec.describe PostsController, 'GET show' do
     end
 
     it "sets reply variable using build_new_reply_for" do
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       allow(post).to receive(:build_new_reply_for).and_call_original
       expect(post).to receive(:build_new_reply_for).with(user, an_instance_of(ActionController::Parameters).and(be_empty))
@@ -323,9 +353,10 @@ RSpec.describe PostsController, 'GET show' do
     end
 
     it "sets reply variable using build_new_reply_for" do
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       allow(post).to receive(:build_new_reply_for).and_call_original
       expect(post).to receive(:build_new_reply_for).with(user, an_instance_of(ActionController::Parameters).and(be_empty)).and_call_original
@@ -340,9 +371,10 @@ RSpec.describe PostsController, 'GET show' do
     it "works and does not call build_new_reply_for" do
       post = create(:post, authors_locked: true)
 
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       login_as(user)
       expect(post).not_to receive(:build_new_reply_for)
@@ -353,4 +385,46 @@ RSpec.describe PostsController, 'GET show' do
     end
   end
   # TODO WAY more tests
+
+  describe "paging through replies" do
+    let(:post) { create(:post, user: user) }
+    let!(:replies) { Array.new(9) { create(:reply, post: post, user: user) } }
+
+    # The same pages the old LIMIT/OFFSET query returned.
+    def offset_page(scope, page, per)
+      scope.ordered.offset((page - 1) * per).limit(per).pluck(:id)
+    end
+
+    before(:each) do
+      replies[3].destroy!
+      # Deleting renumbers later replies; a gap can still come from writes that skip callbacks.
+      Reply.where(id: replies[8].id).update_all(reply_order: 50) # rubocop:disable Rails/SkipsModelValidations
+    end
+
+    it "returns the same replies as LIMIT/OFFSET on every page" do
+      [1, 2, 4].each do |per|
+        pages = (8.0 / per).ceil
+        (1..pages).each do |page|
+          get :show, params: { id: post.id, page: page, per_page: per }
+          expect(assigns(:replies).map(&:id)).to eq(offset_page(post.replies, page, per)), "per_page #{per}, page #{page}"
+          expect(assigns(:replies).total_pages).to eq(pages)
+          expect(assigns(:replies).current_page).to eq(page)
+        end
+      end
+    end
+
+    it "pages from a linked reply" do
+      at = replies[5].reload
+      get :show, params: { id: post.id, at_id: at.id, per_page: 2, page: 2 }
+      expected = offset_page(post.replies.where('reply_order >= ?', at.reply_order), 2, 2)
+      expect(assigns(:replies).map(&:id)).to eq(expected)
+    end
+
+    it "keeps the joined columns" do
+      get :show, params: { id: post.id, per_page: 2 }
+      reply = assigns(:replies).first
+      expect(reply.username).to eq(user.username)
+      expect(reply).to respond_to(:user_deleted)
+    end
+  end
 end

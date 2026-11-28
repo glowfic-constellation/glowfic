@@ -160,6 +160,31 @@ div.post-subheader { width: 100%; }
 
 .single-description blockquote { background-color: rgba($bg_color_descriptions_blockquote, 0.3); }
 
+// User HTML may carry inline styles (position: fixed/absolute, z-index, opacity: 0); keep such elements inside (and
+// clipped to) their own post instead of covering the whole page, with 8px spare for focus rings and text shadows.
+.written-content {
+  contain: paint;
+  overflow-clip-margin: 8px;
+}
+
+// Post, reply and message text wraps around the floated icon box and buttons, so it can't use paint containment
+// (which makes a box ignore floats). A transform makes the box the containing block for positioned descendants,
+// fixed ones included, and clip-path clips them, without changing layout. The right side stays unclipped: a long word or
+// preformatted line wider than the box must stay readable when its container scrolls sideways (where .post-container's
+// overflow: auto keeps positioned elements inside the reply). The left side stays clipped, so nothing can cover the icon
+// box or, on search pages, the form beside the results.
+.post-content, .message-content {
+  transform: translate(0);
+  clip-path: inset(-8px -100000px -8px -8px);
+}
+
+// The transform puts the text in a later paint layer, and its box runs underneath the floats beside it; lift the
+// floated icon box and buttons above it so they stay visible and clickable (also above any positioned user HTML).
+.post-info-box, .post-edit-box {
+  position: relative;
+  z-index: 1;
+}
+
 .post-content, .written-content, .message-content {
   blockquote {
     margin: 0.5em 1.5em;
@@ -177,6 +202,12 @@ div.post-subheader { width: 100%; }
     & > p:first-child { margin-top: 0; }
     & > p:last-child { margin-bottom: 0; }
   }
+}
+
+// Index section descriptions are user HTML in a table header cell without the classes above.
+.index-description {
+  contain: paint;
+  overflow-clip-margin: 8px;
 }
 
 /* Post-specific content & editor */
@@ -555,6 +586,27 @@ div.post-subheader { width: 100%; }
 }
 
 .reply-highlighted { border: 1px $border_color_unread_reply solid; }
+
+/* Reply permalink read-position notice */
+.permalink-read-notice {
+  margin-bottom: 10px;
+
+  .permalink-read-notice-message img { margin-right: 5px; }
+
+  .permalink-read-notice-actions {
+    margin-top: 8px;
+
+    // font-size matches the .subber .link-box convention in layout.scss for smaller containers
+    .link-box {
+      font-size: $font_size_smallish;
+      height: auto;
+      line-height: 1;
+      padding: 6px 12px;
+    }
+
+    > a:first-child .link-box { margin-left: 0; }
+  }
+}
 
 /* History page */
 .history-header { width: 170px; }

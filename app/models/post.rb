@@ -75,7 +75,7 @@ class Post < ApplicationRecord
 
   scope :no_tests, -> { where.not(board_id: Board::ID_SITETESTING) }
 
-  # rubocop:disable Style/TrailingCommaInArguments
+  # rubocop:disable-next Style/TrailingCommaInArguments
   scope :with_has_content_warnings, -> {
     select(
       <<~SQL.squish
@@ -86,7 +86,6 @@ class Post < ApplicationRecord
       SQL
     )
   }
-  # rubocop:enable Style/TrailingCommaInArguments
 
   scope :with_reply_count, -> {
     select('(SELECT COUNT(*) FROM replies WHERE replies.post_id = posts.id) AS reply_count')
@@ -118,6 +117,40 @@ class Post < ApplicationRecord
       .where(post_views: { ignored: [nil, false] })
       .where(board_views: { ignored: [nil, false] })
   }
+
+  # Posts in which any of the given characters (IDs or a relation selecting IDs) appear,
+  # either in the post itself or in any reply
+  scope :with_character, ->(character_ids) {
+    where(character_id: character_ids).or(where(id: Reply.where(character_id: character_ids).select(:post_id)))
+  }
+
+  # Posts shown on the given user's Favorites page: posts the user favorited, posts in
+  # continuities the user favorited, and posts where a favorited user is a joined author.
+  # Does not apply visibility, block, ignore or Site testing filtering.
+  def self.favorited_by(user)
+    favorites = user.favorites
+    user_favorites = favorites.where(favorite_type: User.to_s).select(:favorite_id)
+    author_posts = Post::Author.where(user_id: user_favorites, joined: true).select(:post_id)
+    board_favorites = favorites.where(favorite_type: Board.to_s).select(:favorite_id)
+    post_favorites = favorites.where(favorite_type: Post.to_s).select(:favorite_id)
+    Post.where(id: author_posts).or(Post.where(id: post_favorites)).or(Post.where(board_id: board_favorites))
+  end
+
+  # Posts on which the given user owes a reply, as shown on the Replies Owed page:
+  # the user is an author who has not opted out (or, with hidden: true, has opted out),
+  # and the post is neither complete nor abandoned. Unless hidden, posts where the user
+  # made the last reply are excluded, except for solo posts and posts with a reply draft.
+  # Does not apply visibility, block or hiatus filtering.
+  def self.replies_owed_by(user, hidden: false)
+    ids = Post::Author.where(user_id: user.id, can_owe: !hidden).group(:post_id).pluck(:post_id)
+    posts = where(id: ids)
+    unless hidden
+      drafts = ReplyDraft.where(post_id: posts.select(:id)).where(user: user).pluck(:post_id)
+      solo = Post::Author.where(post_id: ids).group(:post_id).having('count(post_id) < 2').pluck(:post_id)
+      posts = posts.where.not(last_user: user).or(posts.where(id: (drafts + solo).uniq))
+    end
+    posts.where.not(status: [:complete, :abandoned])
+  end
 
   def visible_to?(user)
     return false if user&.author_blocking?(self, author_ids)
@@ -238,6 +271,7 @@ class Post < ApplicationRecord
 
   def metadata_editable_by?(user)
     return false unless user
+    return false if user.read_only?
     return true if user == self.user
     return true if user.has_permission?(:edit_posts)
     author_ids.include?(user.id)
@@ -253,20 +287,12 @@ class Post < ApplicationRecord
   end
 
   def total_word_count
-    return word_count unless replies.exists?
-    contents = replies.pluck(:content)
-    full_sanitizer = Rails::Html::FullSanitizer.new
-    word_count + contents.inject(0) { |r, e| r + full_sanitizer.sanitize(e).split.size }.to_i
+    word_count + reply_word_count_sum(replies)
   end
 
   def word_count_for(user)
-    sum = 0
-    sum = word_count if user_id == user.id
-    return sum unless replies.where(user_id: user.id).exists?
-
-    contents = replies.where(user_id: user.id).pluck(:content)
-    full_sanitizer = Rails::Html::FullSanitizer.new
-    sum + contents.inject(0) { |r, e| r + full_sanitizer.sanitize(e).split.size }.to_i
+    sum = user_id == user.id ? word_count : 0
+    sum + reply_word_count_sum(replies.where(user_id: user.id))
   end
 
   # only returns for authors who have written in the post (it's zero for authors who have not joined)
@@ -285,7 +311,11 @@ class Post < ApplicationRecord
     content_warnings.exists?
   end
 
+  # set by lists that load counts for a page of posts in one query
+  attr_writer :reply_count
+
   def reply_count
+    return @reply_count if defined?(@reply_count) && !@reply_count.nil?
     return read_attribute(:reply_count) if has_attribute?(:reply_count)
     replies.count
   end
@@ -309,9 +339,20 @@ class Post < ApplicationRecord
 
   private
 
+  # Sums the word counts of the given replies, falling back to computing the
+  # count on the fly for any replies whose word_count column hasn't been cached
+  # yet (e.g. before the backfill has run). A raw SQL SUM would silently treat
+  # those uncached (NULL) rows as zero.
+  def reply_word_count_sum(scope)
+    cached = scope.where.not(word_count: nil).sum(:word_count)
+    uncached = scope.where(word_count: nil).sum(&:computed_word_count)
+    cached + uncached
+  end
+
+  # A post in a section is always on an ordered board (the board has a section), so checking section_id first
+  # skips the board_sections lookup. An unsectioned post has neighbours only on an ordered board without sections.
   def adjacent_posts_for(user)
-    return unless board.ordered?
-    return unless section || board.board_sections.empty?
+    return unless section_id.present? || (board.ordered? && board.board_sections.empty?)
     yield Post.where(board_id: self.board_id, section_id: self.section_id).visible_to(user).ordered_in_section
   end
 

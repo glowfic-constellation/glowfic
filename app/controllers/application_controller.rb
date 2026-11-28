@@ -2,11 +2,24 @@
 class ApplicationController < ActionController::Base
   include Authentication::Web
 
+  # Postgres's built-in english tsearch dictionary (tsearch_data/english.stop).
+  POSTGRES_ENGLISH_STOP_WORDS = Set.new(%w[
+    i me my myself we our ours ourselves you your yours yourself yourselves
+    he him his himself she her hers herself it its itself they them their
+    theirs themselves what which who whom this that these those am is are
+    was were be been being have has had having do does did doing a an the
+    and but if or because as until while of at by for with about against
+    between into through during before after above below to from up down in
+    out on off over under again further then once here there when where why
+    how all any both each few more most other some such no nor not only own
+    same so than too very s t can will just don should now
+  ]).freeze
+
   rescue_from ActionController::InvalidAuthenticityToken, with: :handle_invalid_token
 
-  before_action :check_country
   before_action :check_tos
   before_action :check_permanent_user
+  before_action :record_logged_in
   before_action :show_password_warning
   before_action :require_glowfic_domain
   before_action :set_login_gon
@@ -15,6 +28,30 @@ class ApplicationController < ActionController::Base
   after_action :store_location
 
   protected
+
+  # Runs after check_permanent_user, so "remember me" users count as logged in.
+  def record_logged_in
+    NewRelic::Agent.add_custom_attributes(logged_in: logged_in?) if defined?(NewRelic::Agent)
+  end
+
+  # Names (never values) of the search filters this request used, sorted and comma-separated, e.g. "author_id,sort".
+  def used_search_filters(names)
+    names.select { |name| params[name].present? }.map(&:to_s).sort.join(',')
+  end
+
+  # Records the shape of a search on its New Relic transaction (which filters, which page; not what was searched for),
+  # so slow searches can be told apart by kind. New Relic doesn't record query strings.
+  def record_search_shape(filters)
+    NewRelic::Agent.add_custom_attributes(search_filters: filters, search_page: page.to_i) if defined?(NewRelic::Agent)
+  end
+
+  # Words of a full-text search that Postgres drops as too common, so the search page can say so (a search made only of
+  # them matches nothing). Quotes and other punctuation around a word don't count: "can do" drops both words.
+  def detect_pruned_words(query)
+    words = query.split(/\s+/).map { |word| word.gsub(/\A[^[:alnum:]]+|[^[:alnum:]]+\z/, '') }.compact_blank
+    pruned_words = words.select { |word| POSTGRES_ENGLISH_STOP_WORDS.include?(word.downcase) }
+    { pruned_words: pruned_words, all_pruned: pruned_words.length == words.length && words.any? }
+  end
 
   def login_required
     return if logged_in?
@@ -41,13 +78,15 @@ class ApplicationController < ActionController::Base
   end
 
   VALID_PAGES = ['last', 'unread']
+  # keeps OFFSET and page arithmetic inside Postgres' integer range for absurd ?page= values
+  MAX_PAGE = 1_000_000_000
   def page(allow_special: false)
     return @page if @page
     return (@page = 1) unless params[:page]
-    @page = params[:page]
+    @page = params[:page].to_s
     return @page if allow_special && VALID_PAGES.include?(@page)
     @page = @page.to_i
-    return @page if @page > 0
+    return @page = [@page, MAX_PAGE].min if @page > 0
     flash.now[:error] = "Page not recognized, defaulting to page 1."
     @page = 1
   end
@@ -57,9 +96,9 @@ class ApplicationController < ActionController::Base
 
   def per_page
     default = 25 # browser.mobile? ? -1 : 25
-    per = params[:per_page] || current_user.try(:per_page) || default
+    per = params[:per_page].to_s.presence || current_user.try(:per_page) || default
     per = 100 if per == 'all' || per.to_i > 100
-    per = default if per.to_i.zero?
+    per = default if per.to_i < 1
     @per_page ||= per.to_i
   end
   helper_method :per_page
@@ -95,11 +134,25 @@ class ApplicationController < ActionController::Base
 
   def posts_from_relation(relation, no_tests: true, with_pagination: true, select: '', max: false, with_unread: false, show_blocked: false)
     posts = posts_relation_filter(relation, no_tests: no_tests, show_blocked: show_blocked)
-    posts_count = posts.except(:select, :order, :group).count('DISTINCT posts.id')
-    posts = posts_list_relation(posts, select: select, max: max)
+    # DISTINCT only matters when the incoming relation has joins that could
+    # multiply post rows. The bare relation only adds where-clauses, so for
+    # the common case (boards/show, posts/index, owed, hidden) we can skip
+    # the DISTINCT and use a plain COUNT, which PG can answer from the index.
+    count_target = (posts.joins_values + posts.left_outer_joins_values).any? ? 'DISTINCT posts.id' : :all
+    posts_count = posts.except(:select, :order, :group).count(count_target)
+    # A reply count in the select list is evaluated for every row skipped by OFFSET, so on paginated
+    # lists it is loaded for the page's posts only, after the page query (see #attach_reply_counts).
+    posts = posts_list_relation(posts, select: select, max: max, reply_count: !with_pagination)
     posts = posts.paginate(page: page, total_entries: posts_count) if with_pagination
+    attach_reply_counts(posts) if with_pagination
     calculate_view_status(posts, with_unread: with_unread) if logged_in?
     posts
+  end
+
+  def attach_reply_counts(posts)
+    loaded = posts.to_a
+    counts = Reply.where(post_id: loaded.map(&:id)).group(:post_id).count
+    loaded.each { |post| post.reply_count = counts.fetch(post.id, 0) }
   end
   helper_method :posts_from_relation
 
@@ -109,14 +162,15 @@ class ApplicationController < ActionController::Base
     posts.visible_to(current_user)
   end
 
-  def posts_list_relation(relation, select: '', max: false)
+  def posts_list_relation(relation, select: '', max: false, reply_count: true)
     select = if max
       <<~SQL.squish
         posts.*,
         max(boards.name) as board_name,
         max(users.username) as last_user_name,
         bool_or(users.deleted) as last_user_deleted,
-        max(board_sections.name) as section_name
+        max(board_sections.name) as section_name,
+        max(board_sections.section_order) as board_section_order
         #{select}
       SQL
     else
@@ -125,19 +179,20 @@ class ApplicationController < ActionController::Base
         boards.name as board_name,
         users.username as last_user_name,
         users.deleted as last_user_deleted,
-        board_sections.name as section_name
+        board_sections.name as section_name,
+        board_sections.section_order as board_section_order
         #{select}
       SQL
     end
 
-    relation
+    relation = relation
       .select(select)
       .joins(:board)
       .left_joins(:section)
       .joins(:last_user)
       .includes(:authors)
       .with_has_content_warnings
-      .with_reply_count
+    reply_count ? relation.with_reply_count : relation
   end
 
   def calculate_view_status(posts, with_unread: false)
@@ -187,11 +242,6 @@ class ApplicationController < ActionController::Base
   end
 
   private
-
-  def check_country
-    return if $safe_ips.include?(request.ip)
-    render plain: "Access denied from your location.", status: :forbidden if request.location&.country_code == 'CN'
-  end
 
   def check_forced_logout
     return unless logged_in?

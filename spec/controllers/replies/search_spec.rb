@@ -133,6 +133,56 @@ RSpec.describe RepliesController, 'GET search' do
       expect(assigns(:search_results)).to match_array([reply, cap_reply])
     end
 
+    it "ranks by relevance for ordinary words" do
+      get :search, params: { commit: true, subj_content: 'seagull' }
+      expect(assigns(:search_results).to_sql).to include('ts_rank')
+      expect(flash[:notice]).to be_nil
+    end
+
+    context "with a very common word" do
+      before(:each) { stub_const("Reply::Searcher::COMMON_TERM_ROW_ESTIMATE", -1) }
+
+      it "sorts newest first instead of ranking, and says so" do
+        old = create(:reply, content: 'seagull seagull seagull seagull', created_at: 2.days.ago)
+        recent = create(:reply, content: 'a seagull', created_at: 1.day.ago)
+        create(:reply, content: 'nope')
+
+        get :search, params: { commit: true, subj_content: 'seagull' }
+
+        expect(assigns(:search_results).to_a).to eq([recent, old])
+        expect(assigns(:search_results).to_sql).not_to include('ts_rank')
+        expect(flash[:notice]).to include('sorted newest first')
+      end
+    end
+
+    context "with stop words" do
+      render_views
+
+      it "names the stop words it ignored" do
+        reply = create(:reply, content: 'the seagull can fly')
+        create(:reply, content: 'nope')
+        get :search, params: { commit: true, subj_content: 'the seagull' }
+        expect(assigns(:search_results)).to match_array([reply])
+        expect(assigns(:pruned_words)).to eq(['the'])
+        expect(response.body.squish).to include('too common to search for and were ignored: &quot;the&quot;')
+      end
+
+      it "doesn't search when every word is a stop word, and says why" do
+        create(:reply, content: 'we can do it')
+        get :search, params: { commit: true, subj_content: '"Can do"' }
+        expect(assigns(:search_results)).to be_empty
+        expect(assigns(:all_pruned)).to be(true)
+        expect(assigns(:pruned_words)).to eq(['Can', 'do'])
+        expect(response.body.squish).to include('All search terms are too common to search for (&quot;Can&quot;, &quot;do&quot;)')
+      end
+
+      it "says nothing for ordinary words" do
+        get :search, params: { commit: true, subj_content: 'seagull' }
+        expect(assigns(:pruned_words)).to be_empty
+        expect(response.body).not_to include('too common')
+      end
+    end
+
     it "filters by exact match case insensitively" do
       create(:reply, content: 'contains forks')
       create(:reply, content: 'Forks is capital')
@@ -180,6 +230,21 @@ RSpec.describe RepliesController, 'GET search' do
       expect(assigns(:search_results)).to match_array([filtered_reply])
     end
 
+    it "excludes continuity from reply search" do
+      included_post = create(:post, num_replies: 1)
+      excluded_post = create(:post, num_replies: 1)
+      included_reply = included_post.replies.last
+      get :search, params: { commit: true, exclude_board_ids: [excluded_post.board_id] }
+      expect(assigns(:search_results)).to match_array([included_reply])
+    end
+
+    it "does not apply exclude when scoped to a specific post" do
+      post = create(:post, num_replies: 1)
+      reply = post.replies.last
+      get :search, params: { commit: true, post_id: post.id, exclude_board_ids: [post.board_id] }
+      expect(assigns(:search_results)).to match_array([reply])
+    end
+
     it "filters by template" do
       character = create(:template_character)
       templateless_char = create(:character)
@@ -205,6 +270,30 @@ RSpec.describe RepliesController, 'GET search' do
       end
       get :search, params: { commit: true, sort: 'created_old' }
       expect(assigns(:search_results)).to eq([reply, reply2])
+    end
+
+    it "shows a message instead of erroring when the search times out" do
+      create(:reply)
+      results = Reply.all
+      searcher = Reply::Searcher.new
+      allow(Reply::Searcher).to receive(:new).and_return(searcher)
+      allow(searcher).to receive(:search).and_return(results)
+      allow(results).to receive(:load).and_raise(ActiveRecord::QueryCanceled)
+      expect(Rails.logger).to receive(:warn).with(/\[reply_search_timeout\] page=1 .* filters=subj_content term_length=7/)
+
+      get :search, params: { commit: true, subj_content: 'content', author_id: '' }
+
+      expect(response).to have_http_status(200)
+      expect(flash[:error]).to include('took too long')
+      expect(assigns(:search_results)).to be_empty
+    end
+
+    it "records which filters were used, not their values, on the New Relic transaction" do
+      allow(NewRelic::Agent).to receive(:add_custom_attributes)
+      expect(NewRelic::Agent).to receive(:add_custom_attributes).with(search_filters: 'author_id,sort', search_page: 2)
+      user = create(:user)
+
+      get :search, params: { commit: true, author_id: user.id, sort: 'created_new', subj_content: '', page: 2 }
     end
 
     it "does not include audits" do

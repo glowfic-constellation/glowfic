@@ -9,7 +9,11 @@ class WritableController < ApplicationController
 
     faked = Struct.new(:name, :id, :plucked_characters)
     faked_npcs = Struct.new(:name, :id, :plucked_npcs)
-    templates = user.templates.ordered
+    templates = user.templates.ordered.to_a
+    # One query for every template's characters, not one per template per use.
+    chars_by_template = Character.non_npcs.not_retired.where(template_id: templates.map(&:id)).ordered
+      .pluck(:template_id, Template::CHAR_PLUCK).group_by(&:first).transform_values { |rows| rows.map { |row| row.drop(1) } }
+    templates.each { |template| template.plucked_characters = chars_by_template.fetch(template.id, []) }
     templateless = faked.new(
       'Templateless', nil,
       user.characters.non_npcs.where(template_id: nil, retired: false).ordered.pluck(Template::CHAR_PLUCK),
@@ -47,12 +51,12 @@ class WritableController < ApplicationController
         @paginate_params['at_id'] = @unread.try(:id)
         @unread
       else
-        Reply.find_by(id: params[:at_id].to_i)
+        Reply.find_by(id: params[:at_id].to_s.to_i)
       end
 
       if reply && reply.post_id == @post.id
         @replies = @replies.where('replies.reply_order >= ?', reply.reply_order)
-        self.page = cur_page = cur_page.to_i
+        self.page = cur_page = cur_page.to_s.to_i.clamp(1, MAX_PAGE)
       else
         flash[:error] = "Could not locate specified reply, defaulting to first page."
         self.page = cur_page = 1
@@ -74,31 +78,37 @@ class WritableController < ApplicationController
         self.page = cur_page = 1
       end
     else
-      self.page = cur_page = cur_page.to_i
+      self.page = cur_page = cur_page.to_s.to_i.clamp(1, MAX_PAGE)
     end
-
-    select = <<~SQL.squish
-      replies.*, characters.name, characters.screenname,
-      icons.keyword, icons.url,
-      users.username, users.deleted as user_deleted,
-      character_aliases.name as alias
-    SQL
 
     reply_count = @replies.count
 
-    @replies = @replies
-      .select(select)
-      .joins(:user)
-      .left_outer_joins(:character)
-      .left_outer_joins(:icon)
-      .left_outer_joins(:character_alias)
+    # OFFSET on the joined query reads every skipped row, so deep pages of long
+    # posts were slow. Find the page's first reply_order from the index alone.
+    first_order = @replies.ordered.offset((cur_page - 1) * per).pick(:reply_order)
+    page_replies = @replies
+      .with_display_attributes
       .ordered
-      .paginate(page: cur_page, per_page: per, total_entries: reply_count)
+      .where('replies.reply_order >= ?', first_order)
+      .limit(per)
+    @replies = WillPaginate::Collection.create(cur_page, per, reply_count) do |pager|
+      pager.replace(first_order.nil? ? [] : page_replies.to_a)
+    end
     redirect_to post_path(@post, page: @replies.total_pages, per_page: per) and return if cur_page > @replies.total_pages
     use_javascript('paginator')
 
-    @audits = @post.associated_audits.where(auditable_id: @replies.map(&:id)).group(:auditable_id).count
-    @audits[:post] = @post.audits.count
+    # One query for the edit-history counts of the page's replies and of the post itself, answered from auditable_index
+    # alone. Counts every audit of each reply, as its history page lists them (also those from before a split moved it).
+    # UNION ALL rather than OR: Postgres can only combine OR'd index conditions with a bitmap scan, which reads the
+    # table's pages; each half on its own is an index-only scan.
+    count_columns = [:auditable_type, :auditable_id, Arel.sql('COUNT(*) AS audit_count')]
+    reply_counts = Audited::Audit.where(auditable_type: 'Reply', auditable_id: @replies.map(&:id))
+    post_counts = Audited::Audit.where(auditable_type: 'Post', auditable_id: @post.id)
+    reply_counts, post_counts = [reply_counts, post_counts].map { |audits| audits.group(:auditable_type, :auditable_id).select(count_columns).arel }
+    union = Arel::Nodes::TableAlias.new(Arel::Nodes::UnionAll.new(reply_counts, post_counts), 'audits')
+    audit_counts = Audited::Audit.from(union).pluck(:auditable_type, :auditable_id, :audit_count)
+    @audits = audit_counts.to_h { |type, id, count| [type == 'Post' ? :post : id, count] }
+    @audits[:post] ||= 0
 
     calculate_reply_bookmarks(@replies)
 
@@ -128,11 +138,11 @@ class WritableController < ApplicationController
         session.delete(:attempted_reply)
 
         @reply = @post.build_new_reply_for(current_user, reply_hash)
-        @reply.editor_mode ||= params[:editor_mode] || current_user.default_editor
+        @reply.editor_mode ||= Writable.editor_mode_or_nil(params[:editor_mode]) || Writable.editor_mode_or_nil(current_user.default_editor)
         @draft = ReplyDraft.draft_for(@post.id, current_user.id)
       end
 
-      @post.mark_read(current_user, at_time: @post.read_time_for(@replies))
+      @post.mark_read(current_user, at_time: @post.read_time_for(@replies)) unless @permalink_jumped_ahead
     end
 
     if display_warnings?

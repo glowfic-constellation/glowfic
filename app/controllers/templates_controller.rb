@@ -101,7 +101,7 @@ class TemplatesController < ApplicationController
   end
 
   def require_edit_permission
-    return true if @template.user_id == current_user.id
+    return true if @template.user_id == current_user.id && !current_user.read_only?
     flash[:error] = "You do not have permission to modify this template."
     redirect_to user_characters_path(current_user)
   end
@@ -121,6 +121,9 @@ class TemplatesController < ApplicationController
   end
 
   def permitted_params
-    params.fetch(:template, {}).permit(:name, :description, :retired, character_ids: [])
+    permitted = params.fetch(:template, {}).permit(:name, :description, :retired, character_ids: [])
+    # only the user's own characters can be put in a template
+    permitted[:character_ids] &= current_user.characters.ids.map(&:to_s) if permitted.key?(:character_ids)
+    permitted
   end
 end

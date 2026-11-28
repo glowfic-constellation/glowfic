@@ -10,12 +10,20 @@ RSpec.describe RepliesController, 'POST restore' do
   end
 
   it "requires full account" do
-    skip "TODO Currently relies on inability to create replies"
+    reply = create(:reply)
+    user = reply.user
+    user.update!(role_id: Permissible::READONLY)
+    reply.destroy!
+    login_as(user)
+    post :restore, params: { id: reply.id }
+    expect(response).to redirect_to(post_path(reply.post))
+    expect(flash[:error]).to eq("You do not have permission to modify this reply.")
+    expect(Reply.find_by(id: reply.id)).to be_nil
   end
 
   it "must find the reply" do
     expect(Reply.find_by(id: 99)).to be_nil
-    expect(Audited::Audit.find_by(auditable_id: 99)).to be_nil
+    expect(Audited::Audit.find_by(auditable_type: 'Reply', auditable_id: 99)).to be_nil
     login
     post :restore, params: { id: 99 }
     expect(response).to redirect_to(continuities_url)
@@ -24,7 +32,7 @@ RSpec.describe RepliesController, 'POST restore' do
 
   it "must be a deleted reply" do
     reply = create(:reply)
-    Audited::Audit.where(action: 'create').find_by(auditable_id: reply.id).update!(action: 'destroy')
+    Audited::Audit.where(action: 'create').find_by(auditable_type: 'Reply', auditable_id: reply.id).update!(action: 'destroy')
     login_as(reply.user)
     post :restore, params: { id: 99 }
     expect(response).to redirect_to(continuities_url)

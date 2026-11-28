@@ -33,11 +33,56 @@ RSpec.describe PostsController, 'GET search' do
       expect(assigns(:search_results)).to match_array(Post.all)
     end
 
+    it "records which filters were used, not their values, on the New Relic transaction" do
+      allow(NewRelic::Agent).to receive(:add_custom_attributes)
+      expect(NewRelic::Agent).to receive(:add_custom_attributes).with(search_filters: 'board_id,subject', search_page: 1)
+      board = create(:board)
+
+      get :search, params: { commit: true, board_id: board.id, subject: 'a title', completed: '' }
+    end
+
     it "filters by continuity" do
       board = create(:board)
       posts = create_list(:post, 2, board: board)
       create(:post)
       get :search, params: { commit: true, board_id: board.id }
+      expect(assigns(:search_results)).to match_array(posts)
+    end
+
+    it "excludes a single continuity" do
+      board = create(:board)
+      excluded_board = create(:board)
+      post = create(:post, board: board)
+      create(:post, board: excluded_board)
+      get :search, params: { commit: true, exclude_board_ids: [excluded_board.id] }
+      expect(assigns(:search_results)).to match_array([post])
+    end
+
+    it "excludes multiple continuities" do
+      board = create(:board)
+      excluded1 = create(:board)
+      excluded2 = create(:board)
+      post = create(:post, board: board)
+      create(:post, board: excluded1)
+      create(:post, board: excluded2)
+      get :search, params: { commit: true, exclude_board_ids: [excluded1.id, excluded2.id] }
+      expect(assigns(:search_results)).to match_array([post])
+    end
+
+    it "combines board_id and exclude_board_ids filters" do
+      board = create(:board)
+      excluded_board = create(:board)
+      other_board = create(:board)
+      post = create(:post, board: board)
+      create(:post, board: excluded_board)
+      create(:post, board: other_board)
+      get :search, params: { commit: true, board_id: board.id, exclude_board_ids: [excluded_board.id] }
+      expect(assigns(:search_results)).to match_array([post])
+    end
+
+    it "handles empty exclude list" do
+      posts = create_list(:post, 2)
+      get :search, params: { commit: true, exclude_board_ids: [] }
       expect(assigns(:search_results)).to match_array(posts)
     end
 
@@ -67,7 +112,46 @@ RSpec.describe PostsController, 'GET search' do
       end
 
       it "exact match" do
-        skip "TODO not yet implemented"
+        create(:post, subject: 'stars contains')
+        get :search, params: { commit: true, subject: 'contains stars', exact: true }
+        expect(assigns(:search_results)).to match_array([post1, post2])
+      end
+
+      it "ignores surrounding whitespace" do
+        get :search, params: { commit: true, subject: "  stars \n" }
+        expect(assigns(:search_results)).to match_array([post1, post2])
+      end
+
+      it "ignores surrounding whitespace in exact mode" do
+        get :search, params: { commit: true, subject: 'contains stars ', exact: true }
+        expect(assigns(:search_results)).to match_array([post1, post2])
+      end
+
+      it "ignores surrounding whitespace in acronym mode" do
+        get :search, params: { commit: true, subject: ' cs ', abbrev: true }
+        expect(assigns(:search_results)).to match_array([post1, post2])
+      end
+    end
+
+    context "with stop words" do
+      it "names the stop words it ignored" do
+        post = create(:post, subject: 'the stars above')
+        get :search, params: { commit: true, subject: 'the stars' }
+        expect(assigns(:search_results)).to match_array([post])
+        expect(assigns(:pruned_words)).to eq(['the'])
+        expect(assigns(:all_pruned)).to be_nil
+      end
+
+      it "falls back to matching the whole subject when every word is a stop word, ignoring quotes" do
+        post = create(:post, subject: 'What we can do')
+        create(:post, subject: 'unrelated')
+        get :search, params: { commit: true, subject: '"can do"' }
+        expect(assigns(:all_pruned)).to be(true)
+        expect(assigns(:pruned_words)).to eq(['can', 'do'])
+        expect(assigns(:search_results)).to be_empty # the fallback matches the subject text as typed, quotes included
+
+        get :search, params: { commit: true, subject: 'can do' }
+        expect(assigns(:search_results)).to match_array([post])
       end
     end
 

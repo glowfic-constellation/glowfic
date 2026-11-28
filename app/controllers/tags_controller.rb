@@ -35,7 +35,7 @@ class TagsController < ApplicationController
       @characters = @tag.characters.includes(:user, :template).ordered.paginate(page: page)
       @show_retired = true # page has no buttons for filters, show retired characters by default
     elsif @view == 'galleries'
-      @galleries = @tag.galleries.with_icon_count.ordered_by_name
+      @galleries = @tag.galleries.with_icon_count.with_gallery_groups.ordered_by_name
       use_javascript('galleries/expander')
     elsif @view == 'users'
       @users = @tag.users.ordered.paginate(page: page)
@@ -131,7 +131,8 @@ class TagsController < ApplicationController
   end
 
   def permitted_params
-    permitted = [:type, :description, :owned]
+    # :type is deliberately not permitted: it is the STI column, and the editor has no field for it.
+    permitted = [:description, :owned]
     permitted.insert(0, :name, :user_id) if current_user.admin? || @tag.user == current_user
     params.fetch(:tag, {}).permit(permitted)
   end

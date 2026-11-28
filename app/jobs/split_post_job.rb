@@ -4,11 +4,12 @@ class SplitPostJob < ApplicationJob
 
   REPLY_ATTRS = [:character_id, :icon_id, :character_alias_id, :user_id, :content, :created_at, :updated_at, :editor_mode].map(&:to_s)
   POST_ATTRS = [:board_id, :section_id, :privacy, :status, :authors_locked].map(&:to_s)
-  POST_ASSOCS = [:setting_ids, :label_ids, :content_warning_ids].map(&:to_s) # Associations aren't attributes so they're handled separately
+  # Associations aren't attributes so they're handled separately
+  POST_ASSOCS = [:setting_ids, :label_ids, :content_warning_ids, :viewer_ids].map(&:to_s)
 
   def perform(reply_id, new_subject)
     raise RuntimeError, "Invalid subject" if new_subject.blank?
-    Post.transaction do
+    post_ids = Post.transaction do
       first_reply = Reply.find_by(id: reply_id)
       raise RuntimeError, "Couldn't find reply" unless first_reply
       old_post = first_reply.post
@@ -22,7 +23,12 @@ class SplitPostJob < ApplicationJob
       update_authors(new_authors, new_post: new_post, old_post: old_post)
       update_caches(new_post, new_post.replies.ordered.last)
       update_caches(old_post, old_post.replies.ordered.last)
+      [old_post.id, new_post.id]
     end
+
+    # The replies moved in SQL and the split reply was deleted without callbacks, so neither post's flat view
+    # has been regenerated. Enqueue after the commit so the jobs see the moved replies.
+    post_ids.each { |id| GenerateFlatPostJob.enqueue(id) }
   end
 
   private
@@ -83,7 +89,7 @@ class SplitPostJob < ApplicationJob
         updated_at: [existing.updated_at, timestamp].max,
         joined_at: timestamp,
       }
-      data.merge!(existing.attributes.slice([:can_owe, :can_reply, :joined]))
+      data.merge!(existing.attributes.slice('can_owe', 'can_reply', 'joined'))
       new_post.post_authors.create!(data)
     end
     still_valid = (old_post.replies.distinct.pluck(:user_id) + [old_post.user_id]).uniq

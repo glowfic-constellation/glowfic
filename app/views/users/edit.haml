@@ -9,10 +9,22 @@
       .sub= f.label :email
       %div{class: cycle('even', 'odd')}= f.text_field :email, placeholder: "Email address"
     %div
+      .sub= label_tag :email_old_password, 'Password'
+      %div{class: cycle('even', 'odd')}
+        = password_field_tag :old_password, nil, id: 'email_old_password', placeholder: "Current password (only needed to change your email address)", autocomplete: 'current-password'
+    %div
       .sub Author profile
       %div{class: cycle('even', 'odd')}
         = link_to profile_edit_user_path(current_user) do
           %button{type: 'button'} Edit Profile
+    %div
+      .sub Applications
+      %div{class: cycle('even', 'odd')}
+        = link_to oauth_authorized_applications_path do
+          %button{type: 'button'} Authorized Applications
+        - if current_user.has_permission?(:create_oauth_applications)
+          = link_to oauth_clients_path do
+            %button{type: 'button'} Your Applications
     %div
       .sub Bookmarks
       .checkbox-field{class: cycle('even', 'odd')}
@@ -57,6 +69,8 @@
         = f.label :visible_unread, "Outline when jumping to unread"
         = f.check_box :hide_from_all
         = f.label :hide_from_all, "Hide hidden posts from recently updated and other post lists"
+        = f.check_box :moiety_colors_unread
+        = f.label :moiety_colors_unread, "Show moiety colors on author names"
     %div
       .sub Replies Owed
       .checkbox-field{class: cycle('even', 'odd')}

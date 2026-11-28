@@ -1,4 +1,15 @@
 RSpec.describe "Writable" do
+  describe "editor" do
+    it "does not run a query per gallery when grouping the icon picker" do
+      user = login
+      character = create(:character, user: user)
+      user.update!(active_character: character)
+      add_gallery = -> { character.galleries << create(:gallery, user: user, icon_count: 1) }
+      2.times { add_gallery.call }
+      expect_constant_queries("/posts/new") { 2.times { add_gallery.call } }
+    end
+  end
+
   describe "creation" do
     it "creates a new post and reply and edits them with history" do
       user = create(:user, username: "John Doe", password: known_test_password)
@@ -133,7 +144,7 @@ RSpec.describe "Writable" do
     end
 
     it "renders the post import page" do
-      user = create(:importing_user, password: known_test_password)
+      user = create(:power_user, password: known_test_password)
       login(user)
 
       get "/posts/new?view=import"

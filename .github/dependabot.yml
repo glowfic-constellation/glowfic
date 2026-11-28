@@ -14,23 +14,17 @@ updates:
   - package-ecosystem: "bundler"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "cron"
+      cronjob: "0 12 * * *"
+      timezone: "America/New_York"
     open-pull-requests-limit: 10
-  - package-ecosystem: "bundler"
+  - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "monthly"
-    groups:
-      transitive-updates:
-        patterns:
-          - "*"
-        update-types:
-          - patch
-          - minor
-    allow:
-      - dependency-name: "*"
-        dependency-type: "indirect"
-  - package-ecosystem: "docker"
+      interval: "daily"
+    open-pull-requests-limit: 10
+  # image tags in compose.yml (postgres, redis, rustfs); the "docker" entry above only reads the Dockerfile
+  - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
       interval: "daily"

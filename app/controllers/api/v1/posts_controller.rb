@@ -7,15 +7,66 @@ class Api::V1::PostsController < Api::ApiController
     description 'Viewing and editing posts'
   end
 
-  api :GET, '/posts', 'Load all posts optionally filtered by subject'
+  api :GET, '/posts', 'Load all posts, optionally filtered. Results are ordered by subject unless otherwise specified.'
+  header 'Authorization', 'Authorization token for a user in the format "Authorization" : "Bearer [token]". Required only when owed or favorites is true.', required: false
   param :q, String, required: false, desc: 'Subject search term'
   param :min, String, required: false, desc: 'If present, returns only ID and subject per post'
+  param :page, :number, required: false, desc: 'Page in results (25 per page)'
+  param :author_id, :number, required: false, desc: 'If provided, returns only posts where the given user is an author'
+  param :board_id, :number, required: false, desc: 'If provided, returns only posts in the given continuity'
+  param :character_id, :number, required: false, desc: 'If provided, returns only posts where the given character appears, in the post itself or in any reply'
+  param :template_id, :number, required: false, desc: 'If provided, returns only posts where any character in the given template appears, in the post itself or in any reply'
+  param :status, Post.statuses.keys, required: false, desc: 'If provided, returns only posts with the given status'
+  param :owed, :boolean, required: false, desc: "If true, returns only posts on which the current user owes a reply, as on the Replies Owed page (including the user's preference for hiding hiatused posts there). Requires authentication."
+  param :favorites, :boolean, required: false, desc: "If true, returns only posts shown on the current user's Favorites page: posts the user favorited, posts in continuities the user favorited, and posts where a favorited user is an author. Like that page, excludes posts the user has ignored (if the user hides ignored posts from all lists), posts hidden by the user's blocks and Site testing posts. Use order=tagged_at for the page's ordering. Requires authentication."
+  param :order, ['subject', 'tagged_at'], required: false, desc: "Result ordering: 'subject' (default, alphabetical) or 'tagged_at' (most recently updated first)"
+  error 401, "You must be logged in to request owed or favorite posts"
+  error 422, "Invalid parameters provided"
   def index
-    queryset = Post.order(Arel.sql('LOWER(subject) asc'))
-    queryset = queryset.where('subject ILIKE ?', "%#{params[:q]}%") if params[:q].present?
+    owed = ActiveModel::Type::Boolean.new.cast(params[:owed])
+    favorites = ActiveModel::Type::Boolean.new.cast(params[:favorites])
+    if (owed || favorites) && !logged_in?
+      login_required
+      return
+    end
 
-    posts = paginate queryset, per_page: 25
-    posts = posts.visible_to(current_user)
+    queryset = owed ? owed_posts : Post.all
+    queryset = favorite_posts(queryset) if favorites
+    queryset = queryset.where('subject ILIKE ?', "%#{params[:q]}%") if params[:q].present?
+    queryset = queryset.where(status: params[:status]) if params[:status].present?
+
+    if params[:author_id].present?
+      return unless (author = find_object(User, param: :author_id, status: :unprocessable_content))
+      queryset = queryset.where(id: Post::Author.where(user_id: author.id).select(:post_id))
+    end
+
+    if params[:board_id].present?
+      return unless (board = find_object(Board, param: :board_id, status: :unprocessable_content))
+      queryset = queryset.where(board_id: board.id)
+    end
+
+    if params[:character_id].present?
+      return unless (character = find_object(Character, param: :character_id, status: :unprocessable_content))
+      queryset = queryset.with_character(character.id)
+    end
+
+    if params[:template_id].present?
+      return unless (template = find_object(Template, param: :template_id, status: :unprocessable_content))
+      queryset = queryset.with_character(Character.where(template_id: template.id).select(:id))
+    end
+
+    # filter visibility before paginating so the pagination headers only count visible posts
+    queryset = queryset.visible_to(current_user)
+    queryset = if params[:order] == 'tagged_at'
+      queryset.ordered
+    else
+      queryset.order(Arel.sql('LOWER(subject) asc'), id: :asc)
+    end
+
+    # Load the page's ids first, then the posts with their reply counts and associations in a few
+    # queries, instead of one reply count, author and section query per post (see boards#posts).
+    page_ids = paginate(queryset, per_page: 25).pluck(:id)
+    posts = Post.where(id: page_ids).with_reply_count.select('posts.*').includes(:board, :ordered_joined_authors, :section).index_by(&:id).values_at(*page_ids)
     render json: { results: posts.as_json(min: params[:min].present?) }
   end
 
@@ -89,25 +140,68 @@ class Api::V1::PostsController < Api::ApiController
     end
 
     Post.transaction do
-      posts = posts.sort_by { |post| post_ids.index(post.id) }
-      posts.each_with_index do |post, index|
-        next if post.section_order == index
-        post.update(section_order: index)
+      section_scope = Post.where(board_id: board.id, section_id: section_id)
+      all_section_posts = section_scope.ordered_in_section.to_a
+      visible_to_user_ids = section_scope.visible_to(current_user).pluck(:id).to_set
+      post_id_set = post_ids.to_set
+
+      # Posts the editor can't read get anchored to the post in their request that preceded
+      # them in the original ordering, so a private post placed between two visible ones
+      # stays attached to its predecessor instead of being shoved to the bottom. Posts the
+      # editor can read but omitted from the request (the documented "subset reorder" case)
+      # still get appended at the end.
+      anchors = {}
+      visible_omitted = []
+      anchor_id = :start
+      all_section_posts.each do |post|
+        if post_id_set.include?(post.id)
+          anchor_id = post.id
+        elsif visible_to_user_ids.include?(post.id)
+          visible_omitted << post
+        else
+          anchors[post.id] = anchor_id
+        end
       end
 
-      other_posts = Post.where(board_id: board.id, section_id: section_id).where.not(id: post_ids).ordered_in_section
-      other_posts.each_with_index do |post, i|
-        index = i + posts_count
+      anchored_by = Hash.new { |h, k| h[k] = [] }
+      all_section_posts.each do |post|
+        anchored_by[anchors[post.id]] << post if anchors.key?(post.id)
+      end
+
+      ordered_visible = posts.sort_by { |post| post_ids.index(post.id) }
+
+      new_order = anchored_by[:start].dup
+      ordered_visible.each do |post|
+        new_order << post
+        new_order.concat(anchored_by[post.id])
+      end
+      new_order.concat(visible_omitted)
+
+      new_order.each_with_index do |post, index|
         next if post.section_order == index
         post.update(section_order: index)
       end
     end
 
-    posts = Post.where(board_id: board.id, section_id: section_id)
+    posts = Post.where(board_id: board.id, section_id: section_id).visible_to(current_user)
     render json: { post_ids: posts.ordered_in_section.pluck(:id) }
   end
 
   private
+
+  # matches PostsController#owed's default view
+  def owed_posts
+    posts = Post.replies_owed_by(current_user)
+    posts = posts.not_on_hiatus if current_user.hide_hiatused_tags_owed?
+    posts.where.not(id: current_user.hidden_posts).no_tests
+  end
+
+  # matches FavoritesController#index
+  def favorite_posts(posts)
+    posts = posts.where(id: Post.favorited_by(current_user).select(:id))
+    posts = posts.not_ignored_by(current_user) if current_user.hide_from_all
+    posts.where.not(id: current_user.hidden_posts).no_tests
+  end
 
   def find_post
     return unless (@post = find_object(Post))

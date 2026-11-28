@@ -17,6 +17,47 @@ RSpec.describe IndexesController do
       get :index
       expect(response).to have_http_status(200)
     end
+
+    context "with private indexes" do
+      render_views
+
+      let(:owner) { create(:user) }
+      let!(:public_index) { create(:index, name: 'Public index') }
+      let!(:private_index) { create(:index, user: owner, name: 'Hidden index', privacy: :private) }
+      let!(:access_list_index) { create(:index, user: owner, name: 'Listed index', privacy: :access_list) }
+
+      it "hides them when logged out" do
+        get :index
+        expect(assigns(:indexes)).to eq([public_index])
+        expect(response.body).not_to include('Hidden index')
+        expect(response.body).not_to include('Listed index')
+      end
+
+      it "hides them from other users" do
+        login
+        get :index
+        expect(assigns(:indexes)).to eq([public_index])
+      end
+
+      it "shows them to their owner" do
+        login_as(owner)
+        get :index
+        expect(assigns(:indexes)).to eq([public_index, private_index, access_list_index])
+      end
+    end
+
+    context "with views" do
+      render_views
+
+      it "counts only visible posts" do
+        index = create(:index)
+        create(:index_post, index: index, post: create(:post, privacy: :private))
+        create(:index_post, index: index, post: create(:post))
+        get :index
+        row = response.parsed_body.at_xpath("//a[@href='/indexes/#{index.id}']/ancestor::tr")
+        expect(row.css('td')[1].text.strip).to eq('1')
+      end
+    end
   end
 
   describe "GET new" do
@@ -129,7 +170,12 @@ RSpec.describe IndexesController do
     end
 
     it "requires full account" do
-      skip "TODO relies on inability to create indexes"
+      index = create(:index)
+      index.user.update!(role_id: Permissible::READONLY)
+      login_as(index.user)
+      get :edit, params: { id: index.id }
+      expect(response).to redirect_to(index_url(index))
+      expect(flash[:error]).to eq('You do not have permission to modify this index.')
     end
 
     it "requires valid index" do
@@ -145,6 +191,39 @@ RSpec.describe IndexesController do
       get :edit, params: { id: index.id }
       expect(response).to redirect_to(index_url(index))
       expect(flash[:error]).to eq('You do not have permission to modify this index.')
+    end
+
+    it "requires permission to view an open index" do
+      login
+      index = create(:index, authors_locked: false, privacy: :private)
+      get :edit, params: { id: index.id }
+      expect(response).to redirect_to(index_url(index))
+      expect(flash[:error]).to eq('You do not have permission to modify this index.')
+    end
+
+    context "with a post the editor cannot see" do
+      let(:index) { create(:index, authors_locked: false) }
+      let!(:visible) { create(:index_post, index: index).post }
+      let!(:hidden) { create(:index_post, index: index, post: create(:post, privacy: :private)).post }
+
+      it "lists only posts other editors can see" do
+        login
+        get :edit, params: { id: index.id }
+        expect(response).to have_http_status(200)
+        expect(assigns(:unsectioned_posts)).to eq([visible])
+      end
+
+      it "lists all posts for the owner" do
+        login_as(index.user)
+        get :edit, params: { id: index.id }
+        expect(assigns(:unsectioned_posts)).to match_array([visible, hidden])
+      end
+
+      it "lists all posts for admins" do
+        login_as(create(:admin_user))
+        get :edit, params: { id: index.id }
+        expect(assigns(:unsectioned_posts)).to match_array([visible, hidden])
+      end
     end
 
     it "works" do
@@ -164,7 +243,13 @@ RSpec.describe IndexesController do
     end
 
     it "requires full account" do
-      skip "TODO Currently relies on inability to create indexes"
+      index = create(:index)
+      index.user.update!(role_id: Permissible::READONLY)
+      login_as(index.user)
+      put :update, params: { id: index.id, index: { name: 'Renamed' } }
+      expect(response).to redirect_to(index_url(index))
+      expect(flash[:error]).to eq('You do not have permission to modify this index.')
+      expect(index.reload.name).not_to eq('Renamed')
     end
 
     it "requires valid index" do
@@ -210,7 +295,13 @@ RSpec.describe IndexesController do
     end
 
     it "requires full account" do
-      skip "TODO Currently relies on inability to create indexes"
+      index = create(:index)
+      index.user.update!(role_id: Permissible::READONLY)
+      login_as(index.user)
+      delete :destroy, params: { id: index.id }
+      expect(response).to redirect_to(index_url(index))
+      expect(flash[:error]).to eq('You do not have permission to modify this index.')
+      expect(Index.find_by(id: index.id)).to be_present
     end
 
     it "requires valid index" do

@@ -142,7 +142,7 @@ class GalleriesController < UploadingController
   end
 
   def require_edit_permission
-    return if @gallery.user_id == current_user.id
+    return if @gallery.user_id == current_user.id && !current_user.read_only?
     flash[:error] = "You do not have permission to modify this gallery."
     redirect_to user_galleries_path(current_user)
   end
@@ -262,7 +262,7 @@ class GalleriesController < UploadingController
       ],
       icon_ids: [],
     )
-    if permitted[:icon_ids].present?
+    if permitted[:icon_ids].present? # rubocop:disable Style/IfUnlessModifier
       permitted[:icon_ids] = Icon.where(id: permitted[:icon_ids], user_id: current_user.id).pluck(:id)
     end
     permitted
