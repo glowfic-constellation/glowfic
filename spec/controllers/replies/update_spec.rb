@@ -150,7 +150,7 @@ RSpec.describe RepliesController, 'PUT update' do
     it "bumps the post's tagged_at on a normal edit of the last reply" do
       user = create(:user)
       reply = create(:reply, user: user)
-      reply.post.update_columns(tagged_at: 2.days.ago)
+      reply.post.update_columns(tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
       old_tagged = reply.post.reload.tagged_at
       login_as(user)
 
@@ -164,7 +164,7 @@ RSpec.describe RepliesController, 'PUT update' do
     it "does not bump the post's tagged_at when marked minor" do
       user = create(:user)
       reply = create(:reply, user: user)
-      reply.post.update_columns(tagged_at: 2.days.ago)
+      reply.post.update_columns(tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
       old_tagged = reply.post.reload.tagged_at
       login_as(user)
 

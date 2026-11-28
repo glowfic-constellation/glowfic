@@ -1136,7 +1136,7 @@ RSpec.describe PostsController, 'PUT update' do
     before(:each) { login_as(user) }
 
     it "bumps edited_at and tagged_at on a normal edit" do
-      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago)
+      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
       old_edited = user_post.reload.edited_at
       old_tagged = user_post.tagged_at
 
@@ -1150,7 +1150,7 @@ RSpec.describe PostsController, 'PUT update' do
     end
 
     it "does not bump edited_at or tagged_at when marked minor" do
-      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago)
+      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
       old_edited = user_post.reload.edited_at
       old_tagged = user_post.tagged_at
 
