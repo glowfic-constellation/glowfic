@@ -68,6 +68,15 @@
             %tr
               %td.centered{colspan: 2}= submit_tag "Search", class: 'button'
       %td.vtop
+        - if @pruned_words.present?
+          %p.search-notice
+            - if @all_pruned
+              All search terms are too common to search for
+              (#{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}).
+              Add a less common word.
+            - else
+              Some search terms were too common to search for and were ignored:
+              #{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}.
         - if @search_results.present?
           %table
             %tbody

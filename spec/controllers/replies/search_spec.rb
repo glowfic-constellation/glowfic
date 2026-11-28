@@ -155,6 +155,34 @@ RSpec.describe RepliesController, 'GET search' do
       end
     end
 
+    context "with stop words" do
+      render_views
+
+      it "names the stop words it ignored" do
+        reply = create(:reply, content: 'the seagull can fly')
+        create(:reply, content: 'nope')
+        get :search, params: { commit: true, subj_content: 'the seagull' }
+        expect(assigns(:search_results)).to match_array([reply])
+        expect(assigns(:pruned_words)).to eq(['the'])
+        expect(response.body.squish).to include('too common to search for and were ignored: &quot;the&quot;')
+      end
+
+      it "doesn't search when every word is a stop word, and says why" do
+        create(:reply, content: 'we can do it')
+        get :search, params: { commit: true, subj_content: '"Can do"' }
+        expect(assigns(:search_results)).to be_empty
+        expect(assigns(:all_pruned)).to be(true)
+        expect(assigns(:pruned_words)).to eq(['Can', 'do'])
+        expect(response.body.squish).to include('All search terms are too common to search for (&quot;Can&quot;, &quot;do&quot;)')
+      end
+
+      it "says nothing for ordinary words" do
+        get :search, params: { commit: true, subj_content: 'seagull' }
+        expect(assigns(:pruned_words)).to be_empty
+        expect(response.body).not_to include('too common')
+      end
+    end
+
     it "filters by exact match case insensitively" do
       create(:reply, content: 'contains forks')
       create(:reply, content: 'Forks is capital')

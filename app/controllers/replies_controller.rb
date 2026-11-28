@@ -45,6 +45,20 @@ class RepliesController < WritableController
     filters = used_search_filters(SEARCH_FILTERS)
     record_search_shape(filters)
 
+    if params[:subj_content].present?
+      pruned = detect_pruned_words(params[:subj_content])
+      @pruned_words = pruned[:pruned_words]
+      @all_pruned = pruned[:all_pruned]
+    end
+    if @all_pruned
+      # Postgres drops every word, and a search with no words matches nothing; say so instead of running it.
+      @search_results = Reply.none.paginate(page: 1)
+      @templates = searcher.templates
+      @audits = []
+      @reply_bookmarks = {}
+      return
+    end
+
     begin
       @search_results = searcher.search(params, page: page)
       # Run the page query and the total count here rather than lazily in the view, so a statement
