@@ -139,7 +139,7 @@
             = image_tag 'icons/cross.png', class: 'float-right flash-dismiss', alt: 'Dismiss'
           - if val.is_a?(Hash)
             - if val.key?(:image)
-              = image_tag val[:image], class: 'vmid'.freeze
+              = image_tag val[:image], class: 'vmid'.freeze, alt: ''
             = val[:message]
             - if val.key?(:array)
               %ul
