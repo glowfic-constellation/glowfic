@@ -1,5 +1,29 @@
 # frozen_string_literal: true
 class Icon::Reuploader < Object
+  class UnsafeUrlError < StandardError; end
+
+  ALLOWED_SCHEMES = %w(http https).freeze
+  HTTP_OPTIONS = { follow_redirects: false, timeout: 10 }.freeze
+
+  # The URL is user-supplied and fetched from our worker, so refuse anything that isn't plain http(s) to a public
+  # address: loopback, private, link-local (incl. the cloud metadata address 169.254.169.254) and unspecified ones,
+  # also when written as IPv4-mapped IPv6. Redirects aren't followed (HTTP_OPTIONS), so a public URL can't bounce the
+  # request to an internal one. A DNS answer that changes between this check and the request is not covered.
+  def self.check_url!(url)
+    uri = URI.parse(url.to_s)
+    raise UnsafeUrlError, "unsupported URL: #{url}" unless ALLOWED_SCHEMES.include?(uri.scheme&.downcase) && uri.host.present?
+    addresses = Resolv.getaddresses(uri.host)
+    raise UnsafeUrlError, "could not resolve #{uri.host}" if addresses.empty?
+    addresses.each do |address|
+      ip = IPAddr.new(address)
+      ip = ip.native if ip.ipv4_mapped?
+      raise UnsafeUrlError, "#{uri.host} resolves to a non-public address" if ip.loopback? || ip.private? || ip.link_local? || ip.to_i.zero?
+    end
+    uri
+  rescue URI::InvalidURIError, IPAddr::InvalidAddressError
+    raise UnsafeUrlError, "invalid URL: #{url}"
+  end
+
   def initialize(icon)
     @icon = icon
     filename = File.basename(URI.parse(@icon.url).path)
@@ -18,14 +42,16 @@ class Icon::Reuploader < Object
   private
 
   def validate
-    headers = HTTParty.head(@icon.url).headers
+    self.class.check_url!(@icon.url)
+    headers = HTTParty.head(@icon.url, **HTTP_OPTIONS).headers
     raise InvalidFileTypeError unless headers.content_type.starts_with?('image/')
     raise TooLargeFileError unless headers.content_length <= 300_000 # 300kb
   end
 
   def scrape
     sleep 0.25
-    HTTParty.get(@icon.url).body
+    self.class.check_url!(@icon.url)
+    HTTParty.get(@icon.url, **HTTP_OPTIONS).body
   rescue Net::OpenTimeout => e
     retried += 1
     base_message = "Failed to get #{url}: #{e.message}"
