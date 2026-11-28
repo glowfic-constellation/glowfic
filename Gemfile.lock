@@ -159,7 +159,7 @@ GEM
     database_cleaner-core (2.1.0)
     date (3.6.0)
     diff-lcs (1.6.2)
-    doorkeeper (5.9.9)
+    doorkeeper (5.9.10)
       railties (>= 5)
     doorkeeper-openid_connect (2.1.1)
       doorkeeper (>= 5.5, < 7.0)
