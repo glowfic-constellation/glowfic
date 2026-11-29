@@ -94,20 +94,25 @@ class ApplicationController < ActionController::Base
 
   attr_writer :page
 
+  MAX_PER_PAGE = 100
+
+  # Page size from ?per_page ('all' means the maximum), else the user's setting, else 25.
   def per_page
-    default = 25 # browser.mobile? ? -1 : 25
-    per = params[:per_page].to_s.presence || current_user.try(:per_page) || default
-    per = 100 if per == 'all' || per.to_i > 100
-    per = default if per.to_i < 1
-    @per_page ||= per.to_i
+    @per_page ||= parse_per_page(preferred: current_user.try(:per_page), default: 25)
   end
   helper_method :per_page
 
+  # Galleries and their icons ignore the user's per-page setting (it's for posts) and show the maximum by default.
+  # Sets @per_page too, so the per_page helper the views use agrees with it.
   def icons_per_page
-    default = 100
-    per = params[:per_page].present? ? params[:per_page].to_s.to_i : default
-    per = default if per <= 0 || per > default
-    @per_page = per || @per_page || default
+    @per_page = parse_per_page(default: MAX_PER_PAGE)
+  end
+
+  def parse_per_page(default:, preferred: nil)
+    per = params[:per_page].to_s.presence || preferred || default
+    per = MAX_PER_PAGE if per.to_s == 'all' || per.to_i > MAX_PER_PAGE
+    per = default if per.to_i < 1
+    per.to_i
   end
 
   def page_view

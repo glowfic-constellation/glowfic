@@ -180,7 +180,7 @@ class IconsController < UploadingController
       redirect_to tag_path(tag, anchor: "gallery-#{gallery.id}")
     elsif gallery
       page_to_use = calculate_page_for_gallery(gallery)
-      per_page_num = icons_per_page == 100 ? nil : icons_per_page
+      per_page_num = icons_per_page == MAX_PER_PAGE ? nil : icons_per_page # the default size stays out of the URL
       redirect_to gallery_path(id: gallery.id, page: page_to_use, per_page: per_page_num)
     else
       redirect_to user_gallery_path(id: 0, user_id: current_user.id)
