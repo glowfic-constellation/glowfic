@@ -14,4 +14,18 @@ RSpec.describe RepliesController, 'GET edit (rendered)' do
     expect(response.body).to include('post-editor')
     expect(response.body).to include('renderchar')
   end
+
+  it "offers a minor edit only on the post's last reply" do
+    user = create(:user)
+    post = create(:post, user: user)
+    older = create(:reply, post: post, user: user)
+    last = create(:reply, post: post, user: user)
+    login_as(user)
+
+    get :edit, params: { id: older.id }
+    expect(response.body).not_to include('Minor edit')
+
+    get :edit, params: { id: last.id }
+    expect(response.body).to include('Minor edit')
+  end
 end
