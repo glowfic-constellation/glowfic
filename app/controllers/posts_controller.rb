@@ -135,7 +135,7 @@ class PostsController < WritableController
     process_npc(@post, permitted_character_params)
 
     if params[:allow_privacy].blank? && !check_privacy
-      flash[:error] = "One or more coauthors have a lower default privacy set. Please resubmit if this was intentional."
+      flash[:error] = "One or more authors have a stricter default privacy set. Please resubmit if this was intentional."
       @allow_privacy = true
       editor_setup
       @page_title = 'New Post'

@@ -510,7 +510,7 @@ RSpec.describe PostsController, 'POST create' do
       }
 
       expect(response).to render_template(:new)
-      expect(flash[:error]).to eq("One or more coauthors have a lower default privacy set. Please resubmit if this was intentional.")
+      expect(flash[:error]).to eq("One or more authors have a stricter default privacy set. Please resubmit if this was intentional.")
       expect(assigns(:post)).not_to be_persisted
       expect(assigns(:post)).to be_privacy_registered
       expect(assigns(:post).user).to eq(user)
