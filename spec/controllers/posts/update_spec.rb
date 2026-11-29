@@ -131,6 +131,14 @@ RSpec.describe PostsController, 'PUT update' do
         expect(post.reload.first_unread_for(user)).to eq(unread_reply)
       end
 
+      it "keeps dismissed content warnings dismissed when only part of the post is marked unread" do
+        unread_reply.save!
+        post.mark_read(user)
+        post.hide_warnings_for(user)
+        put :update, params: { id: post.id, unread: true, at_id: unread_reply.id }
+        expect(post.reload.show_warnings_for?(user)).to eq(false)
+      end
+
       it "works when ignored" do
         Timecop.freeze(post.created_at + 2.minutes) { post.ignore(user) }
         expect(post.reload.first_unread_for(user)).to be_nil
@@ -156,6 +164,16 @@ RSpec.describe PostsController, 'PUT update' do
         expect(response).to redirect_to(unread_posts_url)
         expect(flash[:success]).to eq("Post has been marked as unread")
         expect(post.reload.first_unread_for(user)).to eq(post)
+      end
+
+      it "shows dismissed content warnings again" do
+        post.hide_warnings_for(user)
+        expect(post.reload.show_warnings_for?(user)).to eq(false)
+
+        put :update, params: { id: post.id, unread: true }
+
+        expect(flash[:success]).to eq("Post has been marked as unread, and its content warnings will show again")
+        expect(post.reload.show_warnings_for?(user)).to eq(true)
       end
 
       it "works when ignored" do

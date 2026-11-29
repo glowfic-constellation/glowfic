@@ -420,8 +420,12 @@ class PostsController < WritableController
       return redirect_to unread_posts_path
     end
 
-    @post.views.where(user_id: current_user.id).first.try(:update, read_at: nil)
+    # Marking the whole post unread starts it over, so content warnings dismissed for it show again too.
+    view = @post.views.find_by(user_id: current_user.id)
+    warnings_restored = view&.warnings_hidden?
+    view&.update!(read_at: nil, warnings_hidden: false)
     flash[:success] = "Post has been marked as unread"
+    flash[:success] += ", and its content warnings will show again" if warnings_restored
     redirect_to unread_posts_path
   end
 
