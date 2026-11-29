@@ -2,7 +2,9 @@
 module Concealable
   extend ActiveSupport::Concern
 
+  # Strictness ranking, most to least restrictive: compare positions in this list (lower index = stricter).
   PRIVACY_ORDERING = %w[private access_list full_accounts registered public].freeze
+  # Integers stored in the privacy columns (the enum mapping); not an order: don't compare them.
   # 3 used to be used as registered but was updated to full_accounts
   # with the release of read-only accounts to avoid a db migration.
   PRIVACY_VALUES = {
