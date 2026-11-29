@@ -423,6 +423,7 @@ user: { username: user.username, email: user.email, password: 'password1', passw
         favorite_notifications: false,
         show_user_in_switcher: false,
         default_character_split: 'none',
+        default_privacy: 'registered',
       }
 
       # ensure new values are different, so test tests correct things

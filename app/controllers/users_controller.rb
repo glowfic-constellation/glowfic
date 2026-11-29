@@ -287,6 +287,7 @@ class UsersController < ApplicationController
       :default_character_split,
       :default_hide_retired_characters,
       :default_editor,
+      :default_privacy,
       :moiety,
       :moiety_name,
       :profile,
