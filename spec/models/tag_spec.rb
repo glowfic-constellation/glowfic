@@ -218,4 +218,12 @@ RSpec.describe Tag do
       expect(Label.awaiting_wrangling).to eq([plain])
     end
   end
+
+  describe "#editable_by?" do
+    it "lets a wrangler edit any tag" do
+      wrangler = create(:wrangler_user)
+      expect(create(:content_warning).editable_by?(wrangler)).to eq(true)
+      expect(create(:setting, owned: true).editable_by?(wrangler)).to eq(true)
+    end
+  end
 end
