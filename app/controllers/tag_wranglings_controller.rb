@@ -13,6 +13,8 @@ class TagWranglingsController < ApplicationController
       redirect_to tag_wranglings_path and return
     end
 
+    @coverage = TagWrangling::Coverage.new(type: @type)
+    @clusters = TagWrangling::DuplicateClusters.new(type: @type).clusters
     @tags = queue.paginate(page: page, per_page: 25)
   end
 

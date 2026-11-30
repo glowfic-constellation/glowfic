@@ -52,6 +52,18 @@ RSpec.describe TagWranglingsController do
       expect(assigns(:tags)).to eq([unreviewed])
     end
 
+    it "surfaces clusters of near-identical names" do
+      login_as(create(:admin_user))
+      create(:label, name: 'Bar Fight')
+      create(:label, name: 'bar fights')
+      create(:label, name: 'Unrelated')
+
+      get :index, params: { type: 'Label' }
+
+      expect(assigns(:clusters)).to be_present
+      expect(assigns(:clusters).first[:names]).to match_array(['Bar Fight', 'bar fights'])
+    end
+
     it "orders the queue by usage" do
       login_as(create(:admin_user))
       rare = create(:label)
