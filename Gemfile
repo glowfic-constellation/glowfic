@@ -77,7 +77,7 @@ group :development do
   gem 'rubocop-factory_bot', '~> 2.28.0', require: false
   gem 'rubocop-performance', '~> 1.27.0', require: false
   gem 'rubocop-rails', '~> 2.38.0', require: false
-  gem 'rubocop-rspec', '~> 3.10.2', require: false
+  gem 'rubocop-rspec', '~> 3.11.0', require: false
   gem 'rubocop-rspec_rails', '~> 2.33.0', require: false
   gem 'rubydex', require: false
   gem 'traceroute'
