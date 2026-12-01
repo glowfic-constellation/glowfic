@@ -12,6 +12,12 @@ RSpec.describe "Wrangling tags" do
     visit tag_wranglings_path
 
     expect(page).to have_text('Tag Wrangling')
+    expect(page).to have_text('taggings use a canonical tag')
+
+    within('table', text: 'Candidate Duplicates') do
+      expect(page).to have_link('Bar Fight')
+      expect(page).to have_link('bar fights')
+    end
 
     within(table_titled('Unreviewed Tags')) do
       within('tr', text: 'Bar Fight', match: :prefer_exact) { click_button 'Mark canonical' }

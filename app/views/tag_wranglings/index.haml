@@ -10,6 +10,27 @@
         = form_tag tag_wranglings_path, method: :get do
           = select_tag :type, options_for_select(Tag::TYPES, @type), include_blank: '— All Types —'
           = submit_tag "Filter", class: 'button'
+  %tbody
+    %tr
+      %td.padding-10
+        %b Coverage:
+        #{@coverage.percentage}% of #{number_with_delimiter(@coverage.total_taggings)} taggings use a canonical tag.
+        %span.details #{number_with_delimiter(@coverage.remaining_tags)} tags not reviewed.
+
+- if @clusters.present?
+  %table
+    %thead
+      %tr
+        %th.table-title{colspan: 2} Candidate Duplicates
+      %tr
+        %th.sub Normalized
+        %th.sub Tags
+    %tbody
+      - @clusters.each do |cluster|
+        - klass = cycle('even', 'odd')
+        %tr
+          %td{class: klass}= cluster[:normalized]
+          %td{class: klass}= safe_join(cluster[:tag_ids].zip(cluster[:names]).map { |id, name| link_to name, tag_path(id) }, ' · ')
 
 %table
   %thead
