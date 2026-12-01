@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -503,7 +503,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000001) do
     t.string "type"
     t.text "description"
     t.boolean "owned", default: false
+    t.boolean "canonical", default: false, null: false
+    t.boolean "unwrangleable", default: false, null: false
+    t.integer "merger_id"
+    t.index ["merger_id"], name: "index_tags_on_merger_id"
     t.index ["name"], name: "index_tags_on_name"
+    t.index ["type", "canonical"], name: "index_tags_on_type_and_canonical"
     t.index ["type"], name: "index_tags_on_type"
   end
 
@@ -576,4 +581,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000001) do
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id", on_delete: :cascade
   add_foreign_key "oauth_openid_requests", "oauth_access_grants", column: "access_grant_id", on_delete: :cascade
+  add_foreign_key "tags", "tags", column: "merger_id"
 end

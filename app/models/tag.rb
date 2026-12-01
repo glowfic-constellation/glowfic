@@ -10,10 +10,23 @@ class Tag < ApplicationRecord
   has_many :gallery_tags, dependent: :destroy, inverse_of: :tag
   has_many :galleries, through: :gallery_tags, dependent: :destroy
 
+  belongs_to :merger, class_name: 'Tag', optional: true, inverse_of: :mergers
+  has_many :mergers, class_name: 'Tag', inverse_of: :merger, dependent: :nullify
+
+  has_many :parent_meta_tags, class_name: 'Tag::MetaTag', inverse_of: :parent_tag, dependent: :destroy
+  has_many :child_meta_tags, class_name: 'Tag::MetaTag', foreign_key: :tagged_id, inverse_of: :child_tag, dependent: :destroy
+
   TYPES = %w(Setting Label ContentWarning GalleryGroup)
 
   validates :name, :type, presence: true
   validates :name, uniqueness: { scope: :type }
+  validate :merger_is_a_valid_synonym_target
+
+  # `canonical` only records that a wrangler has reviewed the tag and must not
+  # gate behaviour: search, filtering, autocomplete and display treat canonical
+  # and non-canonical tags alike. See doc/rfcs/001-tag-wrangling.md.
+  scope :wrangleable, -> { where(merger_id: nil, unwrangleable: false) }
+  scope :awaiting_wrangling, -> { wrangleable.where(canonical: false) }
 
   scope :ordered_by_type, -> { order(type: :desc, name: :asc) }
 
@@ -86,14 +99,41 @@ class Tag < ApplicationRecord
     posts.where(post_tags: { spoiler: false })
   end
 
+  def synonym?
+    merger_id.present?
+  end
+
+  # Re-points every tagging onto this tag and leaves the loser as a synonym, so
+  # links to it still resolve.
+  def merge_as_synonym(other_tag)
+    transaction do
+      absorb(other_tag)
+      other_tag.update!(merger_id: self.id, canonical: false)
+    end
+    self
+  end
+
+  # Destroys the loser rather than keeping it as a synonym; admin-only.
   def merge_with(other_tag)
     transaction do
-      absorb_taggings_from(other_tag)
+      absorb(other_tag)
       other_tag.destroy
     end
   end
 
   private
+
+  # Takes over everything attached to other_tag and marks this tag as the
+  # canonical one of the two.
+  def absorb(other_tag)
+    raise ArgumentError, "Cannot merge a tag into itself" if other_tag == self
+    raise ArgumentError, "Cannot merge across tag types" if other_tag.type != type
+
+    absorb_taggings_from(other_tag)
+    # Re-pointing the loser's own synonyms keeps chains one level deep.
+    Tag.where(merger_id: other_tag.id).update_all(merger_id: self.id) # rubocop:disable Rails/SkipsModelValidations
+    update!(canonical: true) unless canonical?
+  end
 
   # Drops rows that would collide with a tagging self already has.
   def absorb_taggings_from(other_tag)
@@ -111,5 +151,14 @@ class Tag < ApplicationRecord
     Tag::MetaTag.where(tag_id: other_tag.id).update_all(tag_id: self.id)
     Tag::MetaTag.where(tagged_id: other_tag.id).update_all(tagged_id: self.id)
     # rubocop:enable Rails/SkipsModelValidations
+  end
+
+  def merger_is_a_valid_synonym_target
+    return if merger.nil?
+
+    errors.add(:merger, "cannot be the tag itself") if merger_id == id
+    errors.add(:merger, "must be the same type of tag") if merger.type != type
+    errors.add(:merger, "must itself be canonical") unless merger.canonical?
+    errors.add(:canonical, "cannot be set on a tag that is a synonym of another") if canonical?
   end
 end

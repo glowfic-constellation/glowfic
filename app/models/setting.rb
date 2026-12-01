@@ -1,7 +1,10 @@
 # frozen_string_literal: true
 class Setting < Tag
-  has_many :parent_setting_tags, class_name: 'Tag::MetaTag', foreign_key: :tag_id, inverse_of: :parent_setting, dependent: :destroy
-  has_many :child_setting_tags, class_name: 'Tag::MetaTag', foreign_key: :tagged_id, inverse_of: :child_setting, dependent: :destroy
+  # Confirmed edges only, since a suggested edge implies nothing.
+  has_many :parent_setting_tags, -> { confirmed }, class_name: 'Tag::MetaTag', foreign_key: :tag_id,
+    inverse_of: :parent_setting, dependent: :destroy
+  has_many :child_setting_tags, -> { confirmed }, class_name: 'Tag::MetaTag', foreign_key: :tagged_id,
+    inverse_of: :child_setting, dependent: :destroy
 
   has_many :parent_settings, -> { ordered_by_tag_tag }, class_name: 'Setting', through: :child_setting_tags,
     source: :parent_setting, dependent: :destroy
