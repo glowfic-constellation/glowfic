@@ -72,6 +72,28 @@ RSpec.describe TagSuggestion do
         expect(outcome).to eq(:silently_deduped)
       end
 
+      it "silently drops a suggestion from a user the author has blocked" do
+        create(:block, blocking_user: author, blocked_user: reader, block_interactions: true)
+
+        record, outcome = TagSuggestion.submit(post: post, user: reader, tag: tag)
+
+        expect(outcome).to eq(:suppressed)
+        expect(record).to be_nil
+        expect(TagSuggestion.count).to eq(0)
+        expect(Notification.where(user: author)).to be_empty
+      end
+
+      it "silently drops a suggestion from a user a co-author of an author-locked post has blocked" do
+        coauthor = create(:user)
+        locked = create(:post, user: author, authors_locked: true, unjoined_authors: [coauthor])
+        create(:block, blocking_user: coauthor, blocked_user: reader, block_interactions: true)
+
+        _record, outcome = TagSuggestion.submit(post: locked, user: reader, tag: tag)
+
+        expect(outcome).to eq(:suppressed)
+        expect(Notification.where(notification_type: :tag_suggested)).to be_empty
+      end
+
       it "blocks a rejected tag re-proposed by name rather than by id" do
         named = create(:label, name: 'Spoilery')
         TagSuggestion.create!(post: post, user: create(:user), tag: named, status: :rejected)
