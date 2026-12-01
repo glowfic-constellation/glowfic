@@ -121,4 +121,16 @@ RSpec.describe Tag do
       expect(fetched.map(&:character_count)).to eq([0, 1, 2])
     end
   end
+
+  describe "#unspoilered_posts" do
+    it "leaves out posts that carry the tag as a spoiler" do
+      tag = create(:label)
+      listed = create(:post, labels: [tag])
+      hidden = create(:post)
+      PostTag.create!(post: hidden, tag: tag, spoiler: true)
+
+      expect(tag.posts).to include(hidden)
+      expect(tag.unspoilered_posts).to eq([listed])
+    end
+  end
 end
