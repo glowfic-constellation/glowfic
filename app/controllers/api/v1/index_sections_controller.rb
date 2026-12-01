@@ -33,6 +33,7 @@ class Api::V1::IndexSectionsController < Api::ApiController
     access_denied and return unless index.editable_by?(current_user)
 
     IndexSection.transaction do
+      IndexSection.lock_ordering({ index_id: index.id })
       sections = sections.sort_by { |section| section_ids.index(section.id) }
       sections.each_with_index do |section, i|
         next if section.section_order == i

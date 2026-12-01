@@ -74,4 +74,30 @@ RSpec.describe BoardSection do
     expect(section2.reload.section_order).to eq(1)
     expect(section3.reload.section_order).to eq(2)
   end
+
+  describe "concurrent ordering" do
+    # Concurrent saves can't be exercised under transactional fixtures, so check the lock that serializes them is taken
+    it "locks its board's ordering when picking an order on create" do
+      board = create(:board)
+      expect(BoardSection).to receive(:lock_ordering).with({ board_id: board.id }).and_call_original
+      create(:board_section, board: board)
+    end
+
+    it "locks both boards' ordering when moving to another board" do
+      section = create(:board_section)
+      create(:board_section, board: section.board) # so the old board is still ordered and gets renumbered
+      new_board = create(:board)
+      old_board_id = section.board_id
+      expect(BoardSection).to receive(:lock_ordering).with({ board_id: new_board.id }, { board_id: old_board_id }).and_call_original
+      expect(BoardSection).to receive(:lock_ordering).with({ board_id: old_board_id }).and_call_original
+      section.update!(board: new_board)
+    end
+
+    it "locks its board's ordering when reordering after a delete" do
+      section = create(:board_section)
+      create(:board_section, board: section.board)
+      expect(BoardSection).to receive(:lock_ordering).with({ board_id: section.board_id }).and_call_original
+      Audited.audit_class.as_user(section.board.creator) { section.destroy! }
+    end
+  end
 end
