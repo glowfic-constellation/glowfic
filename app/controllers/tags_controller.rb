@@ -132,8 +132,10 @@ class TagsController < ApplicationController
 
   def permitted_params
     # :type is deliberately not permitted: it is the STI column, and the editor has no field for it.
+    owner = current_user.admin? || @tag.user == current_user
     permitted = [:description, :owned]
-    permitted.insert(0, :name, :user_id) if current_user.admin? || @tag.user == current_user
+    permitted << :user_id if owner
+    permitted << :name if owner || current_user.has_permission?(:wrangle_tags)
     params.fetch(:tag, {}).permit(permitted)
   end
 end

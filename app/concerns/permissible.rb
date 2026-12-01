@@ -5,6 +5,7 @@ module Permissible
   POWER_USER = 3
   SUSPENDED = 4
   READONLY = 5
+  WRANGLER = 6
 
   POWER_USER_PERMS = [
     :import_posts,
@@ -30,6 +31,7 @@ module Permissible
     return false unless role_id
     return true if admin?
     return true if power_user? && POWER_USER_PERMS.include?(permission)
+    return true if wrangler? && permission == :wrangle_tags
     return false unless mod?
     MOD_PERMS.include?(permission)
   end
@@ -44,6 +46,10 @@ module Permissible
 
   def power_user?
     role_id == POWER_USER
+  end
+
+  def wrangler?
+    role_id == WRANGLER
   end
 
   def suspended?

@@ -3,7 +3,7 @@
 %div
   .sub= f.label :name
   %div{class: cycle('even', 'odd')}
-    - if current_user.admin? || f.object.user_id == current_user.id
+    - if current_user.admin? || f.object.user_id == current_user.id || current_user.has_permission?(:wrangle_tags)
       = f.text_field :name, placeholder: "Tag Name"
     - else
       = f.object.name

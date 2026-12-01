@@ -436,6 +436,13 @@ RSpec.describe TagsController do
       expect(tag.reload.name).to eq('newname')
       expect(Setting.find(tag.id).parent_settings).to eq([parent_tag])
     end
+
+    it "allows a wrangler to rename a tag they do not own" do
+      tag = create(:label)
+      login_as(create(:wrangler_user))
+      put :update, params: { id: tag.id, tag: { name: 'newname' } }
+      expect(tag.reload.name).to eq('newname')
+    end
   end
 
   describe "DELETE destroy" do
