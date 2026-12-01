@@ -109,7 +109,7 @@ RSpec.describe SplitPostJob do
     user = create(:user)
     setting = create(:setting)
     label = create(:label)
-    post = create(:post, user: user, spoiler_setting_ids: [setting.id], spoiler_label_ids: [label.id])
+    post = create(:post, user: user, spoiler_setting_ids: [setting.id], spoiler_label_ids: [label.id], allow_tag_suggestions: false)
     reply = create(:reply, post: post, user: user)
 
     SplitPostJob.perform_now(reply.id, title)
@@ -119,6 +119,7 @@ RSpec.describe SplitPostJob do
     expect(new_post.spoiler_label_ids).to eq([label.id])
     expect(new_post.setting_ids).to be_empty
     expect(new_post.label_ids).to be_empty
+    expect(new_post.allow_tag_suggestions).to be(false)
   end
 
   it "keeps the authors' settings" do

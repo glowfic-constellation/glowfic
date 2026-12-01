@@ -1,0 +1,35 @@
+- content_for :breadcrumbs do
+  = link_to @post.subject, post_path(@post)
+  &raquo;
+  %b Suggest a Tag
+
+= form_for @suggestion, url: post_tag_suggestions_path(@post), method: :post do |f|
+  %table
+    %thead
+      %tr
+        %th.table-title{colspan: 2} Suggest a Tag
+    %tbody
+      %tr
+        %th.sub.width-150 Tag
+        %td.even
+          = f.select :tag_type, options_for_select(Tag::POST_TYPES), include_blank: '— type —'
+          = f.text_field :tag_name, placeholder: 'Tag name'
+          %br
+          .details An existing tag with this name and type is suggested as that tag.
+      %tr
+        %th.sub.width-150 Note
+        %td.odd= f.text_area :note, rows: 3, cols: 60, style: 'height: auto;', placeholder: 'Optional. Shown to the post author.'
+      %tr
+        %th.sub.width-150 Spoiler
+        %td.even
+          = f.check_box :spoiler
+          = f.label :spoiler, 'Tag reveals a spoiler'
+          = f.number_field :applies_from_reply_order, min: 0, placeholder: 'Applies from reply'
+          %br
+          .details Spoiler tags are shown collapsed until a reader expands them, and the post is not listed on the tag's page.
+    %tfoot
+      %tr
+        %th.form-table-ender{colspan: 2}= f.submit "Suggest", class: 'button'
+
+.padding-5
+  .details The post author decides whether to apply the tag. A declined tag cannot be suggested on this post again.
