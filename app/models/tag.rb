@@ -17,6 +17,8 @@ class Tag < ApplicationRecord
   has_many :child_meta_tags, class_name: 'Tag::MetaTag', foreign_key: :tagged_id, inverse_of: :child_tag, dependent: :destroy
 
   TYPES = %w(Setting Label ContentWarning GalleryGroup)
+  # GalleryGroup tags attach to galleries, not posts.
+  POST_TYPES = %w(Setting Label ContentWarning)
 
   validates :name, :type, presence: true
   validates :name, uniqueness: { scope: :type }

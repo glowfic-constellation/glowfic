@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -427,6 +427,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
     t.boolean "authors_locked", default: false
     t.integer "character_alias_id"
     t.string "editor_mode"
+    t.boolean "allow_tag_suggestions", default: true, null: false
     t.index "to_tsvector('english'::regconfig, COALESCE((subject)::text, ''::text))", name: "idx_fts_post_subject", using: :gin
     t.index "to_tsvector('english'::regconfig, COALESCE(content, ''::text))", name: "idx_fts_post_content", using: :gin
     t.index ["board_id"], name: "index_posts_on_board_id"
@@ -483,6 +484,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
     t.datetime "created_at", precision: nil
     t.datetime "updated_at", precision: nil
     t.index ["user_id"], name: "index_report_views_on_user_id"
+  end
+
+  create_table "tag_suggestions", force: :cascade do |t|
+    t.integer "post_id", null: false
+    t.integer "user_id", null: false
+    t.integer "tag_id"
+    t.string "tag_type"
+    t.citext "tag_name"
+    t.integer "status", default: 0, null: false
+    t.integer "resolved_by_id"
+    t.datetime "resolved_at"
+    t.text "note"
+    t.boolean "spoiler", default: false, null: false
+    t.integer "applies_from_reply_order"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "status"], name: "index_tag_suggestions_on_post_id_and_status"
+    t.index ["post_id", "tag_id"], name: "index_tag_suggestions_on_post_and_tag", unique: true, where: "(tag_id IS NOT NULL)"
+    t.index ["post_id", "tag_type", "tag_name"], name: "index_tag_suggestions_on_post_and_name", unique: true, where: "(tag_id IS NULL)"
+    t.index ["user_id"], name: "index_tag_suggestions_on_user_id"
   end
 
   create_table "tag_tags", id: :serial, force: :cascade do |t|
@@ -572,6 +593,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
     t.integer "notifications_per_page", default: 25
     t.integer "default_privacy", default: 0, null: false
     t.boolean "reveal_spoiler_tags", default: false, null: false
+    t.boolean "allow_tag_suggestions", default: true, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true
   end
@@ -581,5 +603,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000002) do
   add_foreign_key "oauth_access_tokens", "oauth_applications", column: "application_id"
   add_foreign_key "oauth_access_tokens", "users", column: "resource_owner_id", on_delete: :cascade
   add_foreign_key "oauth_openid_requests", "oauth_access_grants", column: "access_grant_id", on_delete: :cascade
+  add_foreign_key "tag_suggestions", "posts"
+  add_foreign_key "tag_suggestions", "tags"
+  add_foreign_key "tag_suggestions", "users"
+  add_foreign_key "tag_suggestions", "users", column: "resolved_by_id"
   add_foreign_key "tags", "tags", column: "merger_id"
 end
