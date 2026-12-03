@@ -54,6 +54,7 @@ class PostsController < WritableController
 
     @page_title = @started ? 'Opened Threads' : 'Unread Threads'
     use_javascript('posts/unread')
+    @hide_quicklinks = true
   end
 
   def mark
