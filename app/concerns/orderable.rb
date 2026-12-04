@@ -2,9 +2,22 @@
 module Orderable
   extend ActiveSupport::Concern
 
+  class_methods do
+    # Serializes changes to the order of the given groups (hashes of ordered_attributes to values) until the
+    # transaction ends, so e.g. two concurrent creates don't both count the same existing items and pick the same order.
+    # Locks are taken in a consistent order so that moving items between two groups concurrently can't deadlock.
+    def lock_ordering(*groups)
+      keys = groups.map { |group| "#{table_name}:#{group.sort_by { |k, _| k.to_s }.map { |k, v| "#{k}=#{v}" }.join(',')}" }
+      keys.uniq.sort.each do |key|
+        connection.execute("SELECT pg_advisory_xact_lock(hashtext(#{connection.quote(key)}))")
+      end
+    end
+  end
+
   included do
     before_save :autofill_order
     after_save :reorder_others_after
+    before_destroy :lock_own_ordering
     after_destroy :reorder_others_before
 
     scope :ordered_manually, -> { order(:section_order) } unless respond_to?(:ordered_manually)
@@ -30,6 +43,7 @@ module Orderable
       end
 
       other_where = ordered_attributes.index_with { |atr| is_after ? attribute_before_last_save(atr) : attribute_was(atr) }
+      self.class.lock_ordering(other_where)
       others = self.class.where(other_where).ordered_manually
       return unless others.present?
 
@@ -41,6 +55,7 @@ module Orderable
     end
 
     def reorder_others_after
+      return if previously_new_record? # there's no group it left
       reorder_others(true)
     end
 
@@ -48,9 +63,17 @@ module Orderable
       reorder_others(false)
     end
 
+    # Deleting locks the row, so lock the ordering first, as reordering does. Otherwise the two could deadlock.
+    def lock_own_ordering
+      self.class.lock_ordering(ordered_attributes.index_with { |atr| attribute_was(atr) })
+    end
+
     def autofill_order
       return unless new_record? || order_change?(false)
       return if new_record? && self.order.present?
+      groups = [ordered_attributes.index_with { |a| self[a] }]
+      groups << ordered_attributes.index_with { |a| attribute_was(a) } unless new_record? # the group it's leaving
+      self.class.lock_ordering(*groups)
       self.order = ordered_items.count
     end
 

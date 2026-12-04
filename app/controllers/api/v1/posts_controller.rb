@@ -148,6 +148,7 @@ class Api::V1::PostsController < Api::ApiController
     end
 
     Post.transaction do
+      Post.lock_ordering({ board_id: board.id, section_id: section_id })
       section_scope = Post.where(board_id: board.id, section_id: section_id)
       all_section_posts = section_scope.ordered_in_section.to_a
       visible_to_user_ids = section_scope.visible_to(current_user).pluck(:id).to_set
