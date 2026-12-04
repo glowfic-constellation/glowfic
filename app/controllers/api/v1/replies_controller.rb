@@ -45,7 +45,7 @@ class Api::V1::RepliesController < Api::ApiController
     desc: "Result ordering: 'rank' (default; best match first for a content search, else newest first), 'created_new' (newest first) or 'created_old' (oldest first)"
   param :page, :number, required: false, desc: 'Page in results (25 per page)'
   error 403, "Post is not visible to the user"
-  error 422, "Invalid parameters provided"
+  error 422, "Invalid parameters provided, or the search took too long (add a filter or use rarer words)"
   def search
     post = nil
     if params[:post_id].present?
@@ -72,6 +72,8 @@ class Api::V1::RepliesController < Api::ApiController
     includes << :highlight if params[:subj_content].present?
     replies = paginate replies, per_page: 25
     render json: { results: replies.as_json(include: includes) }
+  rescue ActiveRecord::QueryCanceled
+    render_search_timeout
   end
 
   api :GET, '/replies/:id/bookmark', "Load a user's bookmark attached to a reply if it exists and is visible"
@@ -92,6 +94,18 @@ class Api::V1::RepliesController < Api::ApiController
   end
 
   private
+
+  # A 422 rather than a 503: the same search would time out again, so clients shouldn't retry it unchanged.
+  # Logged like RepliesController#search, with the shape of the search and not what was searched for.
+  def render_search_timeout
+    filters = [*SEARCH_PARAMS, :post_id].select { |name| params[name].present? }.map(&:to_s).sort.join(',')
+    Rails.logger.warn(
+      "[reply_search_timeout] api page=#{params[:page].to_i} user_id=#{current_user&.id.inspect} " \
+      "filters=#{filters} term_length=#{params[:subj_content].to_s.length}",
+    )
+    error = { message: "That search took too long. Try narrowing it, for example to one continuity, author or character." }
+    render json: { errors: [error] }, status: :unprocessable_content
+  end
 
   def bookmark_not_found
     error = { message: "Bookmark could not be found." }
