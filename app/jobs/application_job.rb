@@ -18,6 +18,18 @@ class ApplicationJob < ActiveJob::Base
     raise e
   end
 
+  # For jobs that saving a record queues but that the record doesn't depend on (its emails, its flat post). Waits until
+  # the record is committed, so the job can't run before it can see the record, and only reports it when Redis is down
+  # or full, so that the record is still saved.
+  def self.queue_after_commit
+    ActiveRecord.after_all_transactions_commit do
+      yield
+    rescue Redis::BaseError => e
+      Rails.logger.error("Could not queue a job after saving: #{e.class} #{e.message}")
+      ExceptionNotifier.notify_exception(e)
+    end
+  end
+
   def self.notify_exception(exception, *args)
     Rails.logger.error("Received #{exception}, job #{self.name} failed with #{args}")
     ExceptionNotifier.notify_exception(exception, data: { job: self.name, args: args })

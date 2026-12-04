@@ -365,7 +365,7 @@ class Post < ApplicationRecord
   end
 
   def user_joined(user)
-    NotifyFollowersOfNewPostJob.perform_later(self.id, user.id)
+    ApplicationJob.queue_after_commit { NotifyFollowersOfNewPostJob.perform_later(self.id, user.id) }
   end
 
   def prev_post(user)
@@ -444,7 +444,7 @@ class Post < ApplicationRecord
 
   def notify_followers
     return if is_import
-    NotifyFollowersOfNewPostJob.perform_later(self.id, user_id)
+    ApplicationJob.queue_after_commit { NotifyFollowersOfNewPostJob.perform_later(self.id, user_id) }
   end
 
   def invalidate_caches
