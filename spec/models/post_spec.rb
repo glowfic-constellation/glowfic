@@ -1125,6 +1125,60 @@ RSpec.describe Post do
         expect(Post.visible_to(user)).to be_empty
       end
     end
+
+    # The scope filters lists, #visible_to? guards single posts; this keeps their rules from drifting apart.
+    describe "agreement with #visible_to?" do
+      let(:owner) { create(:user) }
+      let(:coauthor) { create(:user) }
+
+      def viewers
+        {
+          "nobody"       => nil,
+          "owner"        => owner,
+          "coauthor"     => coauthor,
+          "full account" => create(:user),
+          "reader"       => create(:reader_user),
+          "moderator"    => create(:mod_user),
+        }
+      end
+
+      def expect_agreement(post, viewer, description)
+        in_scope = Post.visible_to(viewer).exists?(id: post.id)
+        directly = Post.find(post.id).visible_to?(viewer)
+        expect(in_scope).to eq(directly), "#{description}: the scope says #{in_scope}, #visible_to? says #{directly}"
+      end
+
+      Post.privacies.each_key do |privacy|
+        it "holds for #{privacy} posts" do
+          post = create(:post, user: owner, privacy: privacy, unjoined_authors: [coauthor])
+          create(:reply, post: post, user: coauthor)
+
+          aggregate_failures do
+            viewers.each { |name, viewer| expect_agreement(post, viewer, name) }
+          end
+        end
+
+        it "holds for #{privacy} posts with the viewer on the access list" do
+          post = create(:post, user: owner, privacy: privacy)
+
+          aggregate_failures do
+            viewers.compact.except("owner").each do |name, viewer|
+              PostViewer.create!(post: post, user: viewer)
+              expect_agreement(post, viewer, name)
+            end
+          end
+        end
+      end
+
+      [true, false].product([:posts, :all]).each do |authors_locked, hide_me|
+        it "holds for a viewer blocked with hide_me: #{hide_me} when authors_locked is #{authors_locked}" do
+          post = create(:post, user: owner, authors_locked: authors_locked)
+          viewer = create(:user)
+          create(:block, blocking_user: owner, blocked_user: viewer, hide_me: hide_me)
+          expect_agreement(post, viewer, "blocked viewer")
+        end
+      end
+    end
   end
 
   describe "#as_json" do
