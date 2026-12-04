@@ -35,6 +35,24 @@ RSpec.describe BookmarksController, 'GET search' do
   end
 
   context "searching" do
+    context "when choosing a post the visitor can't see" do
+      render_views
+
+      let(:bookmark) { create(:bookmark, public: true) }
+      let(:private_post) { create(:post, privacy: :private, subject: 'Secret subject') }
+
+      it "doesn't show the post's subject" do
+        get :search, params: { commit: true, user_id: bookmark.user_id, post_id: private_post.id }
+        expect(response).to have_http_status(200)
+        expect(response.body).not_to include('Secret subject')
+      end
+
+      it "still shows the subject of a post they can see" do
+        get :search, params: { commit: true, user_id: bookmark.user_id, post_id: bookmark.post_id }
+        expect(response.body).to include(bookmark.post.subject)
+      end
+    end
+
     it "finds nothing when no arguments given" do
       create_list(:bookmark, 2)
       get :search, params: { commit: true }
