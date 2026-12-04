@@ -6,13 +6,12 @@ class GenerateFlatPostJob < ApplicationJob
   RUNNING_EXPIRY_SECONDS = 5 * 60
 
   def self.enqueue(post_id)
-    # frequent tag check
-    lock_key = lock_key(post_id)
-    # set lock iff not already locked, with expiry to prevent infinite broken locks
-    locked = $redis.set(lock_key, true, ex: EXPIRY_SECONDS, nx: true)
-    return unless locked
-
-    perform_later(post_id)
+    queue_after_commit do
+      # frequent tag check
+      # set lock iff not already locked, with expiry to prevent infinite broken locks
+      locked = $redis.set(lock_key(post_id), true, ex: EXPIRY_SECONDS, nx: true)
+      perform_later(post_id) if locked
+    end
   end
 
   def perform(post_id)

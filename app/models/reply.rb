@@ -142,7 +142,7 @@ class Reply < ApplicationRecord
       next unless author.email.present?
       next unless author.email_notifications?
       next unless post.visible_to?(author) # e.g. removed from the access list since they wrote in it
-      UserMailer.post_has_new_reply(author.id, self.id).deliver_later
+      ApplicationJob.queue_after_commit { UserMailer.post_has_new_reply(author.id, self.id).deliver_later }
     end
   end
 

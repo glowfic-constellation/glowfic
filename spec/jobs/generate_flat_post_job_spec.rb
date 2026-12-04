@@ -22,6 +22,43 @@ RSpec.describe GenerateFlatPostJob do
     end
   end
 
+  describe "when saving a reply" do
+    let(:post) { create(:post) }
+
+    it "waits for the reply to be committed" do
+      post
+      clear_enqueued_jobs
+      $redis.del(GenerateFlatPostJob.lock_key(post.id))
+      Reply.transaction do
+        create(:reply, post: post)
+        expect(GenerateFlatPostJob).not_to have_been_enqueued
+      end
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id)
+    end
+
+    it "does not queue or lock anything if the reply is rolled back" do
+      post
+      clear_enqueued_jobs
+      $redis.del(GenerateFlatPostJob.lock_key(post.id))
+      Reply.transaction do
+        create(:reply, post: post)
+        raise ActiveRecord::Rollback
+      end
+      expect(GenerateFlatPostJob).not_to have_been_enqueued
+      expect($redis.get(GenerateFlatPostJob.lock_key(post.id))).to be_nil
+    end
+
+    it "still saves the reply when Redis is unavailable" do
+      post.user.update!(email_notifications: true)
+      error = Redis::CannotConnectError.new('down')
+      allow($redis).to receive(:set).and_raise(error)
+      allow(UserMailer).to receive(:post_has_new_reply).and_raise(error)
+      allow(NotifyFollowersOfNewPostJob).to receive(:perform_later).and_raise(error)
+      expect(ExceptionNotifier).to receive(:notify_exception).with(error).exactly(3).times
+      expect { create(:reply, post: post) }.to change { Reply.count }.by(1)
+    end
+  end
+
   describe "#perform" do
     it "does nothing with invalid post id" do
       expect($redis).not_to receive(:set)
