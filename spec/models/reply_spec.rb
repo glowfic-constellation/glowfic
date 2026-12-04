@@ -97,6 +97,16 @@ RSpec.describe Reply do
       }.not_to have_enqueued_email
     end
 
+    it "does not send to authors who can no longer see the post" do
+      user = create(:user, email_notifications: true)
+      post = create(:post, privacy: :access_list, unjoined_authors: [user])
+      expect(post).not_to be_visible_to(user)
+      expect {
+        create(:reply, post: post, user: post.user)
+        create(:reply, post: post)
+      }.not_to have_enqueued_email
+    end
+
     it "does not send to users who have opted out of owed" do
       user = create(:user, email_notifications: true)
       post = create(:post, user: user)

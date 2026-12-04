@@ -299,6 +299,17 @@ RSpec.describe PostsController, 'PUT update' do
     let(:post) { create(:post, content: 'original text', subject: 'original subject') }
     let(:coauthor) { create(:reply, post: post).user }
 
+    it "does not let a co-author give the opening post an NPC" do
+      post = create(:post, user: user, unjoined_authors: [coauthor])
+      create(:reply, post: post, user: coauthor)
+      login_as(coauthor)
+      expect {
+        put :update, params: { id: post.id, post: { description: 'new' }, character: { name: 'NPC', npc: true } }
+      }.not_to change { Character.count }
+      expect(flash[:success]).to eq("Post updated.")
+      expect(post.reload).to have_attributes(description: 'new', character: nil)
+    end
+
     it "lets a co-author change metadata but not the opening post's content" do
       login_as(coauthor)
       put :update, params: { id: post.id, post: { subject: 'new subject', content: 'defaced' } }

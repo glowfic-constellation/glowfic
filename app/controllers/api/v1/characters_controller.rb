@@ -63,11 +63,15 @@ class Api::V1::CharactersController < Api::ApiController
     template_id = params[:character][:template_id]
     errors << { message: "Template must be yours" } if template_id.present? && !Template.exists?(id: template_id, user_id: @character.user_id)
 
-    @character.assign_attributes(character_params)
-    errors += @character.errors.full_messages.map { |msg| { message: msg } } unless @character.valid?
+    # assigning gallery_ids writes the links straight away, so undo them when the character turns out to be invalid
+    Character.transaction do
+      @character.assign_attributes(character_params)
+      errors += @character.errors.full_messages.map { |msg| { message: msg } } unless @character.valid?
+      raise ActiveRecord::Rollback unless errors.empty?
+      @character.save!
+    end
     render json: { errors: errors }, status: :unprocessable_content and return unless errors.empty?
 
-    @character.save!
     render json: @character.as_json(include: [:default_icon])
   end
 
