@@ -69,9 +69,7 @@ module PostHelper
   def privacy_icon(privacy, dark_layout: false, auto_layout: false, alt: true)
     name, icon, icon_dark = PRIVACY_MAP[privacy]
     text = alt ? name : ''
-    if auto_layout && icon != icon_dark
-      return auto_image_tag("icons/#{icon}.png", "icons/#{icon_dark}.png", class: 'vmid', title: name, alt: text)
-    end
+    return auto_image_tag("icons/#{icon}.png", "icons/#{icon_dark}.png", class: 'vmid', title: name, alt: text) if auto_layout && icon != icon_dark
     img = dark_layout ? icon_dark : icon
     image_tag("icons/#{img}.png", class: 'vmid', title: name, alt: text)
   end

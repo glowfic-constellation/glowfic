@@ -42,10 +42,11 @@ module ApplicationHelper
     'icons/bullet_go_strong.png'
   end
 
+  # An image that follows the browser's light/dark preference, like the auto-switching layouts. It is a single <img>
+  # (so an id stays unique and scripts can show, hide and click it) whose file the browser picks.
   def auto_image_tag(light_src, dark_src, **attrs)
-    light_class = [attrs[:class], 'auto-light-only'].flatten.compact.join(' ')
-    dark_class = [attrs[:class], 'auto-dark-only'].flatten.compact.join(' ')
-    image_tag(light_src, **attrs.merge(class: light_class)) + image_tag(dark_src, **attrs.merge(class: dark_class))
+    dark_source = tag.source(srcset: image_path(dark_src), media: '(prefers-color-scheme: dark)')
+    tag.picture(dark_source + image_tag(light_src, **attrs))
   end
 
   def path_for(obj, path)

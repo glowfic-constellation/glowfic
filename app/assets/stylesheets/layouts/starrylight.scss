@@ -4,9 +4,6 @@
 @import 'starry_default_selectors_mixin';
 @import 'dark_themes_selectors_mixin';
 
-.auto-light-only { display: inline; }
-.auto-dark-only { display: none; }
-
 // ---- Light mode: Starry Light ----
 $bg_color_page: #B0AFB7;
 
@@ -221,7 +218,4 @@ $bg_color_select2_search: $bg_color_select2_highlight;
   .even .tag-item { background-color: $bg_color_tag_item_even; }
   .odd .tag-item { background-color: $bg_color_tag_item_odd; }
   .tag-item { color: $font_color_tag_item; }
-
-  .auto-light-only { display: none; }
-  .auto-dark-only { display: inline; }
 }

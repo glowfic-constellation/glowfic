@@ -4,9 +4,6 @@
 @import 'dark_selectors_mixin';
 @import 'dark_themes_selectors_mixin';
 
-.auto-light-only { display: inline; }
-.auto-dark-only { display: none; }
-
 // ---- Light mode: River ----
 $bg_color_page: #E0E0E0;
 
@@ -196,7 +193,4 @@ $font_color_badge: $colors_cinnamon;
   }
 
   .post-footer { color: $font_color_reply_footer; }
-
-  .auto-light-only { display: none; }
-  .auto-dark-only { display: inline; }
 }

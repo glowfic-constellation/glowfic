@@ -2,9 +2,6 @@
 @import 'dark_selectors_mixin';
 @import 'dark_themes_selectors_mixin';
 
-.auto-light-only { display: inline; }
-.auto-dark-only { display: none; }
-
 // ---- Dark mode ----
 $bg_color_page: #212121;
 $font_color_page: $colors_silver_chalice;
@@ -112,7 +109,4 @@ $font_color_badge: $colors_cinnamon;
 @media (prefers-color-scheme: dark) {
   @include dark-selectors;
   @include dark-themes-selectors;
-
-  .auto-light-only { display: none; }
-  .auto-dark-only { display: inline; }
 }
