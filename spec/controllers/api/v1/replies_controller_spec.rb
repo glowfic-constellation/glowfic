@@ -197,6 +197,24 @@ RSpec.describe Api::V1::RepliesController do
       expect(result_ids).to match_array(post.replies.pluck(:id))
     end
 
+    it "returns an error instead of failing when the search times out" do
+      create(:reply, content: 'content')
+      searcher = Reply::Searcher.new
+      allow(Reply::Searcher).to receive(:new).and_return(searcher)
+      # the real search, made slow enough to run into the statement timeout set below
+      allow(searcher).to receive(:search).and_wrap_original { |search, *args| search.call(*args).where('pg_sleep(1) IS NOT NULL') }
+      expect(Rails.logger).to receive(:warn).with(/\[reply_search_timeout\] api page=2 user_id=nil filters=sort,subj_content term_length=7/)
+
+      Reply.transaction(requires_new: true) do
+        Reply.connection.execute("SET LOCAL statement_timeout = '20ms'")
+        get :search, params: { subj_content: 'content', sort: 'created_new', page: 2 }
+        raise ActiveRecord::Rollback
+      end
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body['errors'][0]['message']).to include('took too long')
+    end
+
     it "combines filters" do
       character = create(:template_character)
       post = create(:post, user: character.user)
