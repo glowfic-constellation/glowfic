@@ -176,6 +176,21 @@ class Post < ApplicationRecord
     with_post_view.or(no_post_view)
   end
 
+  # How many replies in each of the given posts the user has not read, as { post_id => count }.
+  # Uses the same read time as #first_unread_for: when the user last read the post, else when they
+  # marked its continuity read. Without either, all its replies are unread. Posts with none are left out.
+  def self.unread_reply_counts_for(user, post_ids)
+    post_views = Post::View.where(user_id: user.id, post_id: post_ids).where.not(read_at: nil)
+    board_views = BoardView.where(user_id: user.id).where.not(read_at: nil)
+    Reply.where(post_id: post_ids)
+      .joins(:post)
+      .joins("LEFT JOIN (#{post_views.to_sql}) AS read_posts ON read_posts.post_id = posts.id")
+      .joins("LEFT JOIN (#{board_views.to_sql}) AS read_boards ON read_boards.board_id = posts.board_id")
+      .where("replies.created_at > COALESCE(read_posts.read_at, read_boards.read_at, '-infinity')")
+      .group(:post_id)
+      .count
+  end
+
   def visible_to?(user)
     return false if user&.author_blocking?(self, author_ids)
     return false if self.class.posts_fulllocked?(user)
