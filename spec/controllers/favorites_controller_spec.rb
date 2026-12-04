@@ -108,6 +108,30 @@ RSpec.describe FavoritesController do
       end
     end
 
+    context "with the grouped view" do
+      render_views
+
+      let(:user) { create(:user) }
+      let(:private_post) { create(:post, privacy: :private, subject: 'Secret subject') }
+
+      before(:each) { login_as(user) }
+
+      it "leaves out a favorited post the user can't see" do
+        create(:favorite, user: user, favorite: private_post)
+        get :index, params: { view: 'bucket' }
+        expect(response).to have_http_status(200)
+        expect(response.body).not_to include('Secret subject')
+      end
+
+      it "shows favorites the user can see" do
+        create(:favorite, user: user, favorite: create(:post, subject: 'Public subject'))
+        create(:favorite, user: user, favorite: create(:board, name: 'Favorite board'))
+        create(:favorite, user: user, favorite: create(:user, username: 'Favoriteuser'))
+        get :index, params: { view: 'bucket' }
+        expect(response.body).to include('Public subject', 'Favorite board', 'Favoriteuser')
+      end
+    end
+
     it "hides ignored posts with that option" do
       user = create(:user, hide_from_all: true)
       favorited = create(:user)
@@ -152,6 +176,14 @@ RSpec.describe FavoritesController do
       login
       post :create, params: { post_id: -1 }
       expect(response).to redirect_to(posts_path)
+      expect(flash[:error]).to eq('Post could not be found.')
+    end
+
+    it "does not favorite a post the user can't see" do
+      private_post = create(:post, privacy: :private)
+      login
+      expect { post :create, params: { post_id: private_post.id } }.not_to change { Favorite.count }
+      expect(response).to redirect_to(posts_url)
       expect(flash[:error]).to eq('Post could not be found.')
     end
 

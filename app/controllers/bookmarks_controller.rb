@@ -21,7 +21,7 @@ class BookmarksController < ApplicationController
     end
 
     if params[:post_id].present?
-      @posts = Post.where(id: params[:post_id])
+      @posts = Post.visible_to(current_user).where(id: params[:post_id])
       @search_results = @search_results.where(post_id: params[:post_id])
     end
 

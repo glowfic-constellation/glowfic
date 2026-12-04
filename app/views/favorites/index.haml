@@ -17,7 +17,7 @@
         %th.sub Favorite
         %th.sub Favorite Type
     %tbody
-      - current_user.favorites.includes(:favorite).order(:favorite_type).each do |favorite_rec|
+      - @favorites.includes(:favorite).order(:favorite_type).each do |favorite_rec|
         %tr
           - klass = cycle('even', 'odd')
           %td{class: klass}
@@ -28,7 +28,7 @@
             - else
               = link_to favorite_rec.favorite.subject, post_path(favorite_rec.favorite)
           %td{class: klass}= favorite_rec.favorite_type == 'Board' ? 'Continuity' : favorite_rec.favorite_type
-      - if current_user.favorites.empty?
+      - if @favorites.empty?
         %tr
           %td.centered.no-posts.odd{colspan: 2} — No favorites yet —
 

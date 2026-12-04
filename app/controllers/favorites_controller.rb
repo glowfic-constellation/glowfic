@@ -5,7 +5,12 @@ class FavoritesController < ApplicationController
   def index
     @page_title = 'Favorites'
 
-    return if params[:view] == 'bucket'
+    if params[:view] == 'bucket'
+      @favorites = current_user.favorites.where.not(favorite_type: Post.to_s)
+        .or(current_user.favorites.where(favorite_type: Post.to_s, favorite_id: Post.visible_to(current_user).select(:id)))
+      return
+    end
+
     unless (@favorites = current_user.favorites).present?
       @posts = []
       return
@@ -32,7 +37,8 @@ class FavoritesController < ApplicationController
       end
       fav_path = continuity_path(favorite)
     elsif params[:post_id].present?
-      unless (favorite = Post.find_by(id: params[:post_id]))
+      favorite = Post.find_by(id: params[:post_id])
+      unless favorite&.visible_to?(current_user)
         flash[:error] = "Post could not be found."
         redirect_to posts_path and return
       end
