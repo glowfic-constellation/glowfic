@@ -93,11 +93,16 @@ RSpec.describe BoardSection do
       section.update!(board: new_board)
     end
 
-    it "locks its board's ordering when reordering after a delete" do
+    it "locks its board's ordering before deleting" do
       section = create(:board_section)
       create(:board_section, board: section.board)
-      expect(BoardSection).to receive(:lock_ordering).with({ board_id: section.board_id }).and_call_original
+      still_there = []
+      expect(BoardSection).to receive(:lock_ordering).with({ board_id: section.board_id }).at_least(:once).and_wrap_original do |original, *groups|
+        still_there << BoardSection.exists?(section.id)
+        original.call(*groups)
+      end
       Audited.audit_class.as_user(section.board.creator) { section.destroy! }
+      expect(still_there.first).to be(true)
     end
   end
 end

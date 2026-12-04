@@ -17,6 +17,7 @@ module Orderable
   included do
     before_save :autofill_order
     after_save :reorder_others_after
+    before_destroy :lock_own_ordering
     after_destroy :reorder_others_before
 
     scope :ordered_manually, -> { order(:section_order) } unless respond_to?(:ordered_manually)
@@ -60,6 +61,11 @@ module Orderable
 
     def reorder_others_before
       reorder_others(false)
+    end
+
+    # Deleting locks the row, so lock the ordering first, as reordering does. Otherwise the two could deadlock.
+    def lock_own_ordering
+      self.class.lock_ordering(ordered_attributes.index_with { |atr| attribute_was(atr) })
     end
 
     def autofill_order
