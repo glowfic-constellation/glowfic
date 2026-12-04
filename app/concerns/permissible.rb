@@ -24,6 +24,7 @@ module Permissible
     # :edit_continuities
     :create_news,
     :create_oauth_applications,
+    :view_access_circles,
   ]
 
   def has_permission?(permission)
