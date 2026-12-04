@@ -198,7 +198,7 @@ class Post < ApplicationRecord
     return false unless user
     return true if privacy_registered? || user.admin?
     return true if privacy_full_accounts? && !user.read_only?
-    return user.id == user_id if privacy_private?
+    return user.id == user_id unless privacy_access_list? # an access list can outlive a change of privacy
     (post_viewers.pluck(:user_id) + [user_id]).include?(user.id)
   end
 
