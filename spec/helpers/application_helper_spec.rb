@@ -265,4 +265,20 @@ RSpec.describe ApplicationHelper do
       expect(helper.loading_tag(id: 'loading-5')).to eq(expected)
     end
   end
+
+  describe "#auto_image_tag" do
+    let(:html) { Nokogiri::HTML5.fragment(helper.auto_image_tag('icons/swap.png', 'icons/swapgray.png', id: 'swap-alias', class: 'hidden')) }
+
+    it "offers the dark image to browsers in dark mode and the light one otherwise" do
+      source = html.at_css('picture > source')
+      expect(source['media']).to eq('(prefers-color-scheme: dark)')
+      expect(source['srcset']).to eq(helper.image_path('icons/swapgray.png'))
+      expect(html.at_css('picture > img')['src']).to eq(helper.image_path('icons/swap.png'))
+    end
+
+    it "renders a single element with the given attributes, so scripts can find it by id" do
+      expect(html.css('#swap-alias').size).to eq(1)
+      expect(html.at_css('img#swap-alias')['class']).to eq('hidden')
+    end
+  end
 end
