@@ -4,7 +4,7 @@ RSpec.describe User do
   describe "password encryption" do
     it "should support nil salt_uuid" do
       user = create(:user)
-      user.update_columns(salt_uuid: nil, crypted: user.send(:old_crypted_password, 'test')) # rubocop:disable Rails/SkipsModelValidations
+      user.update_columns(salt_uuid: nil, crypted: user.send(:legacy_username_salted_sha1, 'test')) # rubocop:disable Rails/SkipsModelValidations
       user.reload
       expect(user.authenticate('test')).to eq(true)
     end
@@ -13,6 +13,39 @@ RSpec.describe User do
       user = create(:user, password: 'testpass')
       expect(user.salt_uuid).not_to be_nil
       expect(user.authenticate('testpass')).to eq(true)
+    end
+  end
+
+  describe "bcrypt hashing" do
+    it "stores new passwords as bcrypt and rejects wrong ones" do
+      user = create(:user, password: 'testpass')
+      expect(user.crypted).to start_with('$2')
+      expect(user.reload.authenticate('testpass')).to eq(true)
+      expect(user.authenticate('wrong')).to eq(false)
+    end
+
+    it "still accepts a legacy salted-SHA1 hash" do
+      user = create(:user, password: 'testpass')
+      user.update_columns(crypted: user.send(:legacy_salted_sha1, 'testpass')) # rubocop:disable Rails/SkipsModelValidations
+      expect(user.reload.bcrypt_hash?).to eq(false)
+      expect(user.authenticate('testpass')).to eq(true)
+      expect(user.authenticate('wrong')).to eq(false)
+    end
+
+    it "upgrades a legacy hash to bcrypt on login" do
+      user = create(:user, password: 'testpass')
+      user.update_columns(crypted: user.send(:legacy_salted_sha1, 'testpass')) # rubocop:disable Rails/SkipsModelValidations
+      auth = Authentication.new
+      expect(auth.authenticate(user.username, 'testpass')).to be_truthy
+      user.reload
+      expect(user.bcrypt_hash?).to eq(true)
+      expect(user.authenticate('testpass')).to eq(true)
+    end
+
+    it "does not authenticate a malformed bcrypt hash" do
+      user = create(:user, password: 'testpass')
+      user.update_columns(crypted: '$2a$garbage') # rubocop:disable Rails/SkipsModelValidations
+      expect(user.authenticate('testpass')).to eq(false)
     end
   end
 
@@ -37,7 +70,7 @@ RSpec.describe User do
   describe "emails" do
     def generate_emailless_user
       user = build(:user, email: nil)
-      user.send(:encrypt_password)
+      user.send(:hash_password)
       user.save!(validate: false)
       user
     end
@@ -124,6 +157,21 @@ RSpec.describe User do
     icon1 = create(:icon, user: user, keyword: "a")
     icon2 = create(:icon, user: user, keyword: "b")
     expect(user.galleryless_icons).to eq([icon1, icon2, icon3, icon4])
+  end
+
+  describe "default editor" do
+    it "rejects an unknown editor mode" do
+      user = create(:user)
+      user.default_editor = 'txt'
+      expect(user.valid?).to eq(false)
+    end
+
+    it "still saves other settings when the stored editor mode is invalid" do
+      user = create(:user)
+      user.update_columns(default_editor: 'txt') # rubocop:disable Rails/SkipsModelValidations
+      user.reload
+      expect(user.update(per_page: 50)).to eq(true)
+    end
   end
 
   describe "blocking" do
@@ -328,6 +376,27 @@ RSpec.describe User do
       user.update!(moiety: '000000')
       expect(GenerateFlatPostJob).not_to have_been_enqueued.with(post1.id)
       expect(GenerateFlatPostJob).not_to have_been_enqueued.with(post2.id)
+    end
+  end
+
+  describe "#has_permission?" do
+    it "lets admins, mods and power users create OAuth applications" do
+      aggregate_failures do
+        expect(build(:admin_user).has_permission?(:create_oauth_applications)).to be(true)
+        expect(build(:mod_user).has_permission?(:create_oauth_applications)).to be(true)
+        expect(build(:power_user).has_permission?(:create_oauth_applications)).to be(true)
+        expect(build(:user).has_permission?(:create_oauth_applications)).to be(false)
+        expect(build(:reader_user).has_permission?(:create_oauth_applications)).to be(false)
+      end
+    end
+
+    it "lets power users import posts but not moderate" do
+      user = build(:power_user)
+      aggregate_failures do
+        expect(user.has_permission?(:import_posts)).to be(true)
+        expect(user.has_permission?(:edit_posts)).to be(false)
+        expect(user.has_permission?(:create_news)).to be(false)
+      end
     end
   end
 

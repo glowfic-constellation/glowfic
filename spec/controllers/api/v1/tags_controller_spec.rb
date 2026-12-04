@@ -1,5 +1,12 @@
 RSpec.describe Api::V1::TagsController do
   describe "GET index" do
+    it "matches the query anywhere in the name" do
+      golarion = create(:setting, name: 'Pathfinder (Golarion)')
+      create(:setting, name: 'Earth')
+      get :index, params: { q: 'golarion', t: 'Setting' }
+      expect(response.parsed_body['results'].pluck('id')).to eq([golarion.id])
+    end
+
     shared_examples_for "index.parsed_body" do |in_doc|
       it "should support label search", show_in_doc: in_doc do
         tag = create(:label)

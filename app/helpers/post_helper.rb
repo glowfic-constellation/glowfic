@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 module PostHelper
   def author_links(post, linked: true, colored: false)
-    total = post.authors.size
-    authors = post.authors.reject(&:deleted?).sort_by { |a| a.username.downcase }
+    all_authors = post.authors.to_a # one query (or none if preloaded), instead of a COUNT and then a load
+    total = all_authors.size
+    authors = all_authors.reject(&:deleted?).sort_by { |a| a.username.downcase }
     num_deleted = total - authors.size
     deleted = 'deleted user'.pluralize(num_deleted)
     return "(#{deleted})" if authors.empty?
@@ -34,7 +35,11 @@ module PostHelper
 
   def anchored_continuity_path(post)
     return continuity_path(post.board_id) unless post.section_id.present?
-    continuity_path(post.board_id, anchor: "section-#{post.section_id}")
+    section_order = post.has_attribute?(:board_section_order) ? post.board_section_order : post.section&.section_order
+    return continuity_path(post.board_id) if section_order.nil?
+    section_page = (section_order / BoardSection::PER_PAGE) + 1
+    page_params = section_page > 1 ? { page: section_page } : {}
+    continuity_path(post.board_id, anchor: "section-#{post.section_id}", **page_params)
   end
 
   def post_privacy_settings

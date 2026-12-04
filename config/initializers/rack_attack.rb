@@ -12,14 +12,6 @@
 # Defined above the production guard below so they can be exercised in specs;
 # only the wiring into Rack::Attack is production-only.
 module RackAttackResponders
-  ALLOW2BAN_NAME = 'allow2ban bots'
-
-  # The two allow2ban bans further down. Retry-After on a ban advertises the
-  # shorter of them: a client that comes back too early just gets the header
-  # again, which is the loop backing off is supposed to take.
-  SHORT_BAN = 1.hour
-  LONG_BAN = 1.day
-
   # rack-attack's `throttled_response_retry_after_header` setting is read only
   # inside its DEFAULT_THROTTLED_RESPONDER, so it silently stops doing
   # anything the moment a custom responder is assigned — as one is here.
@@ -44,33 +36,24 @@ module RackAttackResponders
     [429, headers, ["Throttled\n"]]
   end
 
-  # A ban earned by request rate is temporary and the client should be told
-  # when to return; an IP on the explicit RACK_ATTACK_BAD_IP list, or in a
-  # blocked hosting ASN ('bad_asn'), is not welcome at all, and 403 says
-  # exactly that.
-  #
-  # Answering the rate-earned ban with 403 was measurably counterproductive:
-  # in the seven days to 2026-09-09 ClaudeBot took 625,122 of them and never
-  # backed off, because 403 carries no notion of trying again later.
-  #
-  # rack-attack records the matched rule's name here: 'bad_asn' for the ASN
-  # blocklist, and nil for the manual list since `blocklist_ip` builds an
-  # anonymous one. Anything other than the allow2ban ban gets the 403.
-  BLOCKLISTED = lambda do |req|
-    return [403, { 'content-type' => 'text/plain' }, ["Forbidden\n"]] unless req.env['rack.attack.matched'] == ALLOW2BAN_NAME
-
-    [429, { 'content-type' => 'text/plain', 'retry-after' => SHORT_BAN.to_i.to_s }, ["Throttled\n"]]
+  # Blocklists here are deliberate denials (the hosting-ASN list and
+  # RACK_ATTACK_BAD_IP), and 403 says exactly that. Rate limits go through
+  # THROTTLED above, so a crawler that is only too fast always sees 429.
+  BLOCKLISTED = lambda do |_req|
+    [403, { 'content-type' => 'text/plain' }, ["Forbidden\n"]]
   end
 end
 
 $safe_ips = [] and return unless Rails.env.production?
 
 # allow all IPs in RACK_ATTACK_SAFE_IP split by comma
-$safe_ips = ENV.fetch("RACK_ATTACK_SAFE_IP", "").split(",").compact_blank
-$safe_ips.each { |ip| Rack::Attack.safelist_ip(ip) }
+$safe_ips = ENV.fetch("RACK_ATTACK_SAFE_IP", "").split(",").map(&:strip).compact_blank
+# Not Rack::Attack.safelist_ip / blocklist_ip, which raise on a client IP that isn't
+# an address (a 500). See app/services/rack_attack_ip_list.rb.
+Rack::Attack.safelist('safe ips') { |req| RackAttackIpList.safe?(req.ip) }
 
 # block all IPs in RACK_ATTACK_BAD_IP split by comma
-ENV.fetch("RACK_ATTACK_BAD_IP", "").split(",").compact_blank.each { |ip| Rack::Attack.blocklist_ip(ip) }
+Rack::Attack.blocklist('bad ips') { |req| RackAttackIpList.bad?(req.ip) }
 
 # Configure Cache
 # Rack::Attack stores its throttle/blocklist counters here. This needs to be
@@ -78,31 +61,68 @@ ENV.fetch("RACK_ATTACK_BAD_IP", "").split(",").compact_blank.each { |ip| Rack::A
 # each worker keeps its own in-process counter and the configured limit is
 # multiplied by `WEB_CONCURRENCY * dyno_count`.
 url = ENV.fetch("HEROKU_REDIS_TEAL_URL", nil)
-Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(url: url, ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE }) if url
+# The pool is capped at 2 connections per process: the Mini Redis plan allows 20 clients in total, and
+# with the default pool (5, created lazily) 4 dynos x 2 workers x 3 threads can ask for up to 24.
+# Each throttle check is a ~1 ms command, so threads rarely wait; if one does, the store fails open
+# (the request is simply not counted) rather than raising.
+if url
+  Rack::Attack.cache.store = ActiveSupport::Cache::RedisCacheStore.new(
+    url: url,
+    pool: { size: 2, timeout: 0.2 },
+    ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE },
+  )
+end
 
 # Read-only API GETs power the search forms' autocomplete dropdowns (select2).
 # A single search interaction fans out into many of these requests - one per
 # dropdown opened and one per keystroke - which is fundamentally different from
 # normal page browsing (~1 request per navigation). They get their own, more
 # generous bucket below so a search doesn't exhaust the general per-IP limit.
+# The reply search API is not autocomplete: one request costs the same as one
+# /replies/search page, so it stays in the same bucket as that page.
 def autocomplete_api_request?(req)
-  req.get? && req.path.start_with?('/api/v1/')
+  req.get? && req.path.start_with?('/api/v1/') && ['/api/v1/replies', '/api/v1/replies.json'].exclude?(req.path.chomp('/'))
+end
+
+def csp_report_request?(req)
+  req.post? && req.path == '/csp_reports'
+end
+
+# Calls an OAuth client makes from its own server: the token and OpenID Connect endpoints,
+# and API calls with a bearer token. See app/services/oauth_request.rb.
+def oauth_client_request?(req)
+  OauthRequest.client?(req.path, req.get_header('HTTP_AUTHORIZATION'))
 end
 
 # Throttle anonymous, non-autocomplete traffic by IP. Tight ceiling here is the
 # steady-state defence against scrapers — combined with the cluster-wide cache
 # store this limit actually enforces fleet-wide (rather than per-worker).
 # Key: "rack::attack:#{Time.now.to_i/:period}:req/ip:#{req.ip}"
-# Autocomplete API GETs are excluded here and counted under 'api/ip' instead.
+# Autocomplete API GETs are excluded here and counted under 'api/ip' instead,
+# and OAuth client requests under 'oauth/ip'.
 Rack::Attack.throttle('req/ip', limit: ENV.fetch("RACK_ATTACK_IP_LIMIT", 25).to_i, period: 5.minutes) do |req|
-  req.ip if !req_logged_in?(req) && !autocomplete_api_request?(req)
+  req.ip if !req_logged_in?(req) && !autocomplete_api_request?(req) && !oauth_client_request?(req) && !csp_report_request?(req)
+end
+
+# Browsers send CSP violation reports on their own (often because of extensions), so they must not eat
+# the visitor's page-view budget above; they get a small budget of their own.
+# Key: "rack::attack:#{Time.now.to_i/:period}:csp_reports/ip:#{req.ip}"
+Rack::Attack.throttle('csp_reports/ip', limit: 20, period: 5.minutes) do |req|
+  req.ip if csp_report_request?(req)
 end
 
 # Throttle the read-only autocomplete API GETs by IP, with a higher limit since
 # a single search legitimately generates many of them.
 # Key: "rack::attack:#{Time.now.to_i/:period}:api/ip:#{req.ip}"
 Rack::Attack.throttle('api/ip', limit: ENV.fetch("RACK_ATTACK_API_LIMIT", 150).to_i, period: 5.minutes) do |req|
-  req.ip if !req_logged_in?(req) && autocomplete_api_request?(req)
+  req.ip if !req_logged_in?(req) && autocomplete_api_request?(req) && !oauth_client_request?(req)
+end
+
+# One OAuth client's server makes these requests for all of its users, so it gets
+# the logged-in user's ceiling rather than one anonymous reader's.
+# Key: "rack::attack:#{Time.now.to_i/:period}:oauth/ip:#{req.ip}"
+Rack::Attack.throttle('oauth/ip', limit: ENV.fetch("RACK_ATTACK_OAUTH_LIMIT", 1000).to_i, period: 5.minutes) do |req|
+  req.ip if !req_logged_in?(req) && oauth_client_request?(req)
 end
 
 # Logged-in users get a much higher ceiling, keyed on user_id rather than IP,
@@ -110,7 +130,7 @@ end
 # household) don't fight each other for the IP-based quota.
 # Key: "rack::attack:#{Time.now.to_i/:period}:user:#{user_id}"
 Rack::Attack.throttle('user', limit: ENV.fetch("RACK_ATTACK_USER_LIMIT", 1000).to_i, period: 5.minutes) do |req|
-  if (uid = req.session[:user_id])
+  if (uid = RequestUser.id(req.env))
     "user:#{uid}"
   end
 end
@@ -121,14 +141,51 @@ Rack::Attack.throttle('logins/ip', limit: 5, period: 20.seconds) do |req|
   req.ip if req.path == '/login' && req.post?
 end
 
-# Tell every throttled and banned client how long to wait. See the responders
-# at the top of this file for why Retry-After cannot be left to rack-attack's
-# own setting, and why a rate-earned ban answers 429 rather than 403.
+# Same limit for the API login, which issues the same credentials as the form.
+# Key: "rack::attack:#{Time.now.to_i/:period}:api_logins/ip:#{req.ip}"
+Rack::Attack.throttle('api_logins/ip', limit: 5, period: 20.seconds) do |req|
+  req.ip if req.path == '/api/v1/login' && req.post?
+end
+
+# Slow down password guessing against a single account from many IPs. The window is short so
+# that locking a victim out is limited to a few minutes.
+# Key: "rack::attack:#{Time.now.to_i/:period}:logins/username:#{username}"
+Rack::Attack.throttle('logins/username', limit: 20, period: 5.minutes) do |req|
+  req.params['username'].to_s.strip.downcase.presence if req.post? && ['/login', '/api/v1/login'].include?(req.path)
+end
+
+# Password reset requests send email and are keyed on a guessable username and address pair.
+# Key: "rack::attack:#{Time.now.to_i/:period}:password_resets/ip:#{req.ip}"
+Rack::Attack.throttle('password_resets/ip', limit: 5, period: 1.hour) do |req|
+  req.ip if req.path == '/password_resets' && req.post?
+end
+
+# Sign-ups, applying to logged-in clients too (the general limits above are far looser).
+# Key: "rack::attack:#{Time.now.to_i/:period}:signups/ip:#{req.ip}"
+Rack::Attack.throttle('signups/ip', limit: 5, period: 1.hour) do |req|
+  req.ip if req.path == '/users' && req.post?
+end
+
+# Guessing the shared account secret through upgrades (sign-ups are covered by signups/ip above).
+# Key: "rack::attack:#{Time.now.to_i/:period}:upgrades/user:#{user_id}" and ".../upgrades/ip:#{req.ip}"
+UPGRADE_PATH = /\A\/users\/\d+\/upgrade\z/
+Rack::Attack.throttle('upgrades/user', limit: 5, period: 1.hour) do |req|
+  RequestUser.id(req.env) if req.put? && req.path.match?(UPGRADE_PATH)
+end
+Rack::Attack.throttle('upgrades/ip', limit: 10, period: 1.hour) do |req|
+  req.ip if req.put? && req.path.match?(UPGRADE_PATH)
+end
+
+# Tell every throttled client how long to wait. See the responders at the top
+# of this file for why Retry-After cannot be left to rack-attack's own setting.
 Rack::Attack.throttled_responder = RackAttackResponders::THROTTLED
 Rack::Attack.blocklisted_responder = RackAttackResponders::BLOCKLISTED
 
+# Counts "remember me" readers whose session cookie is gone as logged in, so
+# the ASN blocklist and IP throttles don't turn them away before a controller
+# can restore their session. See RequestUser.
 def req_logged_in?(req)
-  req.session[:user_id].present?
+  RequestUser.id(req.env).present?
 end
 
 # Block requests from hosting / cloud-provider ASNs whose IP space carries
@@ -136,25 +193,9 @@ end
 # config/blocked_asns.yml and config/blocked_asn_cidrs.yml). Logged-in users
 # and explicitly safelisted IPs are exempt. This catches distributed scrapers
 # that rotate across many cloud IPs in the same ASN — a class of abuse the
-# per-IP throttle can't address.
+# per-IP throttle can't address. OAuth clients are exempt too: their servers
+# are on hosting providers, and these requests serve no posts to a scraper.
 Rack::Attack.blocklist('bad_asn') do |req|
-  next false if req_logged_in?(req)
+  next false if req_logged_in?(req) || oauth_client_request?(req)
   AsnBlocker.block?(req.ip)
-end
-
-# Lockout IP addresses that are hammering the app.
-Rack::Attack.blocklist(RackAttackResponders::ALLOW2BAN_NAME) do |req|
-  next false if req_logged_in?(req)
-
-  minute_limit = ENV.fetch("RACK_ATTACK_IP_LIMIT", 25).to_i
-
-  # ban anyone at 5x the rate of our throttle limit per minute unless logged in or using API
-  Rack::Attack::Allow2Ban.filter("minute:#{req.ip}", maxretry: minute_limit, findtime: 1.minute, bantime: RackAttackResponders::SHORT_BAN) do
-    !req.path.starts_with?('/api')
-  end
-
-  # ban anyone at our throttle limit for the duration of an hour unless logged in or using API
-  Rack::Attack::Allow2Ban.filter("hour:#{req.ip}", maxretry: minute_limit * 60, findtime: 1.hour, bantime: RackAttackResponders::LONG_BAN) do
-    !req.path.starts_with?('/api')
-  end
 end

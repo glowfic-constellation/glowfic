@@ -2,9 +2,18 @@
 class PostsController < WritableController
   include Taggable
 
-  before_action :login_required, except: [:index, :show, :history, :warnings, :search, :stats]
+  # Co-authors may edit a post's metadata but not the opening post's own text, character or icon;
+  # that is the poster's (or an editing moderator's) to change, as the edit form already reflects.
+  CONTENT_PARAMS = %w(content character_id icon_id character_alias_id editor_mode).freeze
+
+  # Post search parameters that change the query, recorded by name for monitoring (see record_search_shape).
+  SEARCH_FILTERS = %i(subject abbrev exact board_id exclude_board_ids setting_id completed author_id character_id hide_ignored show_blocked).freeze
+
+  before_action :login_required, except: [:index, :show, :history, :warnings, :confirm_warnings, :search, :stats]
   before_action :readonly_forbidden, only: [:owed]
-  before_action :find_model, only: [:show, :history, :delete_history, :stats, :warnings, :edit, :update, :destroy, :split, :do_split, :preview_split]
+  before_action :find_model, only: [
+    :show, :history, :delete_history, :stats, :warnings, :confirm_warnings, :edit, :update, :destroy, :split, :do_split, :preview_split,
+  ]
   before_action :require_edit_permission, only: [:edit, :delete_history, :split, :do_split, :preview_split]
   before_action :require_locked_authorship, only: [:split, :do_split, :preview_split]
   before_action :require_import_permission, only: [:new, :create]
@@ -22,21 +31,13 @@ class PostsController < WritableController
     @show_unread = true
     @hide_quicklinks = true
 
-    can_owe = (params[:view] != 'hidden')
-    ids = Post::Author.where(user_id: current_user.id, can_owe: can_owe).group(:post_id).pluck(:post_id)
-    @posts = Post.where(id: ids)
-    unless params[:view] == 'hidden'
-      drafts = ReplyDraft.where(post_id: @posts.select(:id)).where(user: current_user).pluck(:post_id)
-      solo = Post::Author.where(post_id: ids).group(:post_id).having('count(post_id) < 2').pluck(:post_id)
-      @posts = @posts.where.not(last_user: current_user).or(@posts.where(id: (drafts + solo).uniq))
-    end
-    @posts = @posts.where.not(status: [:complete, :abandoned])
-    hiatused = @posts.hiatus.or(@posts.where('tagged_at < ?', 1.month.ago))
+    @posts = Post.replies_owed_by(current_user, hidden: params[:view] == 'hidden')
+    hiatused = @posts.on_hiatus
 
     if params[:view] == 'hiatused'
       @posts = hiatused
     elsif current_user.hide_hiatused_tags_owed?
-      @posts = @posts.where.not(status: :hiatus).where('tagged_at > ?', 1.month.ago)
+      @posts = @posts.not_on_hiatus
       @hiatused_exist = true if hiatused.any?
     end
 
@@ -48,26 +49,12 @@ class PostsController < WritableController
 
   def unread
     @started = (params[:started] == 'true') || (params[:started].nil? && current_user.unread_opened)
-    @posts = Post.not_ignored_by(current_user)
-    @posts = @posts.where.not(post_views: { read_at: nil }) if @started
-
-    # post view does not exist and (board view does not exist or post has updated since board view read_at)
-    no_post_view = @posts.where(post_views: { id: nil })
-    updated_since_board_read = no_post_view.where(board_views: { read_at: nil })
-      .or(no_post_view.where("date_trunc('second', board_views.read_at) < date_trunc('second', posts.tagged_at)"))
-    no_post_view = no_post_view.where(board_views: { user_id: nil }).or(updated_since_board_read)
-
-    # post view exists and post has updated since post view read_at
-    with_post_view = @posts.where.not(post_views: { id: nil })
-    with_post_view = with_post_view.where(post_views: { read_at: nil }) # possible if someone ignores and then unignores a post
-      .or(with_post_view.where("date_trunc('second', post_views.read_at) < date_trunc('second', posts.tagged_at)"))
-
-    @posts = with_post_view.or(no_post_view)
+    @posts = Post.unread_by(current_user, opened: @started)
     @posts = posts_from_relation(@posts.ordered, with_unread: true, show_blocked: !!params[:show_blocked])
 
-    @hide_quicklinks = true
     @page_title = @started ? 'Opened Threads' : 'Unread Threads'
     use_javascript('posts/unread')
+    @hide_quicklinks = true
   end
 
   def mark
@@ -118,7 +105,13 @@ class PostsController < WritableController
   end
 
   def new
-    @post = Post.new(character: current_user.active_character, user: current_user, authors_locked: true, editor_mode: current_user.default_editor)
+    @post = Post.new(
+      character: current_user.active_character,
+      user: current_user,
+      authors_locked: true,
+      editor_mode: Writable.editor_mode_or_nil(current_user.default_editor),
+      privacy: current_user.default_privacy,
+    )
     @post.board_id = params[:board_id]
     @post.section_id = params[:section_id]
     @post.icon_id = (current_user.active_character ? current_user.active_character.default_icon.try(:id) : current_user.avatar_id)
@@ -141,6 +134,14 @@ class PostsController < WritableController
     @post.content_warnings = process_tags(ContentWarning, obj_param: :post, id_param: :content_warning_ids)
     @post.labels = process_tags(Label, obj_param: :post, id_param: :label_ids)
     process_npc(@post, permitted_character_params)
+
+    if params[:allow_privacy].blank? && !check_privacy
+      flash[:error] = "One or more authors have a stricter default privacy set. Please resubmit if this was intentional."
+      @allow_privacy = true
+      editor_setup
+      @page_title = 'New Post'
+      render :new and return
+    end
 
     begin
       @post.save!
@@ -172,7 +173,11 @@ class PostsController < WritableController
     audit_ids = @post.associated_audits.where(action: 'destroy').where(auditable_type: 'Reply') # all destroyed replies
     audit_ids = audit_ids.joins('LEFT JOIN replies ON replies.id = audits.auditable_id').where(replies: { id: nil }) # not restored
     audit_ids = audit_ids.group(:auditable_id).pluck(Arel.sql('MAX(audits.id)')) # only most recent per reply
-    @deleted_audits = Audited::Audit.where(id: audit_ids).paginate(per_page: 1, page: page)
+    # `audit_ids` is already restricted to Reply audits above, so this scope
+    # cannot change the result today. It is stated anyway: an audit id is only
+    # meaningful together with its type, and leaving that to be inferred three
+    # lines up is how the bug this fixes was written in the first place.
+    @deleted_audits = Audited::Audit.where(id: audit_ids, auditable_type: 'Reply').paginate(per_page: 1, page: page)
 
     return unless @deleted_audits.present?
 
@@ -219,7 +224,8 @@ class PostsController < WritableController
     change_authors_locked and return if params[:authors_locked].present?
     preview and return if params[:button_preview].present?
 
-    @post.assign_attributes(permitted_params)
+    @post.assign_attributes(update_params)
+    @post.skip_edited = true if params[:minor].present?
     @post.board ||= Board.find_by(id: Board::ID_SANDBOX)
     settings = process_tags(Setting, obj_param: :post, id_param: :setting_ids)
     warnings = process_tags(ContentWarning, obj_param: :post, id_param: :content_warning_ids)
@@ -290,24 +296,26 @@ class PostsController < WritableController
     return unless params[:commit].present?
 
     response.headers['X-Robots-Tag'] = 'noindex'
+    record_search_shape(used_search_filters(SEARCH_FILTERS))
     @search_results = Post.ordered
     @search_results = @search_results.where(board_id: params[:board_id]) if params[:board_id].present?
     @search_results = @search_results.where.not(board_id: params[:exclude_board_ids]) if params[:exclude_board_ids].present?
     @search_results = @search_results.where(id: Setting.find(params[:setting_id]).post_tags.pluck(:post_id)) if params[:setting_id].present?
-    if params[:subject].present?
+    subject = params[:subject].to_s.strip
+    if subject.present?
       if params[:abbrev].present?
-        search = params[:subject].chars.join('% ')
+        search = subject.chars.join('% ')
         @search_results = @search_results.where('subject ILIKE ?', "%#{search}%")
       elsif params[:exact].present?
-        @search_results = @search_results.where('subject ILIKE ?', "%#{params[:subject]}%")
+        @search_results = @search_results.where('subject ILIKE ?', "%#{subject}%")
       else
-        pruned = detect_pruned_words(params[:subject])
+        pruned = detect_pruned_words(subject)
         if pruned[:all_pruned]
-          @search_results = @search_results.where('subject ILIKE ?', "%#{params[:subject]}%")
+          @search_results = @search_results.where('subject ILIKE ?', "%#{subject}%")
           @pruned_words = pruned[:pruned_words]
           @all_pruned = true
         else
-          @search_results = @search_results.search(params[:subject]).where('subject ILIKE ?', "%#{params[:subject]}%")
+          @search_results = @search_results.search(subject).where('subject ILIKE ?', "%#{subject}%")
           @pruned_words = pruned[:pruned_words] if pruned[:pruned_words].any?
         end
       end
@@ -320,12 +328,16 @@ class PostsController < WritableController
       author_posts = author_posts.having('COUNT(post_authors.user_id) = ?', params[:author_id].length).pluck(:post_id)
       @search_results = @search_results.where(id: author_posts)
     end
-    if params[:character_id].present?
-      post_ids = Reply.where(character_id: params[:character_id]).select(:post_id).distinct.pluck(:post_id)
-      @search_results = @search_results.where(character_id: params[:character_id]).or(@search_results.where(id: post_ids))
-    end
+    @search_results = @search_results.with_character(params[:character_id]) if params[:character_id].present?
     @search_results = @search_results.not_ignored_by(current_user) if current_user&.hide_from_all && params[:hide_ignored].present?
     @search_results = posts_from_relation(@search_results, show_blocked: !!params[:show_blocked], no_tests: no_tests)
+  end
+
+  # The dismiss link on a post posts through rails-ujs; without JavaScript it arrives here as a GET. Show a plain form
+  # that makes the same POST instead of a 404.
+  def confirm_warnings
+    response.headers['X-Robots-Tag'] = 'noindex'
+    @page_title = 'Dismiss content warnings'
   end
 
   def warnings
@@ -369,26 +381,7 @@ class PostsController < WritableController
     redirect_to post_path(@post)
   end
 
-  # Postgres's built-in english tsearch dictionary (tsearch_data/english.stop).
-  POSTGRES_ENGLISH_STOP_WORDS = Set.new(%w[
-    i me my myself we our ours ourselves you your yours yourself yourselves
-    he him his himself she her hers herself it its itself they them their
-    theirs themselves what which who whom this that these those am is are
-    was were be been being have has had having do does did doing a an the
-    and but if or because as until while of at by for with about against
-    between into through during before after above below to from up down in
-    out on off over under again further then once here there when where why
-    how all any both each few more most other some such no nor not only own
-    same so than too very s t can will just don should now
-  ]).freeze
-
   private
-
-  def detect_pruned_words(query)
-    words = query.split(/\s+/).compact_blank
-    pruned_words = words.select { |word| POSTGRES_ENGLISH_STOP_WORDS.include?(word.downcase) }
-    { pruned_words: pruned_words, all_pruned: pruned_words.length == words.length && words.any? }
-  end
 
   def preview
     @post ||= Post.new(user: current_user)
@@ -428,8 +421,12 @@ class PostsController < WritableController
       return redirect_to unread_posts_path
     end
 
-    @post.views.where(user_id: current_user.id).first.try(:update, read_at: nil)
+    # Marking the whole post unread starts it over, so content warnings dismissed for it show again too.
+    view = @post.views.find_by(user_id: current_user.id)
+    warnings_restored = view&.warnings_hidden?
+    view&.update!(read_at: nil, warnings_hidden: false)
     flash[:success] = "Post has been marked as unread"
+    flash[:success] += ", and its content warnings will show again" if warnings_restored
     redirect_to unread_posts_path
   end
 
@@ -497,8 +494,19 @@ class PostsController < WritableController
     end
   end
 
+  def check_privacy
+    return true unless @post.valid? # fall through to regular failures with validation problems
+    return true if @post.board.mega? # we care less about confirming if it's a megacont
+    priv = Concealable::PRIVACY_ORDERING.find_index(@post.privacy)
+    authors = User.where(id: @post.unjoined_author_ids + [@post.user_id])
+    lowest = authors.filter_map { |author| Concealable::PRIVACY_ORDERING.find_index(author.default_privacy) }.min
+    return true if priv.nil? || lowest.nil?
+    priv <= lowest
+  end
+
   def find_model
-    @post = Post.find_by(id: params[:id])
+    # show renders the post itself through replies/_single, so fetch its display fields in the same query
+    @post = (action_name == 'show' ? Post.with_display_attributes : Post).find_by(id: params[:id])
 
     unless @post
       flash[:error] = "Post could not be found."
@@ -536,6 +544,12 @@ class PostsController < WritableController
     return if @post.authors_locked
     flash[:error] = "Post must be locked to current authors to be split."
     redirect_to @post
+  end
+
+  def update_params
+    permitted = permitted_params
+    return permitted if @post.editable_by?(current_user) || current_user.has_permission?(:edit_posts)
+    permitted.except(*CONTENT_PARAMS)
   end
 
   def permitted_params(include_associations=true)

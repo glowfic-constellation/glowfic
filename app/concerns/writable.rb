@@ -2,6 +2,13 @@
 module Writable
   extend ActiveSupport::Concern
 
+  EDITOR_MODES = ['html', 'rtf', 'md'].freeze
+
+  # Returns the mode if it is a valid editor mode, otherwise nil
+  def self.editor_mode_or_nil(mode)
+    mode if EDITOR_MODES.include?(mode)
+  end
+
   included do
     belongs_to :character, optional: true
     belongs_to :icon, optional: true
@@ -10,8 +17,21 @@ module Writable
 
     accepts_nested_attributes_for :character
 
+    # The fields #url, #keyword, #name, #screenname, #username and #user_deleted? read when present, joined in so
+    # displaying a post or a page of replies doesn't load each one's icon, character, alias and user separately.
+    scope :with_display_attributes, -> {
+      select(
+        <<~SQL.squish,
+          #{table_name}.*, characters.name, characters.screenname, icons.keyword, icons.url,
+          users.username, users.deleted AS user_deleted, character_aliases.name AS alias
+        SQL
+      ).joins(:user).left_outer_joins(:character, :icon, :character_alias)
+    }
+
     validate :character_ownership, :icon_ownership
-    validates :editor_mode, inclusion: { in: ['html', 'rtf', 'md'] }, allow_nil: true
+    # Edit forms submit a nil editor_mode back as a blank hidden field
+    normalizes :editor_mode, with: ->(mode) { mode.presence }
+    validates :editor_mode, inclusion: { in: EDITOR_MODES }, allow_nil: true
 
     def has_icons?
       return user.avatar_id? unless character
@@ -22,12 +42,14 @@ module Writable
 
     def editable_by?(editor)
       return false unless editor
+      return false if editor.read_only?
       return true if editor.id == user_id
       editor.has_permission?(:edit_replies)
     end
 
     def deletable_by?(editor)
       return false unless editor
+      return false if editor.read_only?
       return true if editor.id == user_id
       editor.has_permission?(:delete_replies)
     end

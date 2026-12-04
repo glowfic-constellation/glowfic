@@ -2,11 +2,16 @@
 require 'will_paginate/array'
 
 class RepliesController < WritableController
+  # Reply search parameters that change the query, recorded by name for monitoring (see record_search_shape).
+  SEARCH_FILTERS = %i(subj_content author_id character_id icon_id template_id board_id exclude_board_ids post_id sort condensed).freeze
+
   before_action :login_required, except: [:search, :show, :history]
   before_action :get_multi_replies, only: [:create, :update]
   before_action :find_model, only: [:show, :history, :edit, :update, :destroy]
   before_action :editor_setup, only: [:edit]
   before_action :require_create_permission, only: [:create]
+  before_action :require_multi_reply_edit_permission, only: [:create]
+  before_action :require_post_permission, only: [:create]
   before_action :require_edit_permission, only: [:edit, :update]
 
   def search
@@ -37,8 +42,44 @@ class RepliesController < WritableController
     return unless params[:commit].present?
 
     response.headers['X-Robots-Tag'] = 'noindex'
+    filters = used_search_filters(SEARCH_FILTERS)
+    record_search_shape(filters)
 
-    @search_results = searcher.search(params, page: page)
+    if params[:subj_content].present?
+      pruned = detect_pruned_words(params[:subj_content])
+      @pruned_words = pruned[:pruned_words]
+      @all_pruned = pruned[:all_pruned]
+    end
+    if @all_pruned
+      # Postgres drops every word, and a search with no words matches nothing; say so instead of running it.
+      @search_results = Reply.none.paginate(page: 1)
+      @templates = searcher.templates
+      @audits = []
+      @reply_bookmarks = {}
+      return
+    end
+
+    begin
+      @search_results = searcher.search(params, page: page)
+      # Run the page query and the total count here rather than lazily in the view, so a statement
+      # timeout can be reported to the person searching instead of being a 500 page.
+      @search_results.load
+      @search_results.total_entries
+    rescue ActiveRecord::QueryCanceled
+      # Logged with a fixed prefix so it can be found in the logs (it no longer raises an error report).
+      # Only the shape of the search is recorded, not what was searched for.
+      Rails.logger.warn(
+        "[reply_search_timeout] page=#{page} user_id=#{current_user&.id.inspect} post_id=#{@post&.id.inspect} " \
+        "filters=#{filters} " \
+        "term_length=#{params[:subj_content].to_s.length}",
+      )
+      flash.now[:error] = "That search took too long. Try narrowing it, for example to one continuity, author or character."
+      @search_results = Reply.none.paginate(page: 1)
+    end
+    if searcher.sorted_by_date && flash.now[:error].blank?
+      flash.now[:notice] = "This search matches a very large number of replies, so results are sorted newest first instead of by relevance. " \
+                           "Add more words or filters to rank by relevance."
+    end
     @templates = searcher.templates
     @audits = []
     @reply_bookmarks = {}
@@ -97,7 +138,7 @@ class RepliesController < WritableController
   end
 
   def update
-    @reply.assign_attributes(permitted_params)
+    @reply.assign_attributes(permitted_params.except(:post_id))
     process_npc(@reply, permitted_character_params)
     if params[:button_preview]
       preview_reply(@reply) and return
@@ -111,6 +152,8 @@ class RepliesController < WritableController
       editor_setup
       render :edit and return
     end
+
+    @reply.skip_post_update = true if params[:minor].present?
 
     edit_reply(false)
   end
@@ -137,7 +180,7 @@ class RepliesController < WritableController
   end
 
   def restore
-    audit = Audited::Audit.where(action: 'destroy').order(id: :desc).find_by(auditable_id: params[:id])
+    audit = Audited::Audit.where(action: 'destroy').order(id: :desc).find_by(auditable_type: 'Reply', auditable_id: params[:id])
     unless audit
       flash[:error] = "Reply could not be found."
       redirect_to continuities_path and return
@@ -149,7 +192,7 @@ class RepliesController < WritableController
     end
 
     new_reply = Reply.new(audit.audited_changes)
-    new_reply.created_at = Audited::Audit.order(id: :asc).find_by(action: 'create', auditable_id: params[:id]).created_at
+    new_reply.created_at = Audited::Audit.order(id: :asc).find_by(action: 'create', auditable_type: 'Reply', auditable_id: params[:id]).created_at
     unless new_reply.editable_by?(current_user)
       flash[:error] = "You do not have permission to modify this reply."
       redirect_to post_path(new_reply.post) and return
@@ -182,7 +225,13 @@ class RepliesController < WritableController
       redirect_to continuities_path and return
     end
 
-    @post = @reply.post
+    if action_name == 'show'
+      # show renders the post itself through replies/_single, so fetch its display fields in the same query
+      @post = Post.with_display_attributes.find(@reply.post_id)
+      @reply.association(:post).target = @post
+    else
+      @post = @reply.post
+    end
     unless @post.visible_to?(current_user)
       flash[:error] = "You do not have permission to view this post."
       redirect_to continuities_path and return
@@ -194,7 +243,7 @@ class RepliesController < WritableController
   # Only skips auto-advancing when the permalink jumps ahead of the unread boundary; mark_read's own regression guard already covers the reverse case.
   def check_permalink_read_position
     @permalink_reply = @reply
-    cur_page = params[:page].to_i
+    cur_page = params[:page].to_s.to_i
     return if cur_page <= 0
 
     unread = @post.first_unread_for(current_user)
@@ -222,10 +271,47 @@ class RepliesController < WritableController
     redirect_to post_path(@reply.post)
   end
 
+  # Saving an edited multi reply goes through create, not update, so it needs the same checks as update
+  def require_multi_reply_edit_permission
+    return unless editing_multi_reply?
+    return if @reply.post.visible_to?(current_user) && @reply.editable_by?(current_user)
+    flash[:error] = "You do not have permission to modify this reply."
+    redirect_to continuities_path
+  end
+
+  # New replies, previews and drafts are only for posts the user can see, and new replies only for posts they can tag
+  def require_post_permission
+    editing = editing_multi_reply?
+
+    # when editing, everything stays in the edited reply's post, whose access was checked above
+    post_ids = @multi_replies.map(&:post_id) + [permitted_params[:post_id]]
+    post_ids << @reply.post_id if editing
+    post_ids = post_ids.compact_blank.map(&:to_i).uniq
+    if post_ids.size > 1
+      flash[:error] = "Replies must all be in the same post."
+      redirect_to posts_path and return
+    end
+
+    # a missing post is reported by the reply's own validation
+    return unless (reply_post = Post.find_by(id: post_ids.first))
+
+    unless reply_post.visible_to?(current_user)
+      flash[:error] = "You do not have permission to view this post."
+      redirect_to continuities_path and return
+    end
+
+    # editing a reply needs no tagging rights, as with update
+    return if editing || params[:button_preview] || params[:button_add_more] || params[:button_discard_multi_reply]
+    return if reply_post.taggable_by?(current_user)
+    flash[:error] = "You do not have permission to reply to this post."
+    redirect_to post_path(reply_post)
+  end
+
   def get_multi_replies
     # Get the multi replies stored in the page JSON
-    @multi_replies_params = JSON.parse(params.fetch(:multi_replies_json, "[]")).map do |reply_json|
-      permitted_params(ActionController::Parameters.new({ reply: reply_json }), [:id])
+    # Only the first reply can have an ID, the one being edited; the rest are new
+    @multi_replies_params = JSON.parse(params.fetch(:multi_replies_json, "[]")).map.with_index do |reply_json, idx|
+      permitted_params(ActionController::Parameters.new({ reply: reply_json }), idx.zero? ? [:id] : [])
     end
     @multi_replies = @multi_replies_params.map do |reply_params|
       Reply.new(reply_params).tap { |r| r.user = current_user }
@@ -300,7 +386,7 @@ class RepliesController < WritableController
       @unseen_replies = replies_post.replies.ordered.paginate(page: 1, per_page: 10)
       if last_seen_reply_order.present?
         @unseen_replies = @unseen_replies.where('reply_order > ?', last_seen_reply_order)
-        @audits = Audited::Audit.where(auditable_id: @unseen_replies.map(&:id)).group(:auditable_id).count
+        @audits = Audited::Audit.where(auditable_type: 'Reply', auditable_id: @unseen_replies.map(&:id)).group(:auditable_id).count
       end
       most_recent_unseen_reply = @unseen_replies.last
 

@@ -44,7 +44,14 @@ RSpec.describe PostsController, 'PUT update' do
   end
 
   it "requires full account" do
-    skip "TODO Currently relies on inability to create posts"
+    post = create(:post)
+    user = post.user
+    user.update!(role_id: Permissible::READONLY)
+    login_as(user)
+    put :update, params: { id: post.id, post: { content: 'changed' } }
+    expect(response).to redirect_to(post_path(post))
+    expect(flash[:error]).to eq("You do not have permission to modify this post.")
+    expect(post.reload.content).not_to eq('changed')
   end
 
   it "requires valid post" do
@@ -124,6 +131,14 @@ RSpec.describe PostsController, 'PUT update' do
         expect(post.reload.first_unread_for(user)).to eq(unread_reply)
       end
 
+      it "keeps dismissed content warnings dismissed when only part of the post is marked unread" do
+        unread_reply.save!
+        post.mark_read(user)
+        post.hide_warnings_for(user)
+        put :update, params: { id: post.id, unread: true, at_id: unread_reply.id }
+        expect(post.reload.show_warnings_for?(user)).to eq(false)
+      end
+
       it "works when ignored" do
         Timecop.freeze(post.created_at + 2.minutes) { post.ignore(user) }
         expect(post.reload.first_unread_for(user)).to be_nil
@@ -149,6 +164,16 @@ RSpec.describe PostsController, 'PUT update' do
         expect(response).to redirect_to(unread_posts_url)
         expect(flash[:success]).to eq("Post has been marked as unread")
         expect(post.reload.first_unread_for(user)).to eq(post)
+      end
+
+      it "shows dismissed content warnings again" do
+        post.hide_warnings_for(user)
+        expect(post.reload.show_warnings_for?(user)).to eq(false)
+
+        put :update, params: { id: post.id, unread: true }
+
+        expect(flash[:success]).to eq("Post has been marked as unread, and its content warnings will show again")
+        expect(post.reload.show_warnings_for?(user)).to eq(true)
       end
 
       it "works when ignored" do
@@ -267,6 +292,25 @@ RSpec.describe PostsController, 'PUT update' do
           end
         end
       end
+    end
+  end
+
+  context "co-author editing" do
+    let(:post) { create(:post, content: 'original text', subject: 'original subject') }
+    let(:coauthor) { create(:reply, post: post).user }
+
+    it "lets a co-author change metadata but not the opening post's content" do
+      login_as(coauthor)
+      put :update, params: { id: post.id, post: { subject: 'new subject', content: 'defaced' } }
+      post.reload
+      expect(post.subject).to eq('new subject')
+      expect(post.content).to eq('original text')
+    end
+
+    it "lets the poster change the content" do
+      login_as(post.user)
+      put :update, params: { id: post.id, post: { content: 'edited' } }
+      expect(post.reload.content).to eq('edited')
     end
   end
 
@@ -1103,6 +1147,38 @@ RSpec.describe PostsController, 'PUT update' do
 
       expect(blocking.hidden_posts).to be_empty
       expect(blocked.blocked_posts).to be_empty
+    end
+  end
+
+  context "minor edit" do
+    before(:each) { login_as(user) }
+
+    it "bumps edited_at and tagged_at on a normal edit" do
+      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+      old_edited = user_post.reload.edited_at
+      old_tagged = user_post.tagged_at
+
+      put :update, params: { id: user_post.id, post: { content: 'new content' } }
+
+      expect(response).to redirect_to(post_url(user_post))
+      user_post.reload
+      expect(user_post.content).to eq('new content')
+      expect(user_post.edited_at).to be > old_edited
+      expect(user_post.tagged_at).to be > old_tagged
+    end
+
+    it "does not bump edited_at or tagged_at when marked minor" do
+      user_post.update_columns(edited_at: 2.days.ago, tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+      old_edited = user_post.reload.edited_at
+      old_tagged = user_post.tagged_at
+
+      put :update, params: { id: user_post.id, minor: '1', post: { content: 'new content' } }
+
+      expect(response).to redirect_to(post_url(user_post))
+      user_post.reload
+      expect(user_post.content).to eq('new content')
+      expect(user_post.edited_at).to be_the_same_time_as(old_edited)
+      expect(user_post.tagged_at).to be_the_same_time_as(old_tagged)
     end
   end
 end

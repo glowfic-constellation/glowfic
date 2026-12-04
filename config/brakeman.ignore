@@ -34,13 +34,13 @@
     {
       "warning_type": "Cross-Site Scripting",
       "warning_code": 2,
-      "fingerprint": "387c3deffa6a47702ee0137c81c0c3977c1edbbe848128a5b9aedd1285b34711",
+      "fingerprint": "f3bad54a02e8f3a8c76acda9c17995cbd66edb17d3a42526c3a01ee54f0f3d6c",
       "check_name": "CrossSiteScripting",
       "message": "Unescaped model attribute",
       "file": "app/views/posts/flat.haml",
       "line": 57,
       "link": "https://brakemanscanner.org/docs/warning_types/cross_site_scripting",
-      "code": "Post.find_by_id(params[:id]).flat_post.content",
+      "code": "((action_name == \"show\") ? (Post.with_display_attributes) : (Post)).find_by(:id => params[:id]).flat_post.content",
       "render_path": [
         {
           "type": "controller",

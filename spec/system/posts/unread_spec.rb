@@ -23,13 +23,16 @@ RSpec.describe "Unread posts" do
       read.mark_read(user)
     end
 
+    long = create(:post, subject: 'long unread', num_replies: 26)
+
     visit unread_posts_path
-    expect(page).to have_selector('.post-subject', count: 5)
+    expect(page).to have_selector('.post-subject', count: 6)
     expect(page).to have_xpath("//img[contains(@src, 'note')]")
 
     user.update!(layout: 'starrydark')
     click_link "Opened Threads »"
     expect(page).to have_selector('.post-subject', count: 3)
+    expect(page).to have_no_selector('.post-subject', text: 'long unread')
     expect(page).to have_xpath("//img[contains(@src, 'bullet')]")
   end
 

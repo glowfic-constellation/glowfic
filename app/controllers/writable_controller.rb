@@ -51,12 +51,12 @@ class WritableController < ApplicationController
         @paginate_params['at_id'] = @unread.try(:id)
         @unread
       else
-        Reply.find_by(id: params[:at_id].to_i)
+        Reply.find_by(id: params[:at_id].to_s.to_i)
       end
 
       if reply && reply.post_id == @post.id
         @replies = @replies.where('replies.reply_order >= ?', reply.reply_order)
-        self.page = cur_page = cur_page.to_i
+        self.page = cur_page = cur_page.to_s.to_i.clamp(1, MAX_PAGE)
       else
         flash[:error] = "Could not locate specified reply, defaulting to first page."
         self.page = cur_page = 1
@@ -78,15 +78,8 @@ class WritableController < ApplicationController
         self.page = cur_page = 1
       end
     else
-      self.page = cur_page = cur_page.to_i
+      self.page = cur_page = cur_page.to_s.to_i.clamp(1, MAX_PAGE)
     end
-
-    select = <<~SQL.squish
-      replies.*, characters.name, characters.screenname,
-      icons.keyword, icons.url,
-      users.username, users.deleted as user_deleted,
-      character_aliases.name as alias
-    SQL
 
     reply_count = @replies.count
 
@@ -94,11 +87,7 @@ class WritableController < ApplicationController
     # posts were slow. Find the page's first reply_order from the index alone.
     first_order = @replies.ordered.offset((cur_page - 1) * per).pick(:reply_order)
     page_replies = @replies
-      .select(select)
-      .joins(:user)
-      .left_outer_joins(:character)
-      .left_outer_joins(:icon)
-      .left_outer_joins(:character_alias)
+      .with_display_attributes
       .ordered
       .where('replies.reply_order >= ?', first_order)
       .limit(per)
@@ -108,8 +97,18 @@ class WritableController < ApplicationController
     redirect_to post_path(@post, page: @replies.total_pages, per_page: per) and return if cur_page > @replies.total_pages
     use_javascript('paginator')
 
-    @audits = @post.associated_audits.where(auditable_id: @replies.map(&:id)).group(:auditable_id).count
-    @audits[:post] = @post.audits.count
+    # One query for the edit-history counts of the page's replies and of the post itself, answered from auditable_index
+    # alone. Counts every audit of each reply, as its history page lists them (also those from before a split moved it).
+    # UNION ALL rather than OR: Postgres can only combine OR'd index conditions with a bitmap scan, which reads the
+    # table's pages; each half on its own is an index-only scan.
+    count_columns = [:auditable_type, :auditable_id, Arel.sql('COUNT(*) AS audit_count')]
+    reply_counts = Audited::Audit.where(auditable_type: 'Reply', auditable_id: @replies.map(&:id))
+    post_counts = Audited::Audit.where(auditable_type: 'Post', auditable_id: @post.id)
+    reply_counts, post_counts = [reply_counts, post_counts].map { |audits| audits.group(:auditable_type, :auditable_id).select(count_columns).arel }
+    union = Arel::Nodes::TableAlias.new(Arel::Nodes::UnionAll.new(reply_counts, post_counts), 'audits')
+    audit_counts = Audited::Audit.from(union).pluck(:auditable_type, :auditable_id, :audit_count)
+    @audits = audit_counts.to_h { |type, id, count| [type == 'Post' ? :post : id, count] }
+    @audits[:post] ||= 0
 
     calculate_reply_bookmarks(@replies)
 
@@ -134,12 +133,16 @@ class WritableController < ApplicationController
       if @post.taggable_by?(current_user)
         build_template_groups
 
-        session_params = ActionController::Parameters.new(reply: session.fetch(:attempted_reply, {}))
-        reply_hash = permitted_params(session_params)
+        # ?draft[content]=... prefills the reply form; anything other than a hash (?draft=abc) is ignored
+        reply_hash = if params[:draft].is_a?(ActionController::Parameters)
+          permitted_reply_params(ActionController::Parameters.new(reply: params[:draft]))
+        else
+          permitted_reply_params(ActionController::Parameters.new(reply: session.fetch(:attempted_reply, {})))
+        end
         session.delete(:attempted_reply)
 
         @reply = @post.build_new_reply_for(current_user, reply_hash)
-        @reply.editor_mode ||= params[:editor_mode] || current_user.default_editor
+        @reply.editor_mode ||= Writable.editor_mode_or_nil(params[:editor_mode]) || Writable.editor_mode_or_nil(current_user.default_editor)
         @draft = ReplyDraft.draft_for(@post.id, current_user.id)
       end
 
@@ -247,6 +250,12 @@ class WritableController < ApplicationController
   end
 
   def permitted_params(param_hash=nil, extra_params=[])
+    permitted_reply_params(param_hash, extra_params)
+  end
+
+  # show_post builds the new-reply form for posts#show as well, where PostsController#permitted_params (the post's
+  # params) overrides the method above, so it calls this one by name.
+  def permitted_reply_params(param_hash=nil, extra_params=[])
     (param_hash || params).fetch(:reply, {}).permit(
       :post_id,
       :content,

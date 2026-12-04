@@ -6,4 +6,6 @@
 Rails.application.config.filter_parameters += [
   :password, :email,
   :passw, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc,
+  # User-written text, which may belong to private posts: logged request params are forwarded to New Relic
+  :content, :subject, :description, :message, :audit_comment,
 ]

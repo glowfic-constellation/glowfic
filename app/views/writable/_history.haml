@@ -30,7 +30,7 @@
           - if audit.version == 1
             (Original)
           - elsif audit.action == 'destroy'
-            = image_tag 'icons/cross.png', alt: 'X', class: 'vmid'
+            = image_tag 'icons/cross.png', alt: '', class: 'vmid'
             Deleted
           - elsif audit.action == 'create'
             Restored

@@ -32,13 +32,20 @@ class UsersController < ApplicationController
     end
     @user.tos_version = User::CURRENT_TOS_VERSION
 
+    # Hidden honeypot field (people never see or fill it) and a signed form timestamp (see SignupFormToken)
+    if params[:contact_url].present? || !SignupFormToken.valid?(params[:form_token])
+      signup_prep
+      flash.now[:error] = "Something went wrong submitting the form. Please reload the page and try again."
+      render :new and return
+    end
+
     if params[:addition].to_i != 14
       signup_prep
       flash.now[:error] = "Please check your math and try again."
       render :new and return
     end
 
-    if params[:secret] != ENV["ACCOUNT_SECRET"]
+    if !account_secret_matches?
       @user.role_id = Permissible::READONLY
     elsif ENV.fetch("UPGRADES_LOCKED", nil).present?
       flash.now[:error] = "We're sorry, full accounts are currently unavailable."
@@ -94,11 +101,21 @@ class UsersController < ApplicationController
 
     params[:user][:per_page] = -1 if params[:user].try(:[], :per_page) == 'all'
 
+    # Email is the account-recovery channel, so changing it needs the current password
+    old_email = current_user.email
+    if email_change_requested? && !current_user.authenticate(params[:old_password])
+      flash.now[:error] = "Incorrect password entered."
+      use_javascript('users/edit')
+      @page_title = 'Edit Account'
+      render :edit and return
+    end
+
     begin
       if params.fetch(:user, {}).key?(:content_warning_ids)
         current_user.content_warnings = process_tags(ContentWarning, obj_param: :user, id_param: :content_warning_ids)
       end
-      current_user.update!(user_params)
+      # the password changes only through #password, which checks the old one
+      current_user.update!(user_params.except(:password, :password_confirmation))
     rescue ActiveRecord::RecordInvalid => e
       render_errors(current_user, action: 'saved', now: true, class_name: 'Changes', err: e)
 
@@ -106,6 +123,7 @@ class UsersController < ApplicationController
       @page_title = 'Edit Account'
       render :edit
     else
+      UserMailer.email_changed(current_user.id, old_email).deliver_later if current_user.saved_change_to_email?
       flash[:success] = "Changes saved."
       if params[:button_submit_profile]
         redirect_to user_path(current_user)
@@ -146,7 +164,7 @@ class UsersController < ApplicationController
       render :edit and return
     end
 
-    unless params[:secret] == ENV["ACCOUNT_SECRET"]
+    unless account_secret_matches?
       flash.now[:error] = "That is not the correct secret. Please ask someone in the community for help."
       @page_title = 'Edit Account'
       render :edit and return
@@ -195,6 +213,13 @@ class UsersController < ApplicationController
 
   private
 
+  # The shared secret that turns a reader account into a full one. An unset or blank secret matches nothing.
+  def account_secret_matches?
+    secret = ENV['ACCOUNT_SECRET'].presence
+    return false unless secret
+    ActiveSupport::SecurityUtils.secure_compare(params[:secret].to_s, secret)
+  end
+
   def require_own_user
     return if params[:id] == current_user.id.to_s
     flash[:error] = "You do not have permission to modify this account."
@@ -242,6 +267,11 @@ class UsersController < ApplicationController
     data
   end
 
+  def email_change_requested?
+    new_email = params.fetch(:user, {})[:email]
+    new_email.present? && new_email.to_s.strip != current_user.email
+  end
+
   def user_params
     params.fetch(:user, {}).permit(
       :username,
@@ -250,12 +280,14 @@ class UsersController < ApplicationController
       :password_confirmation,
       :email_notifications,
       :per_page,
+      :notifications_per_page,
       :timezone,
       :icon_picker_grouping,
       :default_view,
       :default_character_split,
       :default_hide_retired_characters,
       :default_editor,
+      :default_privacy,
       :moiety,
       :moiety_name,
       :profile,

@@ -7,15 +7,70 @@ class Api::V1::PostsController < Api::ApiController
     description 'Viewing and editing posts'
   end
 
-  api :GET, '/posts', 'Load all posts optionally filtered by subject'
+  api :GET, '/posts', 'Load all posts, optionally filtered. Results are ordered by subject unless otherwise specified.'
+  header 'Authorization', 'Authorization token for a user in the format "Authorization" : "Bearer [token]". Required only when owed, favorites or unread is true.', required: false
   param :q, String, required: false, desc: 'Subject search term'
   param :min, String, required: false, desc: 'If present, returns only ID and subject per post'
+  param :page, :number, required: false, desc: 'Page in results (25 per page)'
+  param :author_id, :number, required: false, desc: 'If provided, returns only posts where the given user is an author'
+  param :board_id, :number, required: false, desc: 'If provided, returns only posts in the given continuity'
+  param :character_id, :number, required: false, desc: 'If provided, returns only posts where the given character appears, in the post itself or in any reply'
+  param :template_id, :number, required: false, desc: 'If provided, returns only posts where any character in the given template appears, in the post itself or in any reply'
+  param :status, Post.statuses.keys, required: false, desc: 'If provided, returns only posts with the given status'
+  param :owed, :boolean, required: false, desc: "If true, returns only posts on which the current user owes a reply, as on the Replies Owed page (including the user's preference for hiding hiatused posts there). Requires authentication."
+  param :favorites, :boolean, required: false, desc: "If true, returns only posts shown on the current user's Favorites page: posts the user favorited, posts in continuities the user favorited, and posts where a favorited user is an author. Like that page, excludes posts the user has ignored (if the user hides ignored posts from all lists), posts hidden by the user's blocks and Site testing posts. Use order=tagged_at for the page's ordering. Requires authentication."
+  param :unread, :boolean, required: false, desc: "If true, returns only posts with content the current user has not read, as on the Unread page (excluding posts and continuities the user has hidden from it). Requires authentication."
+  param :opened, :boolean, required: false, desc: "Only used when unread is true. If true, returns only unread posts the user has opened before; if false, also returns posts the user has never opened. Defaults to the user's 'Display opened threads only' preference, as on the Unread page."
+  param :order, ['subject', 'tagged_at'], required: false, desc: "Result ordering: 'subject' (default, alphabetical) or 'tagged_at' (most recently updated first)"
+  error 401, "You must be logged in to request owed, favorite or unread posts"
+  error 422, "Invalid parameters provided"
   def index
-    queryset = Post.order(Arel.sql('LOWER(subject) asc'))
-    queryset = queryset.where('subject ILIKE ?', "%#{params[:q]}%") if params[:q].present?
+    owed = ActiveModel::Type::Boolean.new.cast(params[:owed])
+    favorites = ActiveModel::Type::Boolean.new.cast(params[:favorites])
+    unread = ActiveModel::Type::Boolean.new.cast(params[:unread])
+    if (owed || favorites || unread) && !logged_in?
+      login_required
+      return
+    end
 
-    posts = paginate queryset, per_page: 25
-    posts = posts.visible_to(current_user)
+    queryset = owed ? owed_posts : Post.all
+    queryset = favorite_posts(queryset) if favorites
+    queryset = unread_posts(queryset) if unread
+    queryset = queryset.where('subject ILIKE ?', "%#{params[:q]}%") if params[:q].present?
+    queryset = queryset.where(status: params[:status]) if params[:status].present?
+
+    if params[:author_id].present?
+      return unless (author = find_object(User, param: :author_id, status: :unprocessable_content))
+      queryset = queryset.where(id: Post::Author.where(user_id: author.id).select(:post_id))
+    end
+
+    if params[:board_id].present?
+      return unless (board = find_object(Board, param: :board_id, status: :unprocessable_content))
+      queryset = queryset.where(board_id: board.id)
+    end
+
+    if params[:character_id].present?
+      return unless (character = find_object(Character, param: :character_id, status: :unprocessable_content))
+      queryset = queryset.with_character(character.id)
+    end
+
+    if params[:template_id].present?
+      return unless (template = find_object(Template, param: :template_id, status: :unprocessable_content))
+      queryset = queryset.with_character(Character.where(template_id: template.id).select(:id))
+    end
+
+    # filter visibility before paginating so the pagination headers only count visible posts
+    queryset = queryset.visible_to(current_user)
+    queryset = if params[:order] == 'tagged_at'
+      queryset.ordered
+    else
+      queryset.order(Arel.sql('LOWER(subject) asc'), id: :asc)
+    end
+
+    # Load the page's ids first, then the posts with their reply counts and associations in a few
+    # queries, instead of one reply count, author and section query per post (see boards#posts).
+    page_ids = paginate(queryset, per_page: 25).pluck(:id)
+    posts = Post.where(id: page_ids).with_reply_count.select('posts.*').includes(:board, :ordered_joined_authors, :section).index_by(&:id).values_at(*page_ids)
     render json: { results: posts.as_json(min: params[:min].present?) }
   end
 
@@ -137,6 +192,30 @@ class Api::V1::PostsController < Api::ApiController
   end
 
   private
+
+  # matches PostsController#owed's default view
+  def owed_posts
+    posts = Post.replies_owed_by(current_user)
+    posts = posts.not_on_hiatus if current_user.hide_hiatused_tags_owed?
+    posts.where.not(id: current_user.hidden_posts).no_tests
+  end
+
+  # matches FavoritesController#index
+  def favorite_posts(posts)
+    posts = posts.where(id: Post.favorited_by(current_user).select(:id))
+    posts = posts.not_ignored_by(current_user) if current_user.hide_from_all
+    posts.where.not(id: current_user.hidden_posts).no_tests
+  end
+
+  # matches PostsController#unread
+  def unread_posts(posts)
+    opened = if params[:opened].nil?
+      current_user.unread_opened
+    else
+      ActiveModel::Type::Boolean.new.cast(params[:opened])
+    end
+    posts.unread_by(current_user, opened: opened).where.not(id: current_user.hidden_posts).no_tests
+  end
 
   def find_post
     return unless (@post = find_object(Post))

@@ -103,6 +103,35 @@ RSpec.describe PostsController, 'GET show' do
     end
   end
 
+  context "with an invalid per_page" do
+    it "falls back to the default for zero and negative values" do
+      create_list(:reply, 3, post: post)
+      ['-5', '-1', '0'].each do |per_page|
+        get :show, params: { id: post.id, per_page: per_page }
+        expect(response).to have_http_status(200)
+        expect(assigns(:replies).per_page).to eq(25)
+      end
+    end
+
+    it "falls back to the default for a negative per_page saved on the user" do
+      user = create(:user, per_page: -1)
+      login_as(user)
+      get :show, params: { id: post.id }
+      expect(response).to have_http_status(200)
+      expect(assigns(:replies).per_page).to eq(25)
+    end
+  end
+
+  context "with malformed paging params" do
+    it "does not error on array or oversized values" do
+      create_list(:reply, 3, post: post)
+      [{ page: ['1'] }, { page: '99999999999999999999' }, { per_page: ['5'] }, { at_id: ['1'] }].each do |extra|
+        get :show, params: { id: post.id }.merge(extra)
+        expect(response.status).to be < 500
+      end
+    end
+  end
+
   context "handles page=last" do
     it "with replies" do
       create_list(:reply, 5, post: post)
@@ -297,9 +326,10 @@ RSpec.describe PostsController, 'GET show' do
     end
 
     it "sets reply variable using build_new_reply_for" do
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       allow(post).to receive(:build_new_reply_for).and_call_original
       expect(post).to receive(:build_new_reply_for).with(user, an_instance_of(ActionController::Parameters).and(be_empty))
@@ -309,6 +339,25 @@ RSpec.describe PostsController, 'GET show' do
       expect(response).to have_http_status(200)
       expect(assigns(:reply)).not_to be_nil
       expect(assigns(:javascripts)).to include('posts/show', 'posts/editor')
+    end
+
+    it "prefills the reply from a draft param" do
+      get :show, params: { id: post.id, draft: { content: 'prefilled text' } }
+      expect(response).to have_http_status(200)
+      expect(assigns(:reply).content).to eq('prefilled text')
+    end
+
+    it "restores a reply attempted before logging in" do
+      session[:attempted_reply] = { content: 'attempted text' }
+      get :show, params: { id: post.id }
+      expect(assigns(:reply).content).to eq('attempted text')
+      expect(session[:attempted_reply]).to be_nil
+    end
+
+    it "ignores a draft param that isn't a hash" do
+      get :show, params: { id: post.id, draft: 'abc' }
+      expect(response).to have_http_status(200)
+      expect(assigns(:reply).content).to be_blank
     end
   end
 
@@ -323,9 +372,10 @@ RSpec.describe PostsController, 'GET show' do
     end
 
     it "sets reply variable using build_new_reply_for" do
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       allow(post).to receive(:build_new_reply_for).and_call_original
       expect(post).to receive(:build_new_reply_for).with(user, an_instance_of(ActionController::Parameters).and(be_empty)).and_call_original
@@ -340,9 +390,10 @@ RSpec.describe PostsController, 'GET show' do
     it "works and does not call build_new_reply_for" do
       post = create(:post, authors_locked: true)
 
-      # mock Post.find_by_id so we can mock post.build_new_reply_for
-      allow(Post).to receive(:find_by).and_call_original
-      allow(Post).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
+      # mock the post lookup so we can mock post.build_new_reply_for
+      relation = Post.with_display_attributes
+      allow(Post).to receive(:with_display_attributes).and_return(relation)
+      allow(relation).to receive(:find_by).with({ id: post.id.to_s }).and_return(post)
 
       login_as(user)
       expect(post).not_to receive(:build_new_reply_for)

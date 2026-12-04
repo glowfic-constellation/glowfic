@@ -50,7 +50,7 @@
     %link{rel: 'mask-icon', href: asset_path('favicons/safari-pinned-tab.svg'), color: '#2B5797'}
     %link{rel: 'manifest', href: asset_path('favicons/manifest.json')}
 
-    = include_gon
+    = include_gon(nonce: content_security_policy_nonce)
     = javascript_include_tag 'application_deferred'.freeze, defer: :defer
   %body
     #holder
@@ -138,7 +138,7 @@
             = image_tag 'icons/cross.png', class: 'float-right flash-dismiss', alt: 'Dismiss'
           - if val.is_a?(Hash)
             - if val.key?(:image)
-              = image_tag val[:image], class: 'vmid'.freeze
+              = image_tag val[:image], class: 'vmid'.freeze, alt: ''
             = val[:message]
             - if val.key?(:array)
               %ul

@@ -9,10 +9,22 @@
       .sub= f.label :email
       %div{class: cycle('even', 'odd')}= f.text_field :email, placeholder: "Email address"
     %div
+      .sub= label_tag :email_old_password, 'Password'
+      %div{class: cycle('even', 'odd')}
+        = password_field_tag :old_password, nil, id: 'email_old_password', placeholder: "Current password (only needed to change your email address)", autocomplete: 'current-password'
+    %div
       .sub Author profile
       %div{class: cycle('even', 'odd')}
         = link_to profile_edit_user_path(current_user) do
           %button{type: 'button'} Edit Profile
+    %div
+      .sub Applications
+      %div{class: cycle('even', 'odd')}
+        = link_to oauth_authorized_applications_path do
+          %button{type: 'button'} Authorized Applications
+        - if current_user.has_permission?(:create_oauth_applications)
+          = link_to oauth_clients_path do
+            %button{type: 'button'} Your Applications
     %div
       .sub Bookmarks
       .checkbox-field{class: cycle('even', 'odd')}
@@ -31,6 +43,9 @@
         = f.label :email_notifications, "Email about new tags"
         = f.check_box :favorite_notifications
         = f.label :favorite_notifications, 'Notify when a favorited author makes a new post'
+    %div
+      .sub= f.label :notifications_per_page, 'Notification paging'
+      %div{class: cycle('even', 'odd')}= f.select(:notifications_per_page, per_page_options(current_user.notifications_per_page))
     %div
       .sub= f.label :timezone, 'Time zone'
       %div{class: cycle('even', 'odd')}= f.select(:timezone, timezone_options(current_user.timezone))
@@ -82,6 +97,9 @@
       .sub= f.label :default_editor
       - editor_modes = { 'Rich Text': 'rtf', HTML: 'html', Markdown: 'md' }
       %div{class: cycle('even', 'odd')}= f.select(:default_editor, options_for_select(editor_modes, current_user.default_editor))
+    %div
+      .sub= f.label :default_privacy
+      %div{class: cycle('even', 'odd')}= f.select(:default_privacy, options_from_collection_for_select(post_privacy_settings.to_a, :second, :first, current_user.default_privacy))
     %div
       .sub Split icon picker
       .checkbox-field{class: cycle('even', 'odd')}

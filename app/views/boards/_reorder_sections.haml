@@ -7,7 +7,7 @@
     .loading.float-right.hidden= loading_tag # TODO duplicate id
     .saveerror.float-right.hidden
       -# TODO duplicate id
-      = image_tag "icons/exclamation.png", title: 'Error', class: 'vmid', alt: '!'
+      = image_tag "icons/exclamation.png", title: 'Error', class: 'vmid', alt: 'Error'
       Error, please refresh
     .saveconf.float-right.hidden
       = image_tag "icons/accept.png", title: 'Saved', class: 'vmid', alt: ''
@@ -16,7 +16,7 @@
     - sections.each do |section|
       %li.padding-5.section-ordered{class: cycle('even', 'odd'), data: { id: section.id, order: section.section_order }}
         .section-ordered-handle
-          = image_tag "icons/arrow_double.png", title: 'Reorder', class: 'disabled-arrow', alt: '↕'
+          = image_tag "icons/arrow_double.png", title: 'Reorder', class: 'disabled-arrow', alt: 'Reorder'
         = link_to section.name, section
         .float-right
           = image_tag "icons/arrow_up.png", class: "section-up disabled-arrow", alt: 'Move Up'

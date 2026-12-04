@@ -6,7 +6,14 @@ RSpec.describe RepliesController, 'PUT update' do
   end
 
   it "requires full account" do
-    skip "TODO Currently relies on inability to create replies"
+    reply = create(:reply)
+    user = reply.user
+    user.update!(role_id: Permissible::READONLY)
+    login_as(user)
+    put :update, params: { id: reply.id, reply: { content: 'changed' } }
+    expect(response).to redirect_to(post_path(reply.post))
+    expect(flash[:error]).to eq("You do not have permission to modify this reply.")
+    expect(reply.reload.content).not_to eq('changed')
   end
 
   it "requires valid reply" do
@@ -73,10 +80,23 @@ RSpec.describe RepliesController, 'PUT update' do
   it "fails when invalid" do
     reply = create(:reply)
     login_as(reply.user)
-    put :update, params: { id: reply.id, reply: { post_id: nil } }
+    put :update, params: { id: reply.id, reply: { character_id: create(:character).id } }
     expect(response).to render_template(:edit)
     expect(flash[:error][:message]).to eq("Reply could not be updated because of the following problems:")
-    expect(flash[:error][:array]).to eq(["Post must exist"])
+    expect(flash[:error][:array]).to eq(["Character must be yours"])
+  end
+
+  it "does not move the reply to another post" do
+    reply = create(:reply)
+    original_post = reply.post
+    other_post = create(:post, privacy: :private)
+    login_as(reply.user)
+    put :update, params: { id: reply.id, reply: { post_id: other_post.id, content: 'new content' } }
+    expect(flash[:success]).to eq("Reply updated.")
+    reply.reload
+    expect(reply.content).to eq('new content')
+    expect(reply.post).to eq(original_post)
+    expect(other_post.replies).to be_empty
   end
 
   it "succeeds" do
@@ -124,6 +144,36 @@ RSpec.describe RepliesController, 'PUT update' do
     }.to change { Character.count }.by(1)
     expect(reply.reload.character.name).to eq('NPC')
     expect(reply.reload.character.nickname).to eq(reply.post.subject)
+  end
+
+  context "minor edit" do
+    it "bumps the post's tagged_at on a normal edit of the last reply" do
+      user = create(:user)
+      reply = create(:reply, user: user)
+      reply.post.update_columns(tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+      old_tagged = reply.post.reload.tagged_at
+      login_as(user)
+
+      put :update, params: { id: reply.id, reply: { content: 'new content' } }
+
+      expect(flash[:success]).to eq("Reply updated.")
+      expect(reply.reload.content).to eq('new content')
+      expect(reply.post.reload.tagged_at).to be > old_tagged
+    end
+
+    it "does not bump the post's tagged_at when marked minor" do
+      user = create(:user)
+      reply = create(:reply, user: user)
+      reply.post.update_columns(tagged_at: 2.days.ago) # rubocop:disable Rails/SkipsModelValidations
+      old_tagged = reply.post.reload.tagged_at
+      login_as(user)
+
+      put :update, params: { id: reply.id, minor: '1', reply: { content: 'new content' } }
+
+      expect(flash[:success]).to eq("Reply updated.")
+      expect(reply.reload.content).to eq('new content')
+      expect(reply.post.reload.tagged_at).to be_the_same_time_as(old_tagged)
+    end
   end
 
   context "preview" do

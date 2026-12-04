@@ -229,6 +229,22 @@ RSpec.describe GalleriesController do
           expect(assigns(:page_title)).to eq('Galleryless Icons')
           expect(assigns(:user)).to eq(user)
         end
+
+        context "with views" do
+          render_views
+
+          it "tells the owner how to move icons into a gallery" do
+            user = create(:user)
+            login_as(user)
+            get :show, params: { id: '0', user_id: user.id }
+            expect(response.body).to include('then Add Existing Icons')
+          end
+
+          it "does not show the hint to other users" do
+            get :show, params: { id: '0', user_id: create(:user).id }
+            expect(response.body).not_to include('then Add Existing Icons')
+          end
+        end
       end
 
       context "without user id" do
@@ -384,7 +400,12 @@ RSpec.describe GalleriesController do
     end
 
     it "requires full account" do
-      skip "TODO Currently relies on inability to create galleries"
+      user = create(:user, role_id: Permissible::READONLY)
+      gallery = create(:gallery, user: user)
+      login_as(user)
+      get :edit, params: { id: gallery.id }
+      expect(response).to redirect_to(user_galleries_url(user))
+      expect(flash[:error]).to eq("You do not have permission to modify this gallery.")
     end
 
     it "requires valid gallery" do
@@ -424,7 +445,13 @@ RSpec.describe GalleriesController do
     end
 
     it "requires full account" do
-      skip "TODO Currently relies on inability to create galleries"
+      user = create(:user, role_id: Permissible::READONLY)
+      gallery = create(:gallery, user: user)
+      login_as(user)
+      put :update, params: { id: gallery.id, gallery: { name: 'Renamed' } }
+      expect(response).to redirect_to(user_galleries_url(user))
+      expect(flash[:error]).to eq("You do not have permission to modify this gallery.")
+      expect(gallery.reload.name).not_to eq('Renamed')
     end
 
     it "requires valid gallery" do
@@ -632,7 +659,13 @@ RSpec.describe GalleriesController do
     end
 
     it "requires full account" do
-      skip "TODO Currently relies on inability to create galleries"
+      user = create(:user, role_id: Permissible::READONLY)
+      gallery = create(:gallery, user: user)
+      login_as(user)
+      delete :destroy, params: { id: gallery.id }
+      expect(response).to redirect_to(user_galleries_url(user))
+      expect(flash[:error]).to eq("You do not have permission to modify this gallery.")
+      expect(Gallery.find_by(id: gallery.id)).to be_present
     end
 
     it "requires valid gallery" do
@@ -774,7 +807,7 @@ RSpec.describe GalleriesController do
       allow(ENV).to receive(:key?).with("LOCAL_S3_ENDPOINT_EXTERNAL").and_return(true)
       allow(ENV).to receive(:fetch).with("LOCAL_S3_ENDPOINT", nil).and_return("http://old-url.example.com/")
       allow(ENV).to receive(:fetch).with("LOCAL_S3_ENDPOINT_EXTERNAL", nil).and_return("http://updated-url.example.com/")
-      expect(fake_bucket).to receive(:presigned_post).with(hash_including(url: "http://updated-url.example.com/my-bucket"))
+      expect(fake_bucket).to receive(:presigned_post).with(hash_including(url: "http://updated-url.example.com/my-bucket", content_length_range: 0..UploadingController::MAX_UPLOAD_SIZE))
       login
       get :add, params: { id: 0 }
     end

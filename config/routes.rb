@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   # Accounts
   get '/login' => 'sessions#new', as: :login
   post '/login' => 'sessions#create'
+  post '/csp_reports' => 'csp_reports#create'
   delete '/logout' => 'sessions#destroy', as: :logout
   patch '/confirm_tos' => 'sessions#confirm_tos', as: :confirm_tos
   get '/users/:id/templates' => redirect('/users/%{id}/characters')
@@ -87,6 +88,7 @@ Rails.application.routes.draw do
       get :delete_history
       get :stats
       post :warnings
+      get :warnings, action: :confirm_warnings # the dismiss link without JavaScript
       get :split
       post :do_split
     end
@@ -120,6 +122,15 @@ Rails.application.routes.draw do
   # Blocks
   resources :blocks, except: [:show]
 
+  # OAuth2 provider
+  use_doorkeeper do
+    skip_controllers :applications
+  end
+  use_doorkeeper_openid_connect
+  resources :oauth_clients do
+    member { patch :renew_secret }
+  end
+
   # API
   namespace :api do
     namespace :v1 do
@@ -132,6 +143,7 @@ Rails.application.routes.draw do
       resources :characters, only: [:index, :show, :update] do
         collection { post :reorder }
       end
+      resources :favorites, only: :index
       resources :galleries, only: :show
       resources :icons, only: [] do
         collection { post :s3_delete }
@@ -142,6 +154,7 @@ Rails.application.routes.draw do
       resources :index_sections, only: [] do
         collection { post :reorder }
       end
+      get '/replies' => 'replies#search', as: :search_replies
       resources :replies, only: [] do
         member { get :bookmark }
       end

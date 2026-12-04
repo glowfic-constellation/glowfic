@@ -4,12 +4,12 @@
 
 ### Dependencies
 
-*   [Ruby](https://www.ruby-lang.org/en/) 3.4
-*   [Rails](http://rubyonrails.org/) 7.2
+*   [Ruby](https://www.ruby-lang.org/en/) 4.0
+*   [Rails](http://rubyonrails.org/) 8.1
 *   [Redis](https://redis.io/topics/quickstart)
 *   [PostgreSQL](https://www.postgresql.org/)
 
-If you are not acquainted with Rails, it may help to go through the [Getting Started with Rails](http://guides.rubyonrails.org/v7.1/getting_started.html) tutorial for Rails 7.1.
+If you are not acquainted with Rails, it may help to go through the [Getting Started with Rails](http://guides.rubyonrails.org/v8.1/getting_started.html) tutorial for Rails 8.1.
 If you wish to learn Ruby, try out the [quickstart](https://www.ruby-lang.org/en/documentation/quickstart/) guide provided on their website, or if you are already acquainted with various programming languages, try the [Learn X in Y minutes](https://learnxinyminutes.com/docs/ruby/) tutorial for Ruby.
 
 This README mostly focuses on how to get started developing this project with Docker – in any environment with Docker installed you should be able to have the Glowfic server up and running.
@@ -113,21 +113,22 @@ You should now be able to execute the server, as before but now with the latest 
 
 ### Validation tools
 
-We use the following tools to make sure our code is clean and standards-ctompliant:
+We use the following tools to make sure our code is clean and standards-compliant:
 
 * The [W3 HTML validator](https://validator.w3.org/)
 * [traceroute](https://github.com/amatsuda/traceroute)
 * [rails_best_practices](https://github.com/flyerhzm/rails_best_practices)
-* [sass-lint](https://github.com/sasstools/sass-lint)
 
 We run the following tools through github actions:
 * [brakeman](https://github.com/presidentbeef/brakeman)
 * [ESLint](https://eslint.org/)
 * [haml-lint](https://github.com/sds/haml-lint)
 * [Rubocop](https://github.com/rubocop-hq/rubocop)
+* [stylelint](https://stylelint.io/)
+* [bundler-audit](https://github.com/rubysec/bundler-audit) (its own workflow)
+* [CodeQL](https://codeql.github.com/)
 
 CodeClimate runs the following tools automatically:
-* [bundler-audit](https://github.com/rubysec/bundler-audit)
 * [duplication](https://github.com/codeclimate/codeclimate-duplication)
 * [fixme](https://github.com/codeclimate/codeclimate-fixme)
 

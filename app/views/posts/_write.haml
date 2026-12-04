@@ -36,6 +36,10 @@
     - else
       = submit_tag (post.new_record? ? 'Post' : 'Save'), class: 'button', id: 'submit_button', data: { disable_with: 'Saving...' }
       = submit_tag "Preview", class: 'button', id: 'preview_button', name: 'button_preview', data: { disable_with: 'Previewing...' }
+      - unless post.new_record?
+        %label.vmid{title: "A minor edit will not update the post's last-updated time or bump it in recently-updated listings."}
+          = check_box_tag :minor, '1', false, class: 'vmid'
+          Minor edit
 
   .subber Metadata
   .even
@@ -51,6 +55,7 @@
       = f.label :viewer_ids, '&#8627; Who can view this post? '.html_safe
       = f.collection_select(:viewer_ids, User.active.where.not(id: post.user_id).ordered,
         :id, :username, { selected: @viewer_ids.nil? ? post.viewer_ids : @viewer_ids }, { multiple: true })
+    = hidden_field_tag :allow_privacy, @allow_privacy
 
     #current_authors
       = f.label :joined_author_ids, 'Current authors:'
@@ -83,7 +88,7 @@
     .even
       .details Notes written here are visible only to you. They will be displayed by the New Reply form.
       %br
-      = f.text_area :private_note, value: params[:post].try(:[], :private_note) || post.author_for(current_user)&.private_note
+      = f.text_area :private_note, value: params[:post].try(:[], :private_note) || post.author_for(current_user)&.private_note, 'aria-labelledby': 'post-notes'
 
   .subber Content
   - if post.id.present? && !post.editable_by?(current_user)

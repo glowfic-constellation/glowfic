@@ -41,7 +41,7 @@ services:
       RESQUE_TERM_TIMEOUT: 7
       QUEUES: mailer,notifier,high,*
   redis:
-    image: redis:7.2-alpine
+    image: valkey/valkey:9-alpine
     ports:
       - 6379:6379
   postgres:
@@ -50,16 +50,19 @@ services:
       - POSTGRES_PASSWORD=postgres
       - PGUSER=postgres
       - PGPASSWORD=postgres
-    image: postgres:16-alpine
+    image: postgres:18-alpine
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      # 18+ images keep data in /var/lib/postgresql/<major>/docker and refuse to
+      # start with a mount at /var/lib/postgresql/data. The old postgres-data
+      # volume (Postgres 16) is no longer mounted: see "Upgrading Postgres" in the README.
+      - postgresql-data:/var/lib/postgresql
     ports:
       - 5432:5432
   # S3-compatible object store for icon uploads (replaces MinIO).
   # /data must be a named volume: the image runs as uid 10001 and can't
   # write a host directory owned by someone else.
   s3:
-    image: rustfs/rustfs:1.0.0-rc.6
+    image: rustfs/rustfs:1.0.6
     environment:
       - RUSTFS_ACCESS_KEY=glowfic_s3
       - RUSTFS_SECRET_KEY=glowfic_s3
@@ -73,6 +76,6 @@ services:
 
 volumes:
   bundler-volume:
-  postgres-data:
+  postgresql-data:
   webdrivers:
   rustfs-data:
