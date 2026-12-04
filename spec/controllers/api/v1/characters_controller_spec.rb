@@ -318,6 +318,17 @@ RSpec.describe Api::V1::CharactersController do
       expect(character.reload.default_icon_id).to eq(icon.id)
     end
 
+    it "does not attach someone else's gallery" do
+      character = create(:character)
+      gallery = create(:gallery, user: character.user)
+      character.galleries << gallery
+      api_login_as(character.user)
+      put :update, params: { id: character.id, character: { gallery_ids: [gallery.id, create(:gallery).id] } }
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body['errors'][0]['message']).to eq("Galleries must be yours")
+      expect(character.reload.gallery_ids).to eq([gallery.id])
+    end
+
     it "does not change icon if someone else's icon provided" do
       icon = create(:icon)
       character = create(:character, user: icon.user, default_icon_id: icon.id)

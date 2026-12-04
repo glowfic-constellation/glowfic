@@ -141,6 +141,7 @@ class Reply < ApplicationRecord
       next if author.id == user_id
       next unless author.email.present?
       next unless author.email_notifications?
+      next unless post.visible_to?(author) # e.g. removed from the access list since they wrote in it
       UserMailer.post_has_new_reply(author.id, self.id).deliver_later
     end
   end

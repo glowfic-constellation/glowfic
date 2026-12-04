@@ -243,7 +243,7 @@ class PostsController < WritableController
         @post.settings = settings
         @post.content_warnings = warnings
         @post.labels = labels
-        process_npc(@post, permitted_character_params)
+        process_npc(@post, permitted_character_params) if can_edit_content?
         @post.save!
         @post.author_for(current_user)&.update!(private_note: @post.private_note) if is_author
       end
@@ -548,8 +548,13 @@ class PostsController < WritableController
 
   def update_params
     permitted = permitted_params
-    return permitted if @post.editable_by?(current_user) || current_user.has_permission?(:edit_posts)
+    return permitted if can_edit_content?
     permitted.except(*CONTENT_PARAMS)
+  end
+
+  # other authors may only change the post's metadata
+  def can_edit_content?
+    @post.editable_by?(current_user) || current_user.has_permission?(:edit_posts)
   end
 
   def permitted_params(include_associations=true)
