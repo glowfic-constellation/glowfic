@@ -8,7 +8,7 @@ class Api::V1::PostsController < Api::ApiController
   end
 
   api :GET, '/posts', 'Load all posts, optionally filtered. Results are ordered by subject unless otherwise specified.'
-  header 'Authorization', 'Authorization token for a user in the format "Authorization" : "Bearer [token]". Required only when owed, favorites or unread is true.', required: false
+  header 'Authorization', 'Authorization token for a user in the format "Authorization" : "Bearer [token]". Required only when owed, favorites, unread or unread_counts is true.', required: false
   param :q, String, required: false, desc: 'Subject search term'
   param :min, String, required: false, desc: 'If present, returns only ID and subject per post'
   param :page, :number, required: false, desc: 'Page in results (25 per page)'
@@ -21,14 +21,16 @@ class Api::V1::PostsController < Api::ApiController
   param :favorites, :boolean, required: false, desc: "If true, returns only posts shown on the current user's Favorites page: posts the user favorited, posts in continuities the user favorited, and posts where a favorited user is an author. Like that page, excludes posts the user has ignored (if the user hides ignored posts from all lists), posts hidden by the user's blocks and Site testing posts. Use order=tagged_at for the page's ordering. Requires authentication."
   param :unread, :boolean, required: false, desc: "If true, returns only posts with content the current user has not read, as on the Unread page (excluding posts and continuities the user has hidden from it). Requires authentication."
   param :opened, :boolean, required: false, desc: "Only used when unread is true. If true, returns only unread posts the user has opened before; if false, also returns posts the user has never opened. Defaults to the user's 'Display opened threads only' preference, as on the Unread page."
+  param :unread_counts, :boolean, required: false, desc: "If true, each post also has num_unread_replies: how many of its num_replies were written since the current user last read it. All of them if the user has never opened the post (or marked its continuity read). Not included when min is given. Requires authentication."
   param :order, ['subject', 'tagged_at'], required: false, desc: "Result ordering: 'subject' (default, alphabetical) or 'tagged_at' (most recently updated first)"
-  error 401, "You must be logged in to request owed, favorite or unread posts"
+  error 401, "You must be logged in to request owed, favorite or unread posts, or unread counts"
   error 422, "Invalid parameters provided"
   def index
     owed = ActiveModel::Type::Boolean.new.cast(params[:owed])
     favorites = ActiveModel::Type::Boolean.new.cast(params[:favorites])
     unread = ActiveModel::Type::Boolean.new.cast(params[:unread])
-    if (owed || favorites || unread) && !logged_in?
+    unread_counts = ActiveModel::Type::Boolean.new.cast(params[:unread_counts])
+    if (owed || favorites || unread || unread_counts) && !logged_in?
       login_required
       return
     end
@@ -71,7 +73,9 @@ class Api::V1::PostsController < Api::ApiController
     # queries, instead of one reply count, author and section query per post (see boards#posts).
     page_ids = paginate(queryset, per_page: 25).pluck(:id)
     posts = Post.where(id: page_ids).with_reply_count.select('posts.*').includes(:board, :ordered_joined_authors, :section).index_by(&:id).values_at(*page_ids)
-    render json: { results: posts.as_json(min: params[:min].present?) }
+    min = params[:min].present?
+    counts = Post.unread_reply_counts_for(current_user, page_ids) if unread_counts && !min
+    render json: { results: posts.as_json(min: min, unread_counts: counts) }
   end
 
   api :GET, '/posts/:id', 'Load a single post as a JSON resource'

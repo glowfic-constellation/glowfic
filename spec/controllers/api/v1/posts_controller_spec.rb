@@ -472,6 +472,69 @@ RSpec.describe Api::V1::PostsController do
         end
       end
 
+      context "with unread_counts" do
+        let(:user) { create(:user) }
+        let(:time) { 10.minutes.ago }
+        let!(:unopened_post) { Timecop.freeze(time) { create(:post, num_replies: 2) } }
+        let!(:opened_post) { Timecop.freeze(time) { create(:post, num_replies: 2) } }
+        let!(:read_post) { Timecop.freeze(time) { create(:post, num_replies: 1) } }
+
+        def unread_counts
+          expect(response).to have_http_status(200), response.body
+          response.parsed_body['results'].to_h { |post| [post['id'], post['num_unread_replies']] }
+        end
+
+        before(:each) do
+          opened_post.mark_read(user, at_time: time + 1.minute)
+          read_post.mark_read(user, at_time: time + 1.minute)
+          Timecop.freeze(time + 5.minutes) { create_list(:reply, 3, post: opened_post) }
+        end
+
+        it "requires login" do
+          get :index, params: { unread_counts: true }
+          expect(response).to have_http_status(401)
+        end
+
+        it "returns how many replies the user has not read in each post" do
+          Post.find(opened_post.id).mark_read(create(:user)) # someone else's reading doesn't count
+          api_login_as(user)
+          get :index, params: { unread_counts: true }
+          expect(unread_counts).to eq(unopened_post.id => 2, opened_post.id => 3, read_post.id => 0)
+        end
+
+        it "combines with unread" do
+          api_login_as(user)
+          get :index, params: { unread: true, unread_counts: true }
+          expect(unread_counts).to eq(unopened_post.id => 2, opened_post.id => 3)
+        end
+
+        it "uses the time the continuity was marked read for posts the user never opened" do
+          unopened_post.board.mark_read(user, at_time: time + 1.minute)
+          Timecop.freeze(time + 5.minutes) { create(:reply, post: unopened_post) }
+          api_login_as(user)
+          get :index, params: { unread_counts: true, board_id: unopened_post.board_id }
+          expect(unread_counts).to eq(unopened_post.id => 1)
+        end
+
+        it "counts all posts in one query" do
+          api_login_as(user)
+          counts = []
+          callback = lambda { |*, payload| counts << payload[:sql] if payload[:sql].include?('read_posts') }
+          ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+            get :index, params: { unread_counts: true }
+          end
+          expect(counts.size).to eq(1)
+        end
+
+        it "leaves the counts out with min and by default" do
+          api_login_as(user)
+          get :index, params: { unread_counts: true, min: 'true' }
+          expect(response.parsed_body['results'][0].keys).to contain_exactly('id', 'subject')
+          get :index
+          expect(response.parsed_body['results'][0]).not_to have_key('num_unread_replies')
+        end
+      end
+
       context "with unread" do
         let(:user) { create(:user) }
         let(:time) { 10.minutes.ago }

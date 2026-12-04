@@ -8,8 +8,9 @@ class PostPresenter
 
   def as_json(options={})
     return min_json(post) if options[:min]
-    return includeless_json(post) unless options[:include]
-    included_json(post, options[:include])
+    post_json = options[:include] ? included_json(post, options[:include]) : includeless_json(post)
+    post_json[:num_unread_replies] = options[:unread_counts].fetch(post.id, 0) if options[:unread_counts]
+    post_json
   end
 
   private
