@@ -4,7 +4,7 @@
   .sub= f.label :name
   %div{class: cycle('even', 'odd')}
     - if current_user.admin? || f.object.user_id == current_user.id
-      = f.text_field :name, placeholder: "Tag Name"
+      = f.text_field :name, placeholder: "Tag Name", required: true
     - else
       = f.object.name
 %div

@@ -18,7 +18,7 @@
     - unless @message.thread_id.present?
       %div
         .sub.padding-10= f.label :subject
-        .odd.padding-10= f.text_field :subject, placeholder: 'Subject'
+        .odd.padding-10= f.text_field :subject, placeholder: 'Subject', maxlength: 255
     #message-row
       .sub.padding-10.vtop= f.label :message
       .even.padding-10= f.text_area :message

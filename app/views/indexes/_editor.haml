@@ -2,7 +2,7 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Index Name"
+  .even= f.text_field :name, placeholder: "Index Name", required: true
 %div
   .sub Owner
   .odd= @index.user.deleted? ? '(deleted user)' : @index.user.username

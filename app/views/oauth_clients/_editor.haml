@@ -2,7 +2,7 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: 'Application name'
+  .even= f.text_field :name, placeholder: 'Application name', required: true
 %div
   .sub.vtop= f.label :redirect_uri, 'Redirect URIs'
   .odd

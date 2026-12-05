@@ -9,7 +9,7 @@
       = f.select :board_id, options_from_collection_for_select(allowed_boards(@board_section, current_user), :id, :name, @board_section.board_id), {}, class: 'chosen-select'
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Section Name"
+  .even= f.text_field :name, placeholder: "Section Name", required: true, maxlength: 255
 %div
   .sub.vtop= f.label :description
   .odd= f.text_area :description
