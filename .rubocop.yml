@@ -324,7 +324,7 @@ Rails/WhereRange:
 ################## RSpec #################################
 
 RSpec:
-  NewCops: '3.10'
+  NewCops: '3.11'
 
 RSpec/BeEq:
   Enabled: false

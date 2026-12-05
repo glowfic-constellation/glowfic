@@ -23,7 +23,7 @@ RSpec.describe "Unread posts" do
       read.mark_read(user)
     end
 
-    long = create(:post, subject: 'long unread', num_replies: 26)
+    create(:post, subject: 'long unread', num_replies: 26)
 
     visit unread_posts_path
     expect(page).to have_selector('.post-subject', count: 6)
