@@ -7,6 +7,7 @@ class User < ApplicationRecord
   MIN_USERNAME_LEN = 3
   MAX_USERNAME_LEN = 80
   MIN_PASSWORD_LEN = 6
+  WRAPPED_LEGACY_PREFIX = 'wrapped$' # see #wrap_legacy_hash!
   CURRENT_TOS_VERSION = 20181109
   RESERVED_NAMES = ['(deleted user)', 'Glowfic Constellation']
 
@@ -72,16 +73,29 @@ class User < ApplicationRecord
 
   nilify_blanks
 
-  # New and re-hashed passwords are bcrypt hashes in `crypted`. Older accounts still hold a
-  # salted SHA1 hash there until their next login (see Authentication#upgrade_password_hash).
+  # New and re-hashed passwords are bcrypt hashes in `crypted`. Older accounts hold a salted SHA1 hash there, or,
+  # once `rake users:wrap_legacy_hashes` has run, that SHA1 hash wrapped in bcrypt; either is replaced by a plain
+  # bcrypt hash at their next login (see Authentication#upgrade_password_hash).
   def authenticate(password)
     return bcrypt_matches?(password) if bcrypt_hash?
+    return wrapped_legacy_matches?(password) if wrapped_legacy_hash?
     return crypted == legacy_salted_sha1(password) if salt_uuid.present?
     crypted == legacy_username_salted_sha1(password)
   end
 
   def bcrypt_hash?
     crypted.to_s.start_with?('$2')
+  end
+
+  def wrapped_legacy_hash?
+    crypted.to_s.start_with?(WRAPPED_LEGACY_PREFIX)
+  end
+
+  # Wraps a legacy SHA1 hash in bcrypt, which needs only the stored hash, not the password, so a leaked database no
+  # longer gives fast-to-crack SHA1 hashes. Returns whether it changed anything.
+  def wrap_legacy_hash!
+    return false if bcrypt_hash? || wrapped_legacy_hash? || crypted.blank?
+    update_columns(crypted: WRAPPED_LEGACY_PREFIX + BCrypt::Password.create(crypted)) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def gon_attributes
@@ -156,6 +170,13 @@ class User < ApplicationRecord
 
   def bcrypt_matches?(unencrypted)
     BCrypt::Password.new(crypted) == unencrypted
+  rescue BCrypt::Errors::InvalidHash
+    false
+  end
+
+  def wrapped_legacy_matches?(unencrypted)
+    legacy = salt_uuid.present? ? legacy_salted_sha1(unencrypted) : legacy_username_salted_sha1(unencrypted)
+    BCrypt::Password.new(crypted.delete_prefix(WRAPPED_LEGACY_PREFIX)) == legacy
   rescue BCrypt::Errors::InvalidHash
     false
   end
