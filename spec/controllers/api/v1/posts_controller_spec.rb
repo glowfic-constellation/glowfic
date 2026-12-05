@@ -665,6 +665,13 @@ RSpec.describe Api::V1::PostsController do
   end
 
   describe "GET show" do
+    it "gives the opening post's editor and its text as the site shows it" do
+      post = create(:post, content: '*hello*', editor_mode: 'md')
+      get :show, params: { id: post.id }
+      expect(response.parsed_body['editor_mode']).to eq('md')
+      expect(response.parsed_body['content_html']).to eq('<p><em>hello</em></p>')
+    end
+
     it "requires valid post", :show_in_doc do
       get :show, params: { id: 0 }
       expect(response).to have_http_status(404)

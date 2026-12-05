@@ -29,6 +29,17 @@ RSpec.describe Api::V1::RepliesController do
       expect(response.parsed_body[2]['character_name']).to eq(calias.name)
     end
 
+    it "gives each reply's editor and its text as the site shows it" do
+      post = create(:post)
+      create(:reply, post: post, content: "**bold**\nnext line", editor_mode: 'md')
+      create(:reply, post: post, content: 'plain <script>alert(1)</script>text', editor_mode: 'html')
+      get :index, params: { post_id: post.id }
+      results = response.parsed_body
+      expect(results.pluck('editor_mode')).to eq(['md', 'html'])
+      expect(results[0]['content_html']).to eq("<p><strong>bold</strong><br>\nnext line</p>")
+      expect(results[1]['content_html']).to eq('<p>plain text</p>')
+    end
+
     it "paginates" do
       post = create(:post, num_replies: 5, with_icon: true, with_character: true)
       get :index, params: { post_id: post.id, per_page: 2, page: 3 }

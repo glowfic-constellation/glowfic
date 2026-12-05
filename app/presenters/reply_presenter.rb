@@ -10,6 +10,8 @@ class ReplyPresenter
     reply_json = {
       id: reply.id,
       content: reply.content,
+      editor_mode: reply.editor_mode,
+      content_html: ApplicationController.helpers.written_content(reply),
       created_at: reply.created_at,
       updated_at: reply.updated_at,
       character_name: reply.name, # handles alias

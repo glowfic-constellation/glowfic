@@ -32,7 +32,11 @@ class PostPresenter
 
   def included_json(post, includes)
     post_json = includeless_json(post)
-    post_json[:content] = post.content if includes.include?(:content)
+    if includes.include?(:content)
+      post_json[:content] = post.content
+      post_json[:editor_mode] = post.editor_mode
+      post_json[:content_html] = ApplicationController.helpers.written_content(post)
+    end
     post_json[:character] = character(post) if includes.include?(:character)
     post_json[:icon] = icon(post) if includes.include?(:icon)
     post_json
