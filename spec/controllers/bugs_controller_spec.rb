@@ -22,5 +22,20 @@ RSpec.describe BugsController do
       expect(response.status).to eq(200)
       expect(response.parsed_body).to eq({})
     end
+
+    it "shortens long response fields" do
+      login
+      expect(ExceptionNotifier).to receive(:notify_exception) do |_, data:|
+        expect(data[:response_body].length).to eq(BugsController::MAX_FIELD_LENGTH)
+      end
+      post :create, params: { response_body: 'x' * 50_000 }
+    end
+
+    it "stops mailing after a few reports an hour from one account" do
+      login
+      expect(ExceptionNotifier).to receive(:notify_exception).exactly(BugsController::MAX_REPORTS_PER_HOUR).times
+      (BugsController::MAX_REPORTS_PER_HOUR + 1).times { post :create, params: { response_text: 'abc' } }
+      expect(response).to have_http_status(429)
+    end
   end
 end
