@@ -231,6 +231,50 @@ RSpec.describe RepliesController, 'POST create' do
     expect(flash[:error]).to eq("This looks like a duplicate. Did you attempt to post this twice? Please resubmit if this was intentional.")
   end
 
+  it "shows unseen replies when posting previewed multi replies (#2532)" do
+    reply_post = create(:post)
+    login_as(reply_post.user)
+    reply_post.mark_read(reply_post.user)
+    create(:reply, post: reply_post)
+
+    expect {
+      post :create, params: {
+        button_submit_previewed_multi_reply: true,
+        multi_replies_json: [
+          { post_id: reply_post.id, content: 'first', editor_mode: 'html' },
+          { post_id: reply_post.id, content: 'second', editor_mode: 'html' },
+        ].to_json,
+      }
+    }.not_to change { Reply.count }
+
+    expect(response).to have_http_status(200)
+    expect(flash[:error]).to eq("There has been 1 new reply since you last viewed this post.")
+    expect(assigns(:multi_replies).map(&:content)).to eq(['first', 'second'])
+    expect(assigns(:adding_to_multi_reply)).to be(true)
+  end
+
+  it "shows unseen replies when posting previewed multi replies that start with a duplicate" do
+    reply_post = create(:post)
+    login_as(reply_post.user)
+    reply_post.mark_read(reply_post.user)
+    create(:reply, post: reply_post)
+    dupe_reply = create(:reply, user: reply_post.user, post: reply_post)
+
+    expect {
+      post :create, params: {
+        button_submit_previewed_multi_reply: true,
+        multi_replies_json: [
+          { post_id: reply_post.id, content: dupe_reply.content, editor_mode: 'html' },
+          { post_id: reply_post.id, content: 'second', editor_mode: 'html' },
+        ].to_json,
+      }
+    }.not_to change { [Reply.count, ReplyDraft.count] }
+
+    expect(response).to have_http_status(200)
+    expect(flash[:error]).to start_with("This looks like a duplicate.")
+    expect(assigns(:multi_replies).map(&:content)).to eq([dupe_reply.content, 'second'])
+  end
+
   it "requires valid params if read" do
     user = create(:user)
     login_as(user)
