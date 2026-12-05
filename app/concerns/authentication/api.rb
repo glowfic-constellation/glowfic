@@ -45,7 +45,9 @@ module Authentication::Api
     def user_from_token
       user_id = decoded_api_token[:user_id]
       return unless user_id
-      Authentication.oauth_user(user_id)
+      user = Authentication.oauth_user(user_id)
+      # tokens from before "Log out everywhere else" stop working; tokens from before the version existed are 0
+      user if user && decoded_api_token[:session_version].to_i == user.session_version
     end
 
     def decoded_api_token
