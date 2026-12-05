@@ -644,7 +644,7 @@ RSpec.describe RepliesController, 'POST create' do
 
     it "requires access to the post" do
       reply = create(:reply, content: 'original')
-      reply.post.update!(privacy: :private)
+      reply.post.update!(privacy: :access_list) # a writer can read a private post, but not an access list without them
       login_as(reply.user)
 
       expect { submit_multi_reply(reply, 'changed') }.not_to change { Reply.count }
