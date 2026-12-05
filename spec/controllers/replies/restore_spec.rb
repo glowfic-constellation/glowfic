@@ -49,6 +49,27 @@ RSpec.describe RepliesController, 'POST restore' do
     expect(flash[:error]).to eq('You do not have permission to modify this reply.')
   end
 
+  it "restores a reply deleted before a split into the new post, in place" do
+    rpost = create(:post)
+    replies = create_list(:reply, 5, post: rpost, user: rpost.user)
+    early_deleted, split_at, after_split, late_deleted, last = replies
+    early_deleted.destroy!
+    late_deleted.destroy!
+
+    SplitPostJob.perform_now(split_at.id, 'new thread')
+    new_post = Post.find_by(subject: 'new thread')
+    expect(new_post.replies.ordered).to eq([after_split, last])
+
+    login_as(rpost.user)
+    post :restore, params: { id: late_deleted.id }
+    expect(flash[:success]).to eq("Reply restored.")
+    expect(new_post.replies.ordered.pluck(:id)).to eq([after_split.id, late_deleted.id, last.id])
+    expect(new_post.replies.ordered.pluck(:reply_order)).to eq([0, 1, 2])
+
+    post :restore, params: { id: early_deleted.id }
+    expect(rpost.replies.ordered.pluck(:id)).to eq([early_deleted.id])
+  end
+
   it "handles mid reply deletion" do
     rpost = create(:post)
     replies = create_list(:reply, 4, post: rpost, user: rpost.user)
