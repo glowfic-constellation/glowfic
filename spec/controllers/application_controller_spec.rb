@@ -284,6 +284,15 @@ RSpec.describe ApplicationController do
         expect(assigns(:unread_ids)).to match_array([partread, hidden_partread].map(&:id))
       end
 
+      it "only looks up the opened posts on the page" do
+        elsewhere = create(:post)
+        elsewhere.mark_read(user)
+        on_page = create(:post)
+
+        controller.send(:posts_from_relation, Post.where(id: on_page.id))
+        expect(assigns(:opened_ids)).to be_empty
+      end
+
       it "can calculate unread count" do
         other_user = create(:user)
 

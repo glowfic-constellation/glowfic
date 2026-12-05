@@ -202,9 +202,10 @@ class ApplicationController < ActionController::Base
 
   def calculate_view_status(posts, with_unread: false)
     post_views = Post::View.where(user_id: current_user.id).where.not(read_at: nil)
-    @opened_ids ||= post_views.pluck(:post_id)
+    # only the posts on this page: a heavy reader has opened thousands
+    opened_posts = post_views.where(post_id: posts.map(&:id)).select([:post_id, :read_at]).to_a
+    @opened_ids = (@opened_ids || []) | opened_posts.map(&:post_id)
 
-    opened_posts = post_views.where(post_id: posts.map(&:id)).select([:post_id, :read_at])
     unread_views = opened_posts.select do |view|
       post = posts.detect { |p| p.id == view.post_id }
       post && view.read_at < post.tagged_at
