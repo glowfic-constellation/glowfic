@@ -2,7 +2,7 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Template Name"
+  .even= f.text_field :name, placeholder: "Template Name", required: true
 %div
   .sub.vtop= f.label :description
   .odd= f.text_area :description
