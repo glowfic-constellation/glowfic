@@ -189,8 +189,8 @@
     .info + Show First Post
     .hidden
       = render 'replies/single', reply: @post, split_ui: split_ui
-- if @replies.present?
-  = render 'posts/paginator', paginated: @replies
+- paginator = render('posts/paginator', paginated: @replies) if @replies.present?
+= paginator
 = render partial: 'replies/single', collection: @replies, as: :reply, locals: { split_ui: split_ui }
 - if @post.complete? && (@replies.empty? || (@replies.last.id == @post.last_reply_id))
   .post-ender Here Ends This Thread
@@ -206,8 +206,7 @@
   .post-ender This Thread Is On Hiatus
 - if @post.abandoned? && (@replies.empty? || (@replies.last.id == @post.last_reply_id))
   .post-ender This Thread Has Been Permanently Abandoned
-- if @replies.present?
-  = render 'posts/paginator', paginated: @replies
+= paginator
 - if logged_in? && @unread.nil?
   %a.noheight{id: "unread"}= " "
 - if @post.taggable_by?(current_user) && !split_ui

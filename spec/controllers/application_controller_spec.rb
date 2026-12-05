@@ -156,6 +156,8 @@ RSpec.describe ApplicationController do
       expect(fetched3.has_content_warnings?).to eq(true)
       expect(fetched2.content_warnings).to match_array([warning1])
       expect(fetched3.content_warnings).to match_array([warning1, warning2])
+      expect(controller.send(:content_warning_names, fetched1)).to eq([])
+      expect(controller.send(:content_warning_names, fetched3)).to eq([warning1.name, warning2.name])
 
       expect(fetched1.reply_count).to eq(0)
       expect(fetched2.reply_count).to eq(1)

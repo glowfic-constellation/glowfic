@@ -18,6 +18,15 @@ RSpec.describe "Query counts" do
       expect_constant_queries("/posts/#{post.id}") { 3.times { add_reply.call } }
     end
 
+    it "does not run a query per author content warning" do
+      post = create(:post)
+      add_warnings = -> { 2.times { create(:reply, post: post, user: create(:user, content_warnings: create_list(:content_warning, 2))) } }
+      add_warnings.call
+
+      expect_constant_queries("/posts/#{post.id}", matching: /FROM "tags"/) { add_warnings.call }
+      expect(response.body).to include(post.authors.last.content_warnings.first.name)
+    end
+
     it "counts the post's and replies' edit history in one query" do
       post = create(:post)
       create(:reply, post: post)
@@ -76,6 +85,13 @@ RSpec.describe "Query counts" do
         post = create(:post, user: user, character: create(:character, user: user), board: create(:board))
         create(:reply, post: post, user: create(:user))
       end
+      add_post.call
+
+      expect_constant_queries("/posts") { 3.times { add_post.call } }
+    end
+
+    it "does not look up content warnings per post" do
+      add_post = -> { create(:post, board: create(:board), content_warnings: [create(:content_warning)]) }
       add_post.call
 
       expect_constant_queries("/posts") { 3.times { add_post.call } }
