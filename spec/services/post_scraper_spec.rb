@@ -167,11 +167,18 @@ RSpec.describe PostScraper do
     expect(Character.count).to eq(8)
   end
 
+  it "does not fetch page links off Dreamwidth" do
+    scraper = PostScraper.new('http://wild-pegasus-appeared.dreamwidth.org/403.html')
+    inside = stub_request(:get, 'http://10.0.0.1/admin')
+    expect { scraper.send(:doc_from_url, 'http://10.0.0.1/admin') }.to raise_error(InvalidDreamwidthURL)
+    expect(inside).not_to have_been_requested
+  end
+
   it "can fail a download" do
     url = 'http://wild-pegasus-appeared.dreamwidth.org/403.html?style=site&view=flat'
     scraper = PostScraper.new(url)
 
-    expect(HTTParty).to receive(:get).with(url).exactly(3).times.and_raise(Net::OpenTimeout, 'example failure')
+    expect(HTTParty).to receive(:get).with(url, anything).exactly(3).times.and_raise(Net::OpenTimeout, 'example failure')
 
     expect {
       scraper.send(:doc_from_url, url)
@@ -183,12 +190,12 @@ RSpec.describe PostScraper do
     scraper = PostScraper.new(url)
 
     html = "<!DOCTYPE html>\n<html></html>\n"
-    stub_with_body = double
+    stub_with_body = double(code: 200, headers: {})
     allow(stub_with_body).to receive(:body).and_return(html)
     expect(stub_with_body).to receive(:body)
 
-    allow(HTTParty).to receive(:get).with(url).once.and_raise(Net::OpenTimeout, 'example failure')
-    allow(HTTParty).to receive(:get).with(url).and_return(stub_with_body)
+    allow(HTTParty).to receive(:get).with(url, anything).once.and_raise(Net::OpenTimeout, 'example failure')
+    allow(HTTParty).to receive(:get).with(url, anything).and_return(stub_with_body)
 
     expect(scraper.send(:doc_from_url, url).to_s).to eq(html)
   end

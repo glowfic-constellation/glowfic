@@ -52,7 +52,7 @@ class PostScraper < Object
 
     begin
       sleep THROTTLE_SECONDS
-      data = HTTParty.get(url).body
+      data = DreamwidthFetcher.get(url)
     rescue Net::OpenTimeout => e
       retried += 1
       base_message = "Failed to get #{url}: #{e.message}"
