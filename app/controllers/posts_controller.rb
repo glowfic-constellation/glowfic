@@ -591,6 +591,7 @@ class PostsController < WritableController
       :section_id,
       :status,
       :threaded,
+      :import_anyway,
     ]
     params.permit(allowed_params)
   end

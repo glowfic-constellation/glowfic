@@ -66,11 +66,26 @@ RSpec.describe PostImporter do
         expect(ScrapePostJob).to have_been_enqueued
       end
 
-      it "does not raise error on different continuity imports" do
+      it "raises error when the title is already in another continuity (#617)" do
         importer = PostImporter.new(url)
-        params = { board_id: post.board_id + 1 }
+        params = { board_id: create(:board).id }
+        expect { importer.import(params, user: nil) }.to raise_error(AlreadyImported, /another continuity/)
+        expect(ScrapePostJob).not_to have_been_enqueued
+      end
+
+      it "imports into another continuity when told to import anyway" do
+        importer = PostImporter.new(url)
+        board = create(:board)
+        params = ActionController::Parameters.new(board_id: board.id, import_anyway: '1').permit!
         expect { importer.import(params, user: nil) }.not_to raise_error
         expect(ScrapePostJob).to have_been_enqueued
+        expect(ActiveJob::Base.queue_adapter.enqueued_jobs.last[:args].to_s).not_to include('import_anyway')
+      end
+
+      it "still refuses the same continuity when told to import anyway" do
+        importer = PostImporter.new(url)
+        params = { board_id: post.board_id, import_anyway: '1' }
+        expect { importer.import(params, user: nil) }.to raise_error(AlreadyImported, /already been imported!/)
       end
 
       it "raises error on duplicate" do

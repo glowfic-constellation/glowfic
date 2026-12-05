@@ -6,10 +6,10 @@ class PostImporter < Object
 
   def import(params, user:)
     validate_url!
-    validate_duplicate!(params[:board_id]) unless params[:threaded]
+    validate_duplicate!(params[:board_id], import_anyway: params[:import_anyway].present?) unless params[:threaded]
     validate_usernames!
 
-    ScrapePostJob.perform_later(@url, params, user: user)
+    ScrapePostJob.perform_later(@url, params.except(:import_anyway), user: user)
   end
 
   def self.valid_dreamwidth_url?(url)
@@ -31,11 +31,20 @@ class PostImporter < Object
     raise InvalidDreamwidthURL.new('Invalid URL provided.') unless self.class.valid_dreamwidth_url?(@url)
   end
 
-  def validate_duplicate!(board_id)
+  # The same title in the same continuity is taken to be this thread, imported before. The same title elsewhere
+  # often is too (#617: one thread was imported into two continuities), but titles do repeat, so the importer can
+  # tick "Import anyway" for those.
+  def validate_duplicate!(board_id, import_anyway: false)
     subject = dreamwidth_doc.at_css('.entry .entry-title').text.strip
-    subj_post = Post.where(subject: subject, board_id: board_id).first
-    return unless subj_post
-    raise AlreadyImported.new("This thread has already been imported! " + ScrapePostJob.view_post(subj_post.id))
+    same_title = Post.where(subject: subject)
+    if (subj_post = same_title.find_by(board_id: board_id))
+      raise AlreadyImported.new("This thread has already been imported! " + ScrapePostJob.view_post(subj_post.id))
+    end
+    return if import_anyway
+    return unless (subj_post = same_title.ordered_by_id.first)
+    msg = "A thread with this title has already been imported into another continuity. " + ScrapePostJob.view_post(subj_post.id) +
+          " If this is a different thread, tick \"Import anyway\" and import it again."
+    raise AlreadyImported.new(msg)
   end
 
   def validate_usernames!
