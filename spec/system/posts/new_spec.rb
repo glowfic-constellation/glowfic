@@ -12,6 +12,13 @@ RSpec.describe "Creating posts" do
     expect(page).to have_no_selector(".flash.error")
 
     click_button "Post"
+    # the browser stops a missing subject before it is sent
+    expect(page.evaluate_script("document.getElementById('post_subject').validity.valueMissing")).to be(true)
+    expect(page).to have_no_selector('.flash.error')
+
+    # without the browser's check, the server refuses it
+    page.execute_script("document.getElementById('post_subject').removeAttribute('required')")
+    click_button "Post"
     expect(page).to have_selector('.flash.error', text: "Subject can't be blank")
     expect(page).to have_selector(".content-header", text: "Create a new post")
 

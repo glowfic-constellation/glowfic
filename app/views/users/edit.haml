@@ -4,7 +4,7 @@
     .subber Account
     %div
       .sub= f.label :username
-      %div{class: cycle('even', 'odd')}= f.text_field :username, placeholder: "Username", disabled: current_user.salt_uuid.nil?
+      %div{class: cycle('even', 'odd')}= f.text_field :username, placeholder: "Username", disabled: current_user.salt_uuid.nil?, required: true, minlength: User::MIN_USERNAME_LEN, maxlength: User::MAX_USERNAME_LEN
     %div
       .sub= f.label :email
       %div{class: cycle('even', 'odd')}= f.text_field :email, placeholder: "Email address"

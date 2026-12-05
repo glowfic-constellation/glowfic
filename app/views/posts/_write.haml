@@ -8,10 +8,10 @@
       %button.view-button#html{type: 'button', class: ('selected' if @post.editor_mode == 'html')} HTML
       %button.view-button#editor-help{type: 'button', title: 'Help'} ?
     = f.label :subject, 'Subject:'
-    = f.text_field :subject, placeholder: 'Subject'
+    = f.text_field :subject, placeholder: 'Subject', required: true, maxlength: 255
     %br
     = f.label :description, 'Description:'
-    = f.text_field :description, placeholder: 'Description'
+    = f.text_field :description, placeholder: 'Description', maxlength: 255
     .details (Optional: describe the thread's setting and major players, e.g. A Bell and Vorkosigans in Chronicle)
     - unless post.id.present? && !post.editable_by?(current_user)
       %br
