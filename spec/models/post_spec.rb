@@ -1209,7 +1209,7 @@ RSpec.describe Post do
       end
 
       it "works with include content" do
-        json[:content] = post.content
+        json.merge!({ content: post.content, editor_mode: post.editor_mode, content_html: post.content })
         expect(post.as_json(include: [:content])).to match_hash(json)
       end
 
@@ -1224,7 +1224,7 @@ RSpec.describe Post do
       end
 
       it "works with all" do
-        json.merge!({ content: post.content, character: nil, icon: nil })
+        json.merge!({ content: post.content, editor_mode: post.editor_mode, content_html: post.content, character: nil, icon: nil })
         expect(post.as_json(include: [:content, :character, :icon])).to match_hash(json)
       end
     end
@@ -1296,7 +1296,7 @@ RSpec.describe Post do
       end
 
       it "works with include content" do
-        json[:content] = post.content
+        json.merge!({ content: post.content, editor_mode: post.editor_mode, content_html: post.content })
         expect(post.as_json(include: [:content])).to match_hash(json)
       end
 
@@ -1311,7 +1311,7 @@ RSpec.describe Post do
       end
 
       it "works with all" do
-        json.merge!({ content: post.content, character: char_json, icon: icon_json })
+        json.merge!({ content: post.content, editor_mode: post.editor_mode, content_html: post.content, character: char_json, icon: icon_json })
         expect(post.as_json(include: [:content, :character, :icon])).to match_hash(json)
       end
     end
