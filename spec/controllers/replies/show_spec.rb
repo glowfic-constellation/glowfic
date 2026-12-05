@@ -11,7 +11,7 @@ RSpec.describe RepliesController, 'GET show' do
     expect(reply.user_id).not_to eq(reply.post.user_id)
     expect(reply.post.visible_to?(reply.user)).to eq(true)
 
-    reply.post.update!(privacy: :private)
+    reply.post.update!(privacy: :access_list) # a writer can read a private post, but not an access list without them
     reply.post.save!
     reply.reload
     expect(reply.post.visible_to?(reply.user)).to eq(false)

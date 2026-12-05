@@ -99,11 +99,13 @@ class Post < ApplicationRecord
         where(user_id: user.id)
           .or(where(privacy: [:public, :registered]))
           .or(where(privacy: :access_list, id: user.visible_posts))
+          .or(where(privacy: :private, id: Post::Author.where(user_id: user.id, joined: true).select(:post_id)))
           .where.not(id: user.blocked_posts)
       else
         where(user_id: user.id)
           .or(where(privacy: [:public, :registered, :full_accounts]))
           .or(where(privacy: :access_list, id: user.visible_posts))
+          .or(where(privacy: :private, id: Post::Author.where(user_id: user.id, joined: true).select(:post_id)))
           .where.not(id: user.blocked_posts)
       end
     else
@@ -198,7 +200,9 @@ class Post < ApplicationRecord
     return false unless user
     return true if privacy_registered? || user.admin?
     return true if privacy_full_accounts? && !user.read_only?
-    return user.id == user_id unless privacy_access_list? # an access list can outlive a change of privacy
+    return true if user.id == user_id
+    return joined_post_authors.exists?(user_id: user.id) if privacy_private? # coauthors who have written in it
+    return false unless privacy_access_list? # an access list can outlive a change of privacy
     (post_viewers.pluck(:user_id) + [user_id]).include?(user.id)
   end
 

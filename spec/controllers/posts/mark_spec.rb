@@ -158,7 +158,7 @@ RSpec.describe PostsController, 'POST mark' do
     end
 
     it "ignores invisible posts" do
-      private_post.update!(authors: [user])
+      private_post.update!(authors: [user], privacy: :access_list) # a writer can read a private post, but not this
       create(:reply, post: private_post, user: user)
       private_post.opt_out_of_owed(user)
       post :mark, params: { marked_ids: [private_post.id], commit: 'Show in Replies Owed' }
