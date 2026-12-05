@@ -33,6 +33,7 @@ class Authentication < Object
   def self.generate_api_token(user)
     payload = {
       user_id: user.id,
+      session_version: user.session_version,
       exp: Authentication::EXPIRY.from_now.to_i,
     }
     JWT.encode(payload, Authentication.secret_key_api)

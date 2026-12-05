@@ -10,6 +10,7 @@ module Authentication::Web
       return unless cookies.signed[:user_id].present?
 
       session[:user_id] = cookies.signed[:user_id]
+      session[:session_version] = cookies.signed[:session_version].to_i
       set_user
     end
 
@@ -29,6 +30,7 @@ module Authentication::Web
     def logout
       reset_session
       cookies.delete(:user_id, cookie_delete_options)
+      cookies.delete(:session_version, cookie_delete_options)
       @current_user = nil
     end
 
@@ -41,6 +43,8 @@ module Authentication::Web
     def set_user
       return @current_user if @current_user
       @current_user = User.find_by(id: session[:user_id])
+      # a login from before "Log out everywhere else" no longer counts (logins from before the version existed are 0)
+      @current_user = nil if @current_user && session[:session_version].to_i != @current_user.session_version
       set_user_token
     end
 

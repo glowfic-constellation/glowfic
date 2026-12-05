@@ -134,6 +134,17 @@
       .sub= label_tag :password_confirmation, 'Confirm'
       %div{class: cycle('even', 'odd')}= f.password_field :password_confirmation, placeholder: "Confirm Password", value: (params[:user] || {})[:password_confirmation], autocomplete: 'new-password'
     .form-table-ender= submit_tag "Save", class: 'button'
+
+%br
+= form_tag logout_others_path, method: :delete, id: 'logout_others_form' do
+  .form-table#other-sessions
+    .editor-title Other Sessions
+    %div
+      .sub Log out
+      .even
+        Logs you out on every other browser and device, including ones where you ticked "Remember Me", and ends API
+        logins made with your password. You stay logged in here.
+    .form-table-ender= submit_tag "Log Out Everywhere Else", class: 'button', data: { confirm: 'Log out on every other browser and device?' }
 - if current_user.read_only?
   %br
   = form_for current_user, url: upgrade_user_path(current_user), method: :put, html: { id: 'upgrade_account_form' } do
