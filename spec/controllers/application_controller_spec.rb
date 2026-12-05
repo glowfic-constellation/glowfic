@@ -291,7 +291,6 @@ RSpec.describe ApplicationController do
 
         controller.send(:posts_from_relation, Post.where(id: on_page.id))
         expect(assigns(:opened_ids)).to be_empty
-        expect(assigns(:read_any_post)).to be(true)
       end
 
       it "can calculate unread count" do

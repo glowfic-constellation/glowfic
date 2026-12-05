@@ -205,8 +205,6 @@ class ApplicationController < ActionController::Base
     # only the posts on this page: a heavy reader has opened thousands
     opened_posts = post_views.where(post_id: posts.map(&:id)).select([:post_id, :read_at]).to_a
     @opened_ids = (@opened_ids || []) | opened_posts.map(&:post_id)
-    # whether the user has read any post at all, which decides if unopened posts are shown in bold
-    @read_any_post ||= opened_posts.any? || post_views.exists?
 
     unread_views = opened_posts.select do |view|
       post = posts.detect { |p| p.id == view.post_id }
