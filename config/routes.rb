@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   post '/login' => 'sessions#create'
   post '/csp_reports' => 'csp_reports#create'
   delete '/logout' => 'sessions#destroy', as: :logout
+  delete '/logout/others' => 'sessions#destroy_others', as: :logout_others
   patch '/confirm_tos' => 'sessions#confirm_tos', as: :confirm_tos
   get '/users/:id/templates' => redirect('/users/%{id}/characters')
   resources :users, except: :destroy do
