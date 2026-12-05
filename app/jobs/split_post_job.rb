@@ -19,6 +19,7 @@ class SplitPostJob < ApplicationJob
 
       new_authors = find_authors(other_replies)
       migrate_replies(other_replies, new_post: new_post, old_post: old_post, first_reply: first_reply)
+      migrate_deleted_replies(new_post: new_post, old_post: old_post, first_reply: first_reply)
       cleanup_first(first_reply)
       update_authors(new_authors, new_post: new_post, old_post: old_post)
       update_caches(new_post, new_post.replies.ordered.last)
@@ -71,6 +72,17 @@ class SplitPostJob < ApplicationJob
     SQL
     sql = ActiveRecord::Base.sanitize_sql_array([sql, old_id: old_post.id, reply_num: first_reply.reply_order, new_id: new_post.id])
     ActiveRecord::Base.connection.execute(sql)
+  end
+
+  # A deleted reply is restored from its destroy audit, into the post that audit names, before the first later reply
+  # by id. Replies after the split point now live in the new post, so point the audits of deleted replies after it
+  # there too; otherwise restoring one puts it at the end of the old post.
+  def migrate_deleted_replies(new_post:, old_post:, first_reply:)
+    sql = "associated_id = :new_id, audited_changes = jsonb_set(audited_changes, '{post_id}', to_jsonb(:new_id::integer))"
+    Audited::Audit
+      .where(auditable_type: 'Reply', action: 'destroy', associated_type: 'Post', associated_id: old_post.id)
+      .where('auditable_id > ?', first_reply.id)
+      .update_all([sql, { new_id: new_post.id }]) # rubocop:disable Rails/SkipsModelValidations
   end
 
   def cleanup_first(first_reply)
