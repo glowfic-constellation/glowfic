@@ -236,6 +236,26 @@ RSpec.describe IndexesController do
   end
 
   describe "PUT update" do
+    it "lets another editor of an open index change its name but not its privacy or editors" do
+      index = create(:index, authors_locked: false, privacy: :public, name: 'old')
+      login
+      put :update, params: { id: index.id, index: { name: 'new', privacy: :private, authors_locked: true } }
+      expect(flash[:success]).to eq("Index updated.")
+      index.reload
+      expect(index.name).to eq('new')
+      expect(index.privacy).to eq('public')
+      expect(index.authors_locked).to eq(false)
+    end
+
+    it "lets the owner change its privacy and editors" do
+      index = create(:index, authors_locked: false, privacy: :public)
+      login_as(index.user)
+      put :update, params: { id: index.id, index: { privacy: :private, authors_locked: true } }
+      index.reload
+      expect(index.privacy).to eq('private')
+      expect(index.authors_locked).to eq(true)
+    end
+
     it "requires login" do
       put :update, params: { id: -1 }
       expect(response).to redirect_to(root_url)
@@ -317,6 +337,15 @@ RSpec.describe IndexesController do
       delete :destroy, params: { id: index.id }
       expect(response).to redirect_to(index_url(index))
       expect(flash[:error]).to eq('You do not have permission to modify this index.')
+    end
+
+    it "does not let another editor of an open index delete it" do
+      index = create(:index, authors_locked: false)
+      login
+      delete :destroy, params: { id: index.id }
+      expect(response).to redirect_to(index_url(index))
+      expect(flash[:error]).to eq("Only the index's owner can delete it.")
+      expect(Index.find_by(id: index.id)).to be_present
     end
 
     it "works" do

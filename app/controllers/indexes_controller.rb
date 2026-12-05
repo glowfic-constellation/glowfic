@@ -4,6 +4,7 @@ class IndexesController < ApplicationController
   before_action :find_model, except: [:index, :new, :create]
   before_action :require_create_permission, only: [:new, :create]
   before_action :require_edit_permission, except: [:index, :new, :create, :show]
+  before_action :require_manage_permission, only: :destroy
   before_action :editor_setup, only: :edit
 
   def index
@@ -94,8 +95,17 @@ class IndexesController < ApplicationController
     redirect_to @index
   end
 
+  # An index open to any editor can't be deleted, hidden or locked by them, only by its owner or an admin
+  def require_manage_permission
+    return if @index.managed_by?(current_user)
+    flash[:error] = "Only the index's owner can delete it."
+    redirect_to @index
+  end
+
   def permitted_params
-    params.fetch(:index, {}).permit(:name, :description, :privacy, :authors_locked)
+    keys = [:name, :description]
+    keys += [:privacy, :authors_locked] if @index.nil? || @index.new_record? || @index.managed_by?(current_user)
+    params.fetch(:index, {}).permit(*keys)
   end
 
   def editor_setup
