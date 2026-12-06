@@ -2,6 +2,7 @@
 - me = current_user&.id == @user.id
 
 .wrapped#wrapped
+  = render 'wrapped_filters'
   .wrapped-years
     = link_to @user.username, user_path(@user)
     \&middot;
@@ -14,6 +15,7 @@
   - if w.empty?
     .wrapped-deck
       %section.wrapped-card.wrapped-theme-0
+        = wrapped_wash(0)
         .wrapped-kicker #{@user.username} · #{w.year}
         .wrapped-headline No posts or replies
         %p
@@ -25,6 +27,7 @@
     - persona = w.persona
     .wrapped-deck
       %section.wrapped-card.wrapped-theme-0
+        = wrapped_wash(1)
         .wrapped-kicker Glowfic Wrapped
         .wrapped-headline #{@user.username}'s #{w.year}
         - if @user.avatar
@@ -32,6 +35,7 @@
         %p.wrapped-hint Click or press &rarr; for the next card
 
       %section.wrapped-card.wrapped-theme-1
+        = wrapped_wash(2)
         .wrapped-kicker Words written
         .wrapped-big{data: { count: w.word_count }}= number_with_delimiter(w.word_count)
         .wrapped-sub words
@@ -44,6 +48,7 @@
 
       - if (percent = w.top_percent) && percent <= 50
         %section.wrapped-card.wrapped-theme-2
+          = wrapped_wash(3)
           .wrapped-kicker Compared with other authors
           .wrapped-big Top #{percent}%
           .wrapped-sub by words in replies in #{w.year}
@@ -52,6 +57,7 @@
             = logged_in? ? 'public posts and posts open to all members.' : 'public posts.'
 
       %section.wrapped-card.wrapped-theme-3
+        = wrapped_wash(4)
         .wrapped-kicker Posts and replies
         .wrapped-trio.wrapped-tally
           .wrapped-stat
@@ -68,6 +74,7 @@
         - turnaround = w.median_turnaround
         - site_median = w.site_median_reply_words
         %section.wrapped-card.wrapped-theme-13
+          = wrapped_wash(5)
           .wrapped-kicker Reply speed and length
           - if turnaround
             .wrapped-big= turnaround < 60 ? turnaround : (turnaround / 60.0).round(1).to_s.delete_suffix('.0')
@@ -85,6 +92,7 @@
       - if (characters = w.top_characters).present?
         - top, top_count = characters.first
         %section.wrapped-card.wrapped-theme-4
+          = wrapped_wash(6)
           .wrapped-kicker Most-used character
           - if top.default_icon
             .wrapped-feature-icon= icon_tag top.default_icon
@@ -99,6 +107,7 @@
 
       - if (icons = w.top_icons).present?
         %section.wrapped-card.wrapped-theme-5
+          = wrapped_wash(7)
           .wrapped-kicker Most-used icons
           .wrapped-icons
             - icons.each_with_index do |(icon, count), i|
@@ -110,6 +119,7 @@
 
       - if (coauthors = w.top_coauthors).present?
         %section.wrapped-card.wrapped-theme-6
+          = wrapped_wash(8)
           .wrapped-kicker Most threads shared with
           .wrapped-headline= user_link(coauthors.first.first)
           .wrapped-sub= pluralize(coauthors.first.last, 'thread')
@@ -122,6 +132,7 @@
 
       - if (top_posts = w.top_posts).present?
         %section.wrapped-card.wrapped-theme-7
+          = wrapped_wash(9)
           .wrapped-kicker Most words written in
           %ol.wrapped-list.wrapped-list-wide
             - top_posts.each do |post, words|
@@ -131,6 +142,7 @@
 
       - if (boards = w.top_boards).present?
         %section.wrapped-card.wrapped-theme-8
+          = wrapped_wash(10)
           .wrapped-kicker Most active continuity
           .wrapped-headline= link_to boards.first.first.name, continuity_path(boards.first.first)
           - if boards.size > 1
@@ -141,6 +153,7 @@
                   %span.wrapped-count= number_with_delimiter(count)
 
       %section.wrapped-card.wrapped-theme-9
+        = wrapped_wash(11)
         .wrapped-kicker Posts and replies by month
         - months = w.by_month
         - peak = [months.values.max, 1].max
@@ -168,6 +181,7 @@
 
       - if (longest = w.longest_reply)
         %section.wrapped-card.wrapped-theme-10
+          = wrapped_wash(12)
           .wrapped-kicker Longest reply
           .wrapped-big{data: { count: longest.word_count }}= number_with_delimiter(longest.word_count)
           .wrapped-sub words
@@ -178,11 +192,13 @@
 
       - if persona
         %section.wrapped-card.wrapped-theme-11
+          = wrapped_wash(13)
           .wrapped-kicker Writing style
           .wrapped-headline= persona[:name]
           %p= persona[:detail]
 
       %section.wrapped-card.wrapped-theme-12.wrapped-summary
+        = wrapped_wash(14)
         .wrapped-kicker Glowfic Wrapped #{w.year}
         .wrapped-summary-head
           - if @user.avatar
