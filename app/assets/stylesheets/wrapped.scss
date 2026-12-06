@@ -1,0 +1,332 @@
+@use 'sass:list';
+
+// Users' yearly Wrapped page. The cards carry their own colors, so they look the same in every layout.
+
+$wrapped-themes: (
+  0: (#1db954, #0b3d2e, #f9f871),
+  1: (#ff4f9a, #5b0f8a, #ffe066),
+  2: (#2d1b69, #ff6b35, #fff3b0),
+  3: (#00c2a8, #0a2463, #ffffff),
+  4: (#f72585, #3a0ca3, #4cc9f0),
+  5: (#ffbe0b, #fb5607, #1b1b3a),
+  6: (#3a86ff, #8338ec, #ffbe0b),
+  7: (#06d6a0, #073b4c, #ffd166),
+  8: (#ef476f, #26145c, #ffd166),
+  9: (#4361ee, #0b090a, #b5f44a),
+  10: (#ff006e, #ffbe0b, #14213d),
+  11: (#7209b7, #f72585, #b8f2e6),
+  12: (#121212, #1db954, #ffffff),
+  13: (#ff9f1c, #9b1d20, #fff1d0),
+);
+
+.wrapped {
+  max-width: 900px;
+  margin: 0 auto 20px;
+  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.wrapped-years {
+  text-align: center;
+  margin: 10px 0;
+  line-height: 1.8;
+}
+
+.wrapped-toggle {
+  display: block;
+  margin: 0 auto 10px;
+}
+
+.wrapped-deck {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  outline: none;
+}
+
+.wrapped-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 36px 28px;
+  min-height: 360px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  font-size: 17px;
+  line-height: 1.4;
+
+  a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  p { margin: 14px auto 0; max-width: 32em; }
+
+  // big soft blobs behind the content
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  &::before { width: 70%; aspect-ratio: 1; top: -25%; right: -25%; }
+  &::after { width: 55%; aspect-ratio: 1; bottom: -20%; left: -20%; }
+
+  > * { position: relative; z-index: 1; }
+}
+
+@each $index, $colors in $wrapped-themes {
+  .wrapped-theme-#{$index} {
+    $bg: list.nth($colors, 1);
+    $deep: list.nth($colors, 2);
+    $pop: list.nth($colors, 3);
+    background: linear-gradient(155deg, $bg 0%, $deep 100%);
+    color: #fff;
+    &::before { background: $pop; }
+    &::after { background: $bg; mix-blend-mode: screen; }
+    .wrapped-big, .wrapped-headline, .wrapped-rank { color: $pop; }
+    .wrapped-bar { background: $pop; }
+  }
+}
+
+.wrapped-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-weight: bold;
+  opacity: 0.85;
+  margin-bottom: 14px;
+}
+
+.wrapped-headline {
+  font-size: clamp(30px, 6vw, 46px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  a { text-decoration: none; }
+}
+
+.wrapped-big {
+  font-size: clamp(56px, 14vw, 104px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-mid {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.wrapped-sub { font-size: 20px; font-weight: bold; margin-top: 6px; }
+.wrapped-hint { opacity: 0.75; font-size: 14px; }
+.wrapped-count { opacity: 0.8; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.wrapped-trio {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 34px;
+  margin-top: 18px;
+}
+
+.wrapped-stat { min-width: 110px; }
+
+.wrapped-tally {
+  flex-direction: column;
+  gap: 26px;
+  .wrapped-mid { font-size: clamp(48px, 11vw, 72px); }
+  .wrapped-stat { font-size: 20px; font-weight: bold; }
+}
+
+.wrapped-avatar, .wrapped-feature-icon {
+  margin: 12px auto;
+  img {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.wrapped-feature-icon img { width: 150px; height: 150px; transform: rotate(-3deg); }
+
+.wrapped-list {
+  text-align: left;
+  margin: 18px auto 0;
+  padding-left: 2em;
+  width: 100%;
+  max-width: 420px;
+  box-sizing: border-box;
+  font-size: 18px;
+  font-weight: bold;
+
+  li {
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: list-item;
+  }
+  .wrapped-count { float: right; margin-left: 10px; font-weight: normal; }
+}
+
+.wrapped-list-wide { max-width: 560px; }
+
+.wrapped-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.wrapped-icon-tile {
+  width: 110px;
+  img { width: 100px; height: 100px; object-fit: cover; border-radius: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+}
+
+.wrapped-rank { font-size: 26px; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+.wrapped-icon-keyword { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.wrapped-months {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 150px;
+  margin: 6px auto 0;
+  width: 100%;
+  max-width: 480px;
+}
+
+.wrapped-month {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-size: 12px;
+}
+
+.wrapped-bar { border-radius: 4px 4px 0 0; min-height: 2px; }
+.wrapped-month-label { margin-top: 4px; opacity: 0.8; }
+
+.wrapped-persona-glyph { font-size: 84px; line-height: 1.1; }
+
+.wrapped-summary {
+  .wrapped-summary-head { display: flex; align-items: center; justify-content: center; gap: 16px; }
+  .wrapped-avatar { margin: 0; img { width: 80px; height: 80px; } }
+  .wrapped-headline { color: #fff; }
+}
+
+// light enough to want dark text
+.wrapped-theme-5 { color: #1b1b3a; .wrapped-list li { border-color: rgba(0, 0, 0, 0.2); } }
+
+.wrapped-summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  text-align: left;
+  margin: 24px auto 0;
+  width: 100%;
+  max-width: 460px;
+
+  ol { margin: 4px 0 0; padding-left: 0; font-weight: bold; list-style: decimal inside; }
+  li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.wrapped-summary-label { font-size: 13px; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.wrapped-share {
+  margin: 26px auto 0;
+  padding: 12px 28px;
+  height: auto;
+  line-height: 1.2;
+  border: none;
+  border-radius: 999px;
+  background: #1db954;
+  color: #000;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  &:hover { transform: scale(1.04); }
+}
+
+// story mode, switched on by users/wrapped.js
+.wrapped-deck.wrapped-story {
+  display: block;
+  position: relative;
+  max-width: 460px;
+  height: min(780px, calc(100vh - 140px));
+  min-height: 560px;
+  margin: 0 auto;
+  user-select: none;
+  cursor: pointer;
+
+  .wrapped-card {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    padding-top: 48px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.94) translateY(12px);
+    transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s linear 0.45s;
+
+    &.active {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    // entrance stagger for the content of the shown card
+    > * { opacity: 0; transform: translateY(16px); }
+    &.active > * { animation: wrapped-rise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) forwards; }
+    @for $i from 1 through 8 {
+      &.active > *:nth-child(#{$i}) { animation-delay: #{0.12 * $i}s; }
+    }
+  }
+}
+
+.wrapped-progress {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+}
+
+.wrapped-segment {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+
+  > div { width: 0; height: 100%; background: #fff; }
+  &.done > div, &.current > div { width: 100%; }
+  &.playing > div { width: 0; animation: wrapped-fill 7s linear forwards; }
+}
+
+.wrapped-paused .wrapped-segment.playing > div,
+.wrapped-paused .wrapped-card.active > * { animation-play-state: paused; }
+
+@keyframes wrapped-fill { to { width: 100%; } }
+@keyframes wrapped-rise { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrapped-deck.wrapped-story .wrapped-card { transition: none; > * { opacity: 1; transform: none; animation: none !important; } }
+}
+
+@media (max-width: 520px) {
+  .wrapped-card { padding: 30px 18px; border-radius: 14px; }
+  .wrapped-deck.wrapped-story { height: calc(100vh - 120px); min-height: 480px; }
+  .wrapped-icon-tile { width: 88px; img { width: 80px; height: 80px; } }
+}
