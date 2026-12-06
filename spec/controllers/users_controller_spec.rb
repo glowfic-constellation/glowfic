@@ -757,7 +757,7 @@ user: { username: user.username, email: user.email, password: 'password1', passw
 
       it "shows an empty year" do
         get :wrapped, params: { id: user.id, year: 2025 }
-        expect(response.body).to include('Nothing here yet')
+        expect(response.body).to include('No posts or replies')
       end
 
       it "shows a full year to the author" do
@@ -772,11 +772,11 @@ user: { username: user.username, email: user.email, password: 'password1', passw
         login_as(user)
         get :wrapped, params: { id: user.id, year: 2025 }
         expect(response).to have_http_status(200)
-        expect(response.body).to include('Your 2025 Wrapped')
+        expect(response.body).to include("#{user.username}'s 2025")
         expect(response.body).to include('My Big Thread')
         expect(response.body).to include(character.name)
         expect(response.body).to include(coauthor.username)
-        expect(response.body).to include('The Novelist')
+        expect(response.body).to include('Long replies')
       end
 
       it "hides private writing from others" do
@@ -785,7 +785,7 @@ user: { username: user.username, email: user.email, password: 'password1', passw
         login
         get :wrapped, params: { id: user.id, year: 2025 }
         expect(response.body).not_to include('Secret Thread')
-        expect(response.body).to include('Nothing here yet')
+        expect(response.body).to include('No posts or replies')
       end
     end
   end

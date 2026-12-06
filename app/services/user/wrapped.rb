@@ -12,14 +12,14 @@ class User::Wrapped
   # the median author averaged 47 words a reply and wrote as 8 characters, and a quarter of replies came within
   # 4 minutes of the one before.
   PERSONAS = {
-    speedster: { glyph: '⚡', name: 'The Lightning Tagger', blurb: 'Blink and you missed the tag. Your co-authors barely had time to refresh.' },
-    novelist: { glyph: '📜', name: 'The Novelist', blurb: 'Why say it in one line when a page will do? Your replies are feasts.' },
-    ensemble: { glyph: '🎭', name: 'The Ensemble Cast', blurb: 'A different face for every scene. Your character list reads like a cast list.' },
-    devotee: { glyph: '💫', name: 'The Devotee', blurb: 'One character, all year. You know them better than they know themselves.' },
-    night_owl: { glyph: '🦉', name: 'The Night Owl', blurb: 'The best tags happen after midnight, and you were there for them.' },
-    ritualist: { glyph: '🔥', name: 'The Daily Ritual', blurb: 'Day after day after day. The streak is the story.' },
-    butterfly: { glyph: '🦋', name: 'The Social Butterfly', blurb: 'So many co-authors, so many threads. You are the Constellation.' },
-    rapid_fire: { glyph: '🎯', name: 'The Tag Machine', blurb: 'Short, sharp, and constant. You kept the threads moving.' },
+    speedster: 'Fast replies',
+    novelist: 'Long replies',
+    ensemble: 'Large cast',
+    devotee: 'One character',
+    night_owl: 'Night writing',
+    ritualist: 'Daily writing',
+    butterfly: 'Many co-authors',
+    rapid_fire: 'Short replies',
   }.freeze
   PERSONA_MIN_REPLIES = 30
 
@@ -112,13 +112,14 @@ class User::Wrapped
       &.to_f&.round
   end
 
-  # The persona this year's writing matches best, as a hash with :key, :glyph, :name and :blurb; nil if none does
+  # The persona this year's writing matches best, as a hash with :key, :name and :detail (the number behind it);
+  # nil if none matches
   def persona
     return @persona if defined?(@persona)
     return @persona = nil if reply_count < PERSONA_MIN_REPLIES
     scores = persona_scores.select { |_key, score| score >= 1 }
     key = scores.max_by { |k, score| [score, -PERSONAS.keys.index(k)] }&.first
-    @persona = key && PERSONAS[key].merge(key: key)
+    @persona = key && { key: key, name: PERSONAS[key], detail: persona_detail(key) }
   end
 
   # the median reply length across the site this year, over the same posts as #top_percent
@@ -206,12 +207,11 @@ class User::Wrapped
   # how far past its threshold each persona is (1 = just there)
   def persona_scores
     characters = merged_counts(:character_id)
-    total = timestamps.size
     scores = {
       novelist: average_reply_words / 100.0,
       ensemble: characters.size / 30.0,
-      devotee: characters.empty? ? 0 : (characters.values.max.fdiv(total) / 0.95),
-      night_owl: timestamps.count { |t| t.hour < 5 }.fdiv(total) / 0.25,
+      devotee: characters.empty? ? 0 : (characters.values.max.fdiv(timestamps.size) / 0.95),
+      night_owl: night_share / 0.25,
       ritualist: longest_streak / 30.0,
       butterfly: top_coauthors_count / 8.0,
       rapid_fire: reply_count >= 300 && average_reply_words.positive? ? 25.0 / average_reply_words : 0,
@@ -220,8 +220,31 @@ class User::Wrapped
     scores
   end
 
+  def persona_detail(key)
+    case key
+      when :speedster then "Half of the replies came within #{pluralize(median_turnaround, 'minute')} of a co-author's."
+      when :novelist then "Replies averaged #{average_reply_words} words."
+      when :ensemble then "Wrote as #{merged_counts(:character_id).size} characters."
+      when :devotee
+        character, count = top_characters.first
+        "#{(count * 100.0 / timestamps.size).round}% of posts and replies were as #{character.name}."
+      when :night_owl then "#{(night_share * 100).round}% of posts and replies were written between midnight and 5 AM."
+      when :ritualist then "Wrote on #{longest_streak} days in a row."
+      when :butterfly then "Shared threads with #{top_coauthors_count} other authors."
+      when :rapid_fire then "#{reply_count} replies, averaging #{average_reply_words} words."
+    end
+  end
+
+  def pluralize(count, word)
+    ActionController::Base.helpers.pluralize(count, word)
+  end
+
+  def night_share
+    timestamps.count { |t| t.hour < 5 }.fdiv(timestamps.size)
+  end
+
   def top_coauthors_count
-    Reply.where(post_id: post_ids, created_at: @range).where.not(user_id: user.id).distinct.count(:user_id)
+    @top_coauthors_count ||= Reply.where(post_id: post_ids, created_at: @range).where.not(user_id: user.id).distinct.count(:user_id)
   end
 
   def rank_privacies

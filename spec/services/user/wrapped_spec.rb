@@ -131,7 +131,8 @@ RSpec.describe User::Wrapped do
         User::Wrapped::PERSONA_MIN_REPLIES.times { create(:reply, post: post, user: user, content: 'word ' * 200) }
       end
       expect(wrapped.persona[:key]).to eq(:novelist)
-      expect(wrapped.persona[:name]).to eq('The Novelist')
+      expect(wrapped.persona[:name]).to eq('Long replies')
+      expect(wrapped.persona[:detail]).to eq('Replies averaged 200 words.')
     end
   end
 end

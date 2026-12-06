@@ -1,4 +1,4 @@
-// Turns the Wrapped cards into a tap-through story. Without JavaScript they stay a scrolling list.
+// Shows the Wrapped cards one at a time, as slides. Without JavaScript they stay a scrolling list.
 const WRAPPED_CARD_MS = 7000;
 
 $(document).ready(setUpShare);
@@ -21,7 +21,7 @@ $(document).ready(function() {
     deck.classList.add('wrapped-story');
     deck.setAttribute('tabindex', '0');
     deck.prepend(progress);
-    toggle.textContent = 'Show all as a list';
+    toggle.textContent = 'Show as a list';
     show(current);
   }
 
@@ -31,7 +31,7 @@ $(document).ready(function() {
     deck.removeAttribute('tabindex');
     progress.remove();
     cards.forEach(function(card) { card.classList.remove('active'); });
-    toggle.textContent = 'Play as a story';
+    toggle.textContent = 'Show as slides';
   }
 
   function inStory() { return deck.classList.contains('wrapped-story'); }
@@ -164,7 +164,7 @@ function setUpShare() {
   document.querySelectorAll('#wrapped .wrapped-share').forEach(function(button) {
     button.addEventListener('click', function() {
       const url = button.dataset.url;
-      const done = function() { button.textContent = 'Link copied!'; };
+      const done = function() { button.textContent = 'Copied'; };
       if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
         navigator.share({ title: document.title, url: url }).catch(function() { /* the sheet was dismissed */ });
       } else if (navigator.clipboard) {
