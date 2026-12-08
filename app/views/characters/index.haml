@@ -83,7 +83,7 @@
       = render partial: partial_type, collection: templates, as: :name
       - templateless = @user.characters.non_npcs.where(template_id: nil)
       - if templateless.exists? && (templates.methods.exclude?(:total_pages) || templates.total_pages == params[:page].to_i)
-        = render partial_type, name: "No Template", characters: templateless.ordered, show_new_character_button: @user.id == current_user&.id
+        = render partial_type, name: _("No Template"), characters: templateless.ordered, show_new_character_button: @user.id == current_user&.id
       - if templates.methods.include?(:total_pages) && templates.total_pages > 1
         %tr
           %td{colspan: colspan}= render 'posts/paginator', paginated: templates

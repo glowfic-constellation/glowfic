@@ -27,6 +27,9 @@ msgstr ""
 msgid "%{application} registered by %{user}"
 msgstr ""
 
+msgid "%{count} %{time_count}"
+msgstr ""
+
 msgid "%{count} result"
 msgid_plural "%{count} results"
 msgstr[0] ""
@@ -35,11 +38,17 @@ msgstr[1] ""
 msgid "%{subject} | Glowfic Constellation"
 msgstr ""
 
-msgid "%{time} by %{user}"
+msgid "%{subject}."
 msgstr ""
 
-msgid "%{type}: %{tag}"
+msgid "%{subject}. See it here:"
 msgstr ""
+
+msgid "%{time} by %{user}"
+msgstr "%{time} por %{user}"
+
+msgid "%{type}: %{tag}"
+msgstr "%{type}: %{tag}"
 
 msgid "%{username}'s Characters"
 msgstr ""
@@ -128,8 +137,9 @@ msgstr ""
 msgid "+ New Instance"
 msgstr ""
 
+#, fuzzy
 msgid "+ New News Post"
-msgstr ""
+msgstr "Novedades"
 
 msgid "+ New Post"
 msgstr ""
@@ -168,7 +178,7 @@ msgid "Abandoned"
 msgstr ""
 
 msgid "Account"
-msgstr ""
+msgstr "Cuenta"
 
 msgid "Acronym"
 msgstr ""
@@ -177,7 +187,7 @@ msgid "Add Bookmark"
 msgstr ""
 
 msgid "Add Existing"
-msgstr ""
+msgstr "Añadir existente"
 
 msgid "Add Existing Icons to Gallery: %{name}"
 msgstr ""
@@ -195,7 +205,7 @@ msgid "Add More Replies"
 msgstr ""
 
 msgid "Add New"
-msgstr ""
+msgstr "Añadir nuevo"
 
 msgid "Add New Icons"
 msgstr ""
@@ -216,13 +226,13 @@ msgid "Add Row"
 msgstr ""
 
 msgid "Add translation"
-msgstr ""
+msgstr "Añadir traducción"
 
 msgid "Adding multiple replies"
 msgstr ""
 
 msgid "Adding..."
-msgstr ""
+msgstr "Añadiendo..."
 
 msgid "Additionally, any threads not locked to their authors will not be covered by post blocking."
 msgstr ""
@@ -231,10 +241,10 @@ msgid "Admin Tools"
 msgstr ""
 
 msgid "Alias"
-msgstr ""
+msgstr "Alias"
 
 msgid "Aliases"
-msgstr ""
+msgstr "Alias"
 
 msgid "Aliases and Pseudonyms"
 msgstr ""
@@ -264,12 +274,18 @@ msgid "All search terms were too common for full-text search (%{words}). Falling
 msgstr ""
 
 msgid "Allowed attributes (by tag):"
-msgstr ""
+msgstr "Atributos permitidos (por etiqueta):"
 
 msgid "Allowed tags:"
-msgstr ""
+msgstr "Etiquetas permitidas:"
 
 msgid "Alternatively, you can use the keyword dropdown box to select an icon."
+msgstr ""
+
+msgid "An author you favorited has joined a post"
+msgstr ""
+
+msgid "An author you favorited has written a new post"
 msgstr ""
 
 msgid "Any Constellation user"
@@ -297,7 +313,7 @@ msgid "Are you sure you want to delete %{name}?"
 msgstr ""
 
 msgid "Are you sure you want to delete %{tag}?"
-msgstr ""
+msgstr "¿Seguro que quieres eliminar %{tag}?"
 
 msgid "Are you sure you want to delete these messages?"
 msgstr ""
@@ -327,7 +343,7 @@ msgid "Are you sure you want to delete this section?"
 msgstr ""
 
 msgid "Are you sure you want to delete this tag?"
-msgstr ""
+msgstr "¿Seguro que quieres eliminar esta etiqueta?"
 
 msgid "Are you sure you want to delete this template?"
 msgstr ""
@@ -344,8 +360,9 @@ msgstr ""
 msgid "Are you sure you want to unblock %{username}?"
 msgstr ""
 
+#, fuzzy
 msgid "Are you sure you wish to delete this %{class}?"
-msgstr ""
+msgstr "¿Seguro que quieres eliminar esta etiqueta?"
 
 msgid "Are you sure you wish to delete this news post?"
 msgstr ""
@@ -366,7 +383,7 @@ msgid "Audience"
 msgstr ""
 
 msgid "Author"
-msgstr ""
+msgstr "Autor"
 
 msgid "Author Profile"
 msgstr ""
@@ -377,29 +394,34 @@ msgstr ""
 msgid "Author warnings"
 msgstr ""
 
+#, fuzzy
 msgid "Authorization Error"
-msgstr ""
+msgstr "Autor"
 
+#, fuzzy
 msgid "Authorize"
-msgstr ""
+msgstr "Autor"
 
+#, fuzzy
 msgid "Authorize Application"
-msgstr ""
+msgstr "Autor"
 
+#, fuzzy
 msgid "Authorize URL"
-msgstr ""
+msgstr "Autor"
 
+#, fuzzy
 msgid "Authorized Applications"
-msgstr ""
+msgstr "Autor"
 
 msgid "Authors"
-msgstr ""
+msgstr "Autores"
 
 msgid "Automatic (browser setting)"
-msgstr ""
+msgstr "Automático (según el navegador)"
 
 msgid "Avatar"
-msgstr ""
+msgstr "Avatar"
 
 msgid "Back to Top"
 msgstr ""
@@ -423,13 +445,14 @@ msgid "Blocked User"
 msgstr ""
 
 msgid "Blocks"
-msgstr ""
+msgstr "Bloqueos"
 
+#, fuzzy
 msgid "Bookmark Name"
-msgstr ""
+msgstr "Nombre"
 
 msgid "Bookmarks"
-msgstr ""
+msgstr "Marcadores"
 
 msgid "Cameo Continuities"
 msgstr ""
@@ -474,10 +497,10 @@ msgid "Character Tools"
 msgstr ""
 
 msgid "Characters"
-msgstr ""
+msgstr "Personajes"
 
 msgid "Characters Tagged: %{tag}"
-msgstr ""
+msgstr "Personajes etiquetados: %{tag}"
 
 msgid "Choose Alias"
 msgstr ""
@@ -486,6 +509,9 @@ msgid "Choose Character"
 msgstr ""
 
 msgid "Choose NPC"
+msgstr ""
+
+msgid "Choose New Password »"
 msgstr ""
 
 msgid "Click icons to select, then press Add Icons to Gallery at the bottom."
@@ -534,22 +560,27 @@ msgid "Confidential"
 msgstr ""
 
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmar"
 
 msgid "Confirm Password"
 msgstr ""
 
 msgid "Contact Us"
-msgstr ""
+msgstr "Contáctanos"
 
 msgid "Content"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Content Warning"
-msgstr ""
+msgstr "Advertencia de contenido"
 
 msgid "Content Warning: "
 msgstr ""
+
+msgctxt "tag type"
+msgid "Content Warnings"
+msgstr "Advertencias de contenido"
 
 msgid "Content Warnings"
 msgstr ""
@@ -558,10 +589,10 @@ msgid "Content Warnings:"
 msgstr ""
 
 msgid "Continuities"
-msgstr ""
+msgstr "Continuidades"
 
 msgid "Continuity"
-msgstr ""
+msgstr "Continuidad"
 
 msgid "Continuity Name"
 msgstr ""
@@ -573,7 +604,7 @@ msgid "Continuity:"
 msgstr ""
 
 msgid "Contribute"
-msgstr ""
+msgstr "Contribuir"
 
 msgid "Contribute to the Constellation"
 msgstr ""
@@ -597,7 +628,7 @@ msgid "Create Index"
 msgstr ""
 
 msgid "Create New"
-msgstr ""
+msgstr "Crear nuevo"
 
 msgid "Create New Template"
 msgstr ""
@@ -627,13 +658,13 @@ msgid "DMCA"
 msgstr ""
 
 msgid "Daily Report"
-msgstr ""
+msgstr "Informe diario"
 
 msgid "Daily Report - %{day}"
 msgstr ""
 
 msgid "Date Joined"
-msgstr ""
+msgstr "Fecha de registro"
 
 msgid "Default privacy"
 msgstr ""
@@ -642,10 +673,10 @@ msgid "Default view"
 msgstr ""
 
 msgid "Delete"
-msgstr ""
+msgstr "Eliminar"
 
 msgid "Delete %{type}"
-msgstr ""
+msgstr "Eliminar %{type}"
 
 msgid "Delete Character"
 msgstr ""
@@ -675,13 +706,13 @@ msgid "Deleted Replies"
 msgstr ""
 
 msgid "Deleting..."
-msgstr ""
+msgstr "Eliminando..."
 
 msgid "Deny"
 msgstr ""
 
 msgid "Description"
-msgstr ""
+msgstr "Descripción"
 
 msgid "Description:"
 msgstr ""
@@ -702,13 +733,14 @@ msgid "Discarding..."
 msgstr ""
 
 msgid "Dismiss"
-msgstr ""
+msgstr "Descartar"
 
 msgid "Dismiss all content warnings"
 msgstr ""
 
+#, fuzzy
 msgid "Dismiss content warnings"
-msgstr ""
+msgstr "Descartar"
 
 msgid "Dismiss for this post"
 msgstr ""
@@ -738,19 +770,20 @@ msgid "Duplicate Character"
 msgstr ""
 
 msgid "Edit"
-msgstr ""
+msgstr "Editar"
 
 msgid "Edit %{name}"
 msgstr ""
 
 msgid "Edit %{type}"
-msgstr ""
+msgstr "Editar %{type}"
 
 msgid "Edit Alias"
 msgstr ""
 
+#, fuzzy
 msgid "Edit Application"
-msgstr ""
+msgstr "Editar"
 
 msgid "Edit Block"
 msgstr ""
@@ -794,8 +827,9 @@ msgstr ""
 msgid "Edit Template"
 msgstr ""
 
+#, fuzzy
 msgid "Edit in index"
-msgstr ""
+msgstr "Editar"
 
 msgid "Edit post"
 msgstr ""
@@ -867,7 +901,7 @@ msgid "Favorite Type"
 msgstr ""
 
 msgid "Favorites"
-msgstr ""
+msgstr "Favoritos"
 
 msgid "Fields Changed"
 msgstr ""
@@ -888,19 +922,24 @@ msgid "Force Regenerate?"
 msgstr ""
 
 msgid "Forgot Password?"
-msgstr ""
+msgstr "¿Olvidaste tu contraseña?"
 
 msgid "From:"
-msgstr ""
+msgstr "De:"
 
 msgid "Galleries"
-msgstr ""
+msgstr "Galerías"
 
 msgid "Galleries Tagged: %{tag}"
-msgstr ""
+msgstr "Galerías etiquetadas: %{tag}"
 
+msgctxt "tag type"
 msgid "Gallery Group"
-msgstr ""
+msgstr "Grupo de galerías"
+
+msgctxt "tag type"
+msgid "Gallery Groups"
+msgstr "Grupos de galerías"
 
 msgid "Gallery Groups"
 msgstr ""
@@ -908,8 +947,9 @@ msgstr ""
 msgid "Gallery Name"
 msgstr ""
 
+#, fuzzy
 msgid "Galleryless"
-msgstr ""
+msgstr "Galerías"
 
 msgid "Galleryless Icons"
 msgstr ""
@@ -930,7 +970,7 @@ msgid "Glowfic API"
 msgstr ""
 
 msgid "Glowfic Constellation home"
-msgstr ""
+msgstr "Inicio de Glowfic Constellation"
 
 msgid "Go to previous position"
 msgstr ""
@@ -957,10 +997,10 @@ msgid "Groups:"
 msgstr ""
 
 msgid "HTML"
-msgstr ""
+msgstr "HTML"
 
 msgid "HTML editor"
-msgstr ""
+msgstr "Editor HTML"
 
 msgid "Has Warnings"
 msgstr ""
@@ -1070,6 +1110,9 @@ msgstr ""
 msgid "If you have text selected, it becomes the summary."
 msgstr ""
 
+msgid "If you made this change, you can ignore this email. If you did not, please contact the site administrators right away; your password may be compromised."
+msgstr ""
+
 msgid "If you then submit the editor and reply to the thread, you will then be listed as one of its authors."
 msgstr ""
 
@@ -1098,7 +1141,7 @@ msgid "Inactive »"
 msgstr ""
 
 msgid "Inbox"
-msgstr ""
+msgstr "Bandeja de entrada"
 
 msgid "Include Flatposts Regenerated Since Post Last Tagged"
 msgstr ""
@@ -1116,19 +1159,20 @@ msgid "Indexes"
 msgstr ""
 
 msgid "Info"
-msgstr ""
+msgstr "Información"
 
 msgid "Interactions"
 msgstr ""
 
 msgid "Interface language"
-msgstr ""
+msgstr "Idioma de la interfaz"
 
 msgid "Invite coauthors:"
 msgstr ""
 
+#, fuzzy
 msgid "Invite users to be authors in this post. Once they post, they will be removed from this section and moved to a Current Authors section. Invited authors will have this post show on their Replies Owed page, even if they have not yet joined the post. If the post is locked, invited users will have permission to reply. This field will not override privacy settings. You are automatically added as an author when you create a new post."
-msgstr ""
+msgstr "Respuestas pendientes"
 
 msgid "It also permits more control over the formatting of your text if you know HTML or CSS."
 msgstr ""
@@ -1160,8 +1204,13 @@ msgstr ""
 msgid "Keyword"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Label"
-msgstr ""
+msgstr "Etiqueta"
+
+msgctxt "tag type"
+msgid "Labels"
+msgstr "Etiquetas"
 
 msgid "Labels"
 msgstr ""
@@ -1170,10 +1219,10 @@ msgid "Labels:"
 msgstr ""
 
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 msgid "Language:"
-msgstr ""
+msgstr "Idioma:"
 
 msgid "Last Active"
 msgstr ""
@@ -1190,11 +1239,12 @@ msgstr ""
 msgid "List"
 msgstr ""
 
+#, fuzzy
 msgid "Loading"
-msgstr ""
+msgstr "Cargando..."
 
 msgid "Loading..."
-msgstr ""
+msgstr "Cargando..."
 
 msgid "Lock Authors"
 msgstr ""
@@ -1206,13 +1256,13 @@ msgid "Locked?"
 msgstr ""
 
 msgid "Log in"
-msgstr ""
+msgstr "Iniciar sesión"
 
 msgid "Log out"
-msgstr ""
+msgstr "Cerrar sesión"
 
 msgid "Login"
-msgstr ""
+msgstr "Iniciar sesión"
 
 msgid "Make Avatar"
 msgstr ""
@@ -1260,13 +1310,13 @@ msgid "Mark this as a large continuity with many authors"
 msgstr ""
 
 msgid "Markdown"
-msgstr ""
+msgstr "Markdown"
 
 msgid "Markdown editor"
-msgstr ""
+msgstr "Editor Markdown"
 
 msgid "Marks a passage as being in another language, so screen readers pronounce it correctly and browsers hyphenate it properly."
-msgstr ""
+msgstr "Marca un pasaje como escrito en otro idioma, para que los lectores de pantalla lo pronuncien correctamente y los navegadores lo dividan bien en sílabas."
 
 msgid "Mega?"
 msgstr ""
@@ -1293,7 +1343,7 @@ msgid "Moderator note from %{user} - "
 msgstr ""
 
 msgid "Moiety"
-msgstr ""
+msgstr "Moiety"
 
 msgid "Moiety hex"
 msgstr ""
@@ -1326,10 +1376,10 @@ msgid "NPCs"
 msgstr ""
 
 msgid "Name"
-msgstr ""
+msgstr "Nombre"
 
 msgid "Name (case-insensitive)"
-msgstr ""
+msgstr "Nombre (sin distinguir mayúsculas)"
 
 msgid "New"
 msgstr ""
@@ -1370,11 +1420,20 @@ msgstr ""
 msgid "New User Id"
 msgstr ""
 
+msgid "New message from %{sender}: %{subject}"
+msgstr ""
+
+msgid "New reply in %{post}"
+msgstr "Nueva respuesta en %{post}"
+
+msgid "New reply in the thread %{subject}"
+msgstr ""
+
 msgid "Newest first"
 msgstr ""
 
 msgid "News"
-msgstr ""
+msgstr "Novedades"
 
 msgid "Next Post »"
 msgstr ""
@@ -1395,7 +1454,7 @@ msgid "No Icon"
 msgstr ""
 
 msgid "No Template"
-msgstr ""
+msgstr "Sin plantilla"
 
 msgid "No icon"
 msgstr ""
@@ -1419,13 +1478,14 @@ msgid "Notification paging"
 msgstr ""
 
 msgid "Notifications"
-msgstr ""
+msgstr "Notificaciones"
 
 msgid "Notify when a favorited author makes a new post"
 msgstr ""
 
+#, fuzzy
 msgid "OAuth Applications"
-msgstr ""
+msgstr "Autor"
 
 msgid "Old"
 msgstr ""
@@ -1472,6 +1532,9 @@ msgstr ""
 msgid "Optional: Select Post(s)"
 msgstr ""
 
+msgid "Or copy and paste this link into your browser:"
+msgstr ""
+
 msgid "Organize Continuity Sections"
 msgstr ""
 
@@ -1484,11 +1547,12 @@ msgstr ""
 msgid "Organize Unsectioned Posts"
 msgstr ""
 
+#, fuzzy
 msgid "Original Post"
-msgstr ""
+msgstr "Publicar"
 
 msgid "Original language"
-msgstr ""
+msgstr "Idioma original"
 
 msgid "Original post"
 msgstr ""
@@ -1509,10 +1573,10 @@ msgid "Outline when jumping to unread"
 msgstr ""
 
 msgid "Owned?"
-msgstr ""
+msgstr "¿Con propietario?"
 
 msgid "Owner"
-msgstr ""
+msgstr "Propietario"
 
 msgid "Paging"
 msgstr ""
@@ -1526,7 +1590,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Password"
-msgstr ""
+msgstr "Contraseña"
+
+msgid "Password Reset"
+msgstr "Restablecer contraseña"
+
+msgid "Password Reset Link"
+msgstr "Enlace para restablecer la contraseña"
 
 msgid "Permalink"
 msgstr ""
@@ -1547,25 +1617,41 @@ msgid "Please set your avatar directly from the desired icon's page."
 msgstr ""
 
 msgid "Post"
+msgstr "Publicar"
+
+msgid "Post All"
 msgstr ""
 
 msgid "Post Importer"
 msgstr ""
 
+msgid "Post Previewed"
+msgstr ""
+
 msgid "Post Tools"
 msgstr ""
 
-msgid "Post last updated: %{tagged_at}"
+msgid "Post import failed"
 msgstr ""
+
+msgid "Post import succeeded"
+msgstr ""
+
+#, fuzzy
+msgid "Post last updated: %{tagged_at}"
+msgstr "Publicar"
+
+msgid "Posted"
+msgstr "Publicado"
 
 msgid "Posted %{time}"
-msgstr ""
+msgstr "Publicado %{time}"
 
 msgid "Posted on %{time} by %{user}"
-msgstr ""
+msgstr "Publicado el %{time} por %{user}"
 
 msgid "Posts"
-msgstr ""
+msgstr "Publicaciones"
 
 msgid "Posts Containing Icon"
 msgstr ""
@@ -1573,11 +1659,12 @@ msgstr ""
 msgid "Posts In"
 msgstr ""
 
+#, fuzzy
 msgid "Posts Per Page:"
-msgstr ""
+msgstr "Publicaciones"
 
 msgid "Posts Tagged: %{tag}"
-msgstr ""
+msgstr "Publicaciones etiquetadas: %{tag}"
 
 msgid "Posts with Template Instances"
 msgstr ""
@@ -1586,7 +1673,7 @@ msgid "Preceding context"
 msgstr ""
 
 msgid "Press OK to confirm logout"
-msgstr ""
+msgstr "Pulsa Aceptar para confirmar el cierre de sesión"
 
 msgid "Prevent them from interacting with you?"
 msgstr ""
@@ -1598,7 +1685,7 @@ msgid "Prevent you from seeing their:"
 msgstr ""
 
 msgid "Preview"
-msgstr ""
+msgstr "Vista previa"
 
 msgid "Preview Current"
 msgstr ""
@@ -1607,13 +1694,13 @@ msgid "Previewing"
 msgstr ""
 
 msgid "Previewing..."
-msgstr ""
+msgstr "Generando vista previa..."
 
 msgid "Privacy"
 msgstr ""
 
 msgid "Privacy Policy"
-msgstr ""
+msgstr "Política de privacidad"
 
 msgid "Privacy:"
 msgstr ""
@@ -1625,10 +1712,10 @@ msgid "Quick switcher"
 msgstr ""
 
 msgid "RTF editor"
-msgstr ""
+msgstr "Editor RTF"
 
 msgid "Readers see the name in their own interface language when one exists, and the original otherwise."
-msgstr ""
+msgstr "Los lectores ven el nombre en el idioma de su interfaz cuando existe, y el original en caso contrario."
 
 msgid "Received"
 msgstr ""
@@ -1637,7 +1724,7 @@ msgid "Recent Threads"
 msgstr ""
 
 msgid "Recently Updated"
-msgstr ""
+msgstr "Actualizado recientemente"
 
 msgid "Recipient"
 msgstr ""
@@ -1670,7 +1757,7 @@ msgid "Relocate Characters"
 msgstr ""
 
 msgid "Remember Me"
-msgstr ""
+msgstr "Recordarme"
 
 msgid "Remove Bookmark"
 msgstr ""
@@ -1688,7 +1775,7 @@ msgid "Remove from index"
 msgstr ""
 
 msgid "Remove this translation when saving"
-msgstr ""
+msgstr "Eliminar esta traducción al guardar"
 
 msgid "Rename Bookmark"
 msgstr ""
@@ -1697,7 +1784,7 @@ msgid "Reorder"
 msgstr ""
 
 msgid "Replace"
-msgstr ""
+msgstr "Reemplazar"
 
 msgid "Replace All Uses of %{class}"
 msgstr ""
@@ -1708,17 +1795,19 @@ msgstr ""
 msgid "Replace Icon"
 msgstr ""
 
+#, fuzzy
 msgid "Replace with character"
-msgstr ""
+msgstr "Reemplazar"
 
+#, fuzzy
 msgid "Replace with icon"
-msgstr ""
+msgstr "Reemplazar"
 
 msgid "Replies"
 msgstr ""
 
 msgid "Replies Owed"
-msgstr ""
+msgstr "Respuestas pendientes"
 
 msgid "Reply"
 msgstr ""
@@ -1754,34 +1843,41 @@ msgid "Revoke"
 msgstr ""
 
 msgid "Rich Text"
-msgstr ""
+msgstr "Texto enriquecido"
 
 msgid "Save"
+msgstr "Guardar"
+
+msgid "Save All"
 msgstr ""
 
 msgid "Save Draft"
+msgstr ""
+
+msgid "Save Previewed"
 msgstr ""
 
 msgid "Saved"
 msgstr ""
 
 msgid "Saving..."
-msgstr ""
+msgstr "Guardando..."
 
 msgid "Screen Name"
 msgstr ""
 
 msgid "Screen readers then pronounce it with the right voice, and browsers hyphenate and spellcheck it with the right rules."
-msgstr ""
+msgstr "Así los lectores de pantalla lo pronuncian con la voz correcta, y los navegadores lo dividen en sílabas y lo corrigen con las reglas correctas."
 
 msgid "Screenname"
 msgstr ""
 
 msgid "Search"
-msgstr ""
+msgstr "Buscar"
 
+#, fuzzy
 msgid "Search Bookmarks"
-msgstr ""
+msgstr "Marcadores"
 
 msgid "Search Characters"
 msgstr ""
@@ -1795,8 +1891,9 @@ msgstr ""
 msgid "Search Posts"
 msgstr ""
 
+#, fuzzy
 msgid "Search Replies"
-msgstr ""
+msgstr "Buscar"
 
 msgid "Search Users"
 msgstr ""
@@ -1808,7 +1905,7 @@ msgid "Search by username:"
 msgstr ""
 
 msgid "Search for a tag:"
-msgstr ""
+msgstr "Buscar una etiqueta:"
 
 msgid "Search for acronym"
 msgstr ""
@@ -1834,6 +1931,9 @@ msgstr ""
 msgid "See History"
 msgstr ""
 
+msgid "See it here:"
+msgstr ""
+
 msgid "Select NPC or type to create"
 msgstr ""
 
@@ -1841,7 +1941,7 @@ msgid "Select all icons"
 msgstr ""
 
 msgid "Send"
-msgstr ""
+msgstr "Enviar"
 
 msgid "Send Message"
 msgstr ""
@@ -1850,10 +1950,14 @@ msgid "Sender"
 msgstr ""
 
 msgid "Sent"
-msgstr ""
+msgstr "Enviado"
 
 msgid "Sent %{created_at}"
 msgstr ""
+
+msgctxt "tag type"
+msgid "Setting"
+msgstr "Ambientación"
 
 msgid "Setting"
 msgstr ""
@@ -1861,11 +1965,15 @@ msgstr ""
 msgid "Setting:"
 msgstr ""
 
+msgctxt "tag type"
 msgid "Settings"
-msgstr ""
+msgstr "Ambientaciones"
+
+msgid "Settings"
+msgstr "Configuración"
 
 msgid "Settings Tagged: %{tag}"
-msgstr ""
+msgstr "Ambientaciones etiquetadas: %{tag}"
 
 msgid "Show"
 msgstr ""
@@ -1889,13 +1997,13 @@ msgid "Show user character"
 msgstr ""
 
 msgid "Sign In"
-msgstr ""
+msgstr "Iniciar sesión"
 
 msgid "Sign Up"
-msgstr ""
+msgstr "Registrarse"
 
 msgid "Sign up"
-msgstr ""
+msgstr "Registrarse"
 
 msgid "Single linebreaks can be inserted by also holding the Shift key when you press the Return key."
 msgstr ""
@@ -1903,8 +2011,9 @@ msgstr ""
 msgid "Site"
 msgstr ""
 
+#, fuzzy
 msgid "Site News"
-msgstr ""
+msgstr "Novedades"
 
 msgid "Some search terms were too common for full-text search and were ignored: %{words}. Use \"Exact string match\" to search for the full phrase."
 msgstr ""
@@ -1921,8 +2030,9 @@ msgstr ""
 msgid "Split Post"
 msgstr ""
 
+#, fuzzy
 msgid "Split Post Here"
-msgstr ""
+msgstr "Publicar"
 
 msgid "Split icon picker"
 msgstr ""
@@ -1940,7 +2050,7 @@ msgid "Status"
 msgstr ""
 
 msgid "Subject"
-msgstr ""
+msgstr "Asunto"
 
 msgid "Subject:"
 msgstr ""
@@ -1952,16 +2062,16 @@ msgid "Subsection"
 msgstr ""
 
 msgid "Tag Name"
-msgstr ""
+msgstr "Nombre de la etiqueta"
 
 msgid "Tag belongs to owner"
-msgstr ""
+msgstr "La etiqueta pertenece al propietario"
 
 msgid "Tags"
-msgstr ""
+msgstr "Etiquetas"
 
 msgid "Template"
-msgstr ""
+msgstr "Plantilla"
 
 msgid "Template Cluster Name"
 msgstr ""
@@ -1978,14 +2088,15 @@ msgstr ""
 msgid "Template: %{name}"
 msgstr ""
 
+#, fuzzy
 msgid "Templates"
-msgstr ""
+msgstr "Plantilla"
 
 msgid "Terms"
 msgstr ""
 
 msgid "Terms of Service"
-msgstr ""
+msgstr "Términos del servicio"
 
 msgid "The %{control} control above the editor does this to the selected text for you, starting from the writing language set in your %{settings}."
 msgstr ""
@@ -2000,9 +2111,12 @@ msgid "The RTF editor (powered by TinyMCE) allows you to type text while showing
 msgstr ""
 
 msgid "The Rich Text editor has the same thing in its toolbar."
-msgstr ""
+msgstr "El editor de texto enriquecido tiene lo mismo en su barra de herramientas."
 
 msgid "The bottom bar is your username, and pressing the 'Choose Character' symbol in this bar allows you to swap to a character, or to your default user account."
+msgstr ""
+
+msgid "The email address on your Glowfic account \"%{username}\" was just changed. Messages and password reset links now go to the new address instead of this one."
 msgstr ""
 
 msgid "The expando button inserts a collapsible section: readers see only the summary line, and click it to reveal the text inside."
@@ -2015,10 +2129,10 @@ msgid "The info box"
 msgstr ""
 
 msgid "The language the name and description above are written in."
-msgstr ""
+msgstr "El idioma en el que están escritos el nombre y la descripción de arriba."
 
 msgid "The language you usually write in. The editor's language buttons default to this, so marking up a passage in another language is one click."
-msgstr ""
+msgstr "El idioma en el que sueles escribir. Los botones de idioma del editor parten de este, así que marcar un pasaje en otro idioma es un solo clic."
 
 msgid "The left panel (or upper panel, on mobile) offers information about the character you're posting with."
 msgstr ""
@@ -2027,7 +2141,7 @@ msgid "The markdown editor provides a step between the html and rtf editors. A g
 msgstr ""
 
 msgid "The name above is the tag's canonical name; add a row here for each language it also has a name in."
-msgstr ""
+msgstr "El nombre de arriba es el nombre canónico de la etiqueta; añade una fila aquí por cada idioma en el que también tenga nombre."
 
 msgid "The reply currently in the editor will not be posted. Continue?"
 msgstr ""
@@ -2060,7 +2174,7 @@ msgid "This post's authors %{also}have general content warnings that might apply
 msgstr ""
 
 msgid "This setting is not marked as owned"
-msgstr ""
+msgstr "Esta ambientación no está marcada como propia"
 
 msgid "Thread"
 msgstr ""
@@ -2090,7 +2204,7 @@ msgid "Time Last Updated"
 msgstr ""
 
 msgid "Time zone"
-msgstr ""
+msgstr "Zona horaria"
 
 msgid "Times Used"
 msgstr ""
@@ -2104,14 +2218,15 @@ msgstr ""
 msgid "To mark a passage as being in another language, wrap it in a span with a %{attribute} attribute: %{example}."
 msgstr ""
 
+#, fuzzy
 msgid "To move them into a gallery, open that gallery, choose + Add Icons, then Add Existing Icons."
-msgstr ""
+msgstr "Añadir existente"
 
 msgid "To see or revoke the applications you have approved, go to %{authorized_link}."
 msgstr ""
 
 msgid "To:"
-msgstr ""
+msgstr "Para:"
 
 msgid "Today"
 msgstr ""
@@ -2129,10 +2244,10 @@ msgid "Transferring the following characters from %{username} to %{new_user_user
 msgstr ""
 
 msgid "Translations"
-msgstr ""
+msgstr "Traducciones"
 
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 msgid "URL"
 msgstr ""
@@ -2159,7 +2274,7 @@ msgid "Unlock Authors"
 msgstr ""
 
 msgid "Unread"
-msgstr ""
+msgstr "No leídos"
 
 msgid "Unread »"
 msgstr ""
@@ -2168,16 +2283,16 @@ msgid "Unseen Replies"
 msgstr ""
 
 msgid "Unset"
-msgstr ""
+msgstr "Sin definir"
 
 msgid "Unsorted icons without a gallery will appear here. They can still be individually assigned to a character with no galleries."
 msgstr ""
 
 msgid "Updated"
-msgstr ""
+msgstr "Actualizado"
 
 msgid "Updated %{time}"
-msgstr ""
+msgstr "Actualizado %{time}"
 
 msgid "Upgrade Account"
 msgstr ""
@@ -2195,19 +2310,19 @@ msgid "Uploaded to site"
 msgstr ""
 
 msgid "User"
-msgstr ""
+msgstr "Usuario"
 
 msgid "User characters"
 msgstr ""
 
 msgid "Username"
-msgstr ""
+msgstr "Nombre de usuario"
 
 msgid "Users"
-msgstr ""
+msgstr "Usuarios"
 
 msgid "Users With Content Warning: %{tag}"
-msgstr ""
+msgstr "Usuarios con la advertencia de contenido: %{tag}"
 
 msgid "Version: %{version}"
 msgstr ""
@@ -2234,7 +2349,7 @@ msgid "What would you like to do with your unsaved changes?"
 msgstr ""
 
 msgid "Which language to show the site's own text in. Translations are contributed by volunteers, so not every language is available yet."
-msgstr ""
+msgstr "En qué idioma mostrar el texto propio del sitio. Las traducciones las aportan voluntarios, así que todavía no están disponibles todos los idiomas."
 
 msgid "With Templates"
 msgstr ""
@@ -2243,7 +2358,7 @@ msgid "Word Count"
 msgstr ""
 
 msgid "Wrap selection"
-msgstr ""
+msgstr "Envolver la selección"
 
 msgid "Wrap the selected text in a span with this language"
 msgstr ""
@@ -2255,7 +2370,7 @@ msgid "Writer"
 msgstr ""
 
 msgid "Writing language"
-msgstr ""
+msgstr "Idioma de escritura"
 
 msgid "Yes"
 msgstr ""
@@ -2293,10 +2408,19 @@ msgstr ""
 msgid "Your Galleries"
 msgstr ""
 
+msgid "Your Glowfic email address was changed"
+msgstr ""
+
 msgid "Your NPCs"
 msgstr ""
 
 msgid "Your Output Today"
+msgstr ""
+
+msgid "Your account's password has been reset."
+msgstr ""
+
+msgid "Your account's password has been reset. Follow this link to choose a new password:"
 msgstr ""
 
 msgid "Your author note has unsaved changes!"
@@ -2317,8 +2441,9 @@ msgstr ""
 msgid "are not"
 msgstr ""
 
+#, fuzzy
 msgid "authorized applications"
-msgstr ""
+msgstr "Autor"
 
 msgid "deleted user"
 msgstr ""
@@ -2374,20 +2499,24 @@ msgstr ""
 msgid "» Next Day"
 msgstr ""
 
-msgid "— Choose Author —"
+msgid "— Any Alias —"
 msgstr ""
+
+msgid "— Choose Author —"
+msgstr "— Elige un autor —"
 
 msgid "— Choose Character —"
-msgstr ""
+msgstr "— Elige un personaje —"
 
 msgid "— Choose Continuity —"
-msgstr ""
+msgstr "— Elige una continuidad —"
 
 msgid "— Choose Language —"
-msgstr ""
+msgstr "— Elige un idioma —"
 
+#, fuzzy
 msgid "— Choose Post —"
-msgstr ""
+msgstr "— Elige un tipo —"
 
 msgid "— Choose Section —"
 msgstr ""
@@ -2396,13 +2525,13 @@ msgid "— Choose Setting —"
 msgstr ""
 
 msgid "— Choose Template —"
-msgstr ""
+msgstr "— Elige una plantilla —"
 
 msgid "— Choose Type —"
-msgstr ""
+msgstr "— Elige un tipo —"
 
 msgid "— Choose User —"
-msgstr ""
+msgstr "— Elige un usuario —"
 
 msgid "— No alias —"
 msgstr ""
@@ -2413,14 +2542,15 @@ msgstr ""
 msgid "— No applications yet —"
 msgstr ""
 
+#, fuzzy
 msgid "— No authorized applications —"
-msgstr ""
+msgstr "Autor"
 
 msgid "— No blocks yet —"
 msgstr ""
 
 msgid "— No characters yet —"
-msgstr ""
+msgstr "— Todavía no hay personajes —"
 
 msgid "— No continuities hidden —"
 msgstr ""
@@ -2432,7 +2562,7 @@ msgid "— No favorites yet —"
 msgstr ""
 
 msgid "— No galleries yet —"
-msgstr ""
+msgstr "— Todavía no hay galerías —"
 
 msgid "— No icons yet —"
 msgstr ""
@@ -2441,10 +2571,10 @@ msgid "— No items yet —"
 msgstr ""
 
 msgid "— No matching tags —"
-msgstr ""
+msgstr "— No hay etiquetas coincidentes —"
 
 msgid "— No messages yet —"
-msgstr ""
+msgstr "— Todavía no hay mensajes —"
 
 msgid "— No posts hidden —"
 msgstr ""
@@ -2456,7 +2586,7 @@ msgid "— Nothing written today —"
 msgstr ""
 
 msgid "— Site default —"
-msgstr ""
+msgstr "— Predeterminado del sitio —"
 
 msgid "↳ Name"
 msgstr ""
