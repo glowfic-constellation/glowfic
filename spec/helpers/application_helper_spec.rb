@@ -201,6 +201,21 @@ RSpec.describe ApplicationHelper do
     end
   end
 
+  describe "#preferred_language_options" do
+    it "lists the saved languages first, in their saved order" do
+      html = helper.preferred_language_options(['pt', 'es'])
+      codes = html.scan(/value="([^"]+)"/).flatten
+      expect(codes.first(2)).to eq(['pt', 'es'])
+      expect(codes.length).to eq(Glowfic::Locales.content_options.length)
+      expect(html.scan(/selected="selected" value="([^"]+)"/).flatten).to eq(['pt', 'es'])
+    end
+
+    it "keeps the rest in their usual order" do
+      codes = helper.preferred_language_options(['pt']).scan(/value="([^"]+)"/).flatten
+      expect(codes.drop(1)).to eq(Glowfic::Locales.content_options.map(&:last) - ['pt'])
+    end
+  end
+
   describe "#pretty_time" do
     let(:time) { Time.utc(2016, 12, 25, 21, 34, 56) }
     let(:user) { create(:user, timezone: 'UTC', time_display: nil) }
