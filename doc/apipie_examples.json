@@ -1118,6 +1118,339 @@
       "recorded": true
     }
   ],
+  "favorites#create": [
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "post_id": "1"
+      },
+      "response_data": {
+        "errors": [
+          {
+            "message": "You must be logged in to view that page."
+          }
+        ]
+      },
+      "code": "401",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {},
+      "response_data": {
+        "errors": [
+          {
+            "message": "No favorite specified."
+          }
+        ]
+      },
+      "code": "422",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "post_id": "0"
+      },
+      "response_data": {
+        "errors": [
+          {
+            "message": "Post could not be found."
+          }
+        ]
+      },
+      "code": "404",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "post_id": "1"
+      },
+      "response_data": {
+        "errors": [
+          {
+            "message": "You do not have permission to perform this action."
+          }
+        ]
+      },
+      "code": "403",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "user_id": "1"
+      },
+      "response_data": {
+        "errors": [
+          {
+            "message": "User cannot favorite themself"
+          }
+        ]
+      },
+      "code": "422",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "post_id": "1"
+      },
+      "response_data": {
+        "id": 1,
+        "favorite_type": "Post",
+        "favorite_id": 1,
+        "favorite": {
+          "id": 1,
+          "subject": "test subject 00004"
+        }
+      },
+      "code": "201",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "board_id": "1"
+      },
+      "response_data": {
+        "id": 1,
+        "favorite_type": "Board",
+        "favorite_id": 1,
+        "favorite": {
+          "id": 1,
+          "name": "test board 00011"
+        }
+      },
+      "code": "201",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "user_id": "2"
+      },
+      "response_data": {
+        "id": 1,
+        "favorite_type": "User",
+        "favorite_id": 2,
+        "favorite": {
+          "id": 2,
+          "username": "JohnDoe00023"
+        }
+      },
+      "code": "201",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "POST",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {
+        "post_id": "1"
+      },
+      "response_data": {
+        "id": 1,
+        "favorite_type": "Post",
+        "favorite_id": 1,
+        "favorite": {
+          "id": 1,
+          "subject": "test subject 00005"
+        }
+      },
+      "code": "200",
+      "show_in_doc": 1,
+      "recorded": true
+    }
+  ],
+  "favorites#destroy": [
+    {
+      "verb": "DELETE",
+      "path": "/api/v1/favorites/0",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {},
+      "response_data": {
+        "errors": [
+          {
+            "message": "You must be logged in to view that page."
+          }
+        ]
+      },
+      "code": "401",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "DELETE",
+      "path": "/api/v1/favorites/0",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {},
+      "response_data": {
+        "errors": [
+          {
+            "message": "Favorite could not be found."
+          }
+        ]
+      },
+      "code": "404",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "DELETE",
+      "path": "/api/v1/favorites/1",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {},
+      "response_data": {
+        "errors": [
+          {
+            "message": "You do not have permission to perform this action."
+          }
+        ]
+      },
+      "code": "403",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "DELETE",
+      "path": "/api/v1/favorites/1",
+      "versions": [
+        "1.0"
+      ],
+      "query": null,
+      "request_data": {},
+      "response_data": null,
+      "code": "204",
+      "show_in_doc": 1,
+      "recorded": true
+    }
+  ],
+  "favorites#index": [
+    {
+      "verb": "GET",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": "",
+      "request_data": null,
+      "response_data": {
+        "errors": [
+          {
+            "message": "You must be logged in to view that page."
+          }
+        ]
+      },
+      "code": "401",
+      "show_in_doc": 1,
+      "recorded": true
+    },
+    {
+      "verb": "GET",
+      "path": "/api/v1/favorites",
+      "versions": [
+        "1.0"
+      ],
+      "query": "",
+      "request_data": null,
+      "response_data": {
+        "favorites": [
+          {
+            "id": 2,
+            "favorite_type": "Board",
+            "favorite_id": 1,
+            "favorite": {
+              "id": 1,
+              "name": "test board 00005"
+            }
+          },
+          {
+            "id": 3,
+            "favorite_type": "Post",
+            "favorite_id": 1,
+            "favorite": {
+              "id": 1,
+              "subject": "test subject 00000"
+            }
+          },
+          {
+            "id": 1,
+            "favorite_type": "User",
+            "favorite_id": 2,
+            "favorite": {
+              "id": 2,
+              "username": "JohnDoe00002"
+            }
+          }
+        ]
+      },
+      "code": "200",
+      "show_in_doc": 1,
+      "recorded": true
+    }
+  ],
   "galleries#show": [
     {
       "verb": "GET",
