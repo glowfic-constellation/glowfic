@@ -55,7 +55,7 @@ RSpec.describe "Searching posts" do
       end
       click_button 'Search'
 
-      expect(page).to have_selector('.search-params-header', text: /Search Posts - \d+ results/)
+      expect(page).to have_selector('.search-params-header', text: /Search Posts - \d+ results?/)
       expect(page).to have_no_selector('.flash.error')
     end
 

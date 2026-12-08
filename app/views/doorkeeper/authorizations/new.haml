@@ -3,23 +3,21 @@
 - auth_params = fields.index_with { |field| @pre_auth.public_send(field) }.compact.merge(client_id: client.uid)
 
 .form-table
-  .editor-title Authorize Application
+  .editor-title= _("Authorize Application")
   %div
-    .sub Application
+    .sub= _("Application")
     .even
-      %b= client.name
-      registered by
-      = user_link(client.owner)
+      = safe_format(_("%{application} registered by %{user}"), application: tag.b(client.name), user: user_link(client.owner))
   %div
-    .sub Redirects to
+    .sub= _("Redirects to")
     .odd
       %code= @pre_auth.redirect_uri
   %div
-    .sub.vtop Permissions
+    .sub.vtop= _("Permissions")
     .even
       %ul
         - @pre_auth.scopes.each do |scope|
           %li= t(scope, scope: [:doorkeeper, :scopes])
   .form-table-ender
-    = button_to 'Authorize', oauth_authorization_path, method: :post, params: auth_params, class: 'button'
-    = button_to 'Deny', oauth_authorization_path, method: :delete, params: auth_params, class: 'button'
+    = button_to _("Authorize"), oauth_authorization_path, method: :post, params: auth_params, class: 'button'
+    = button_to _("Deny"), oauth_authorization_path, method: :delete, params: auth_params, class: 'button'

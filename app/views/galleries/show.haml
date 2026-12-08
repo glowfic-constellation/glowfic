@@ -2,16 +2,16 @@
   = render 'single', gallery: @gallery, hide_minmax: true, icons: icons, is_owner: @user == current_user, skip_forms: false
   - content_for :breadcrumbs do
     - if @user.id == current_user.try(:id)
-      = link_to "You", user_path(current_user)
+      = link_to _("You"), user_path(current_user)
       &raquo;
-      = link_to "Your Galleries", user_galleries_path(current_user)
+      = link_to _("Your Galleries"), user_galleries_path(current_user)
     - else
       = user_link(@user)
       - unless @user.deleted?
         &raquo;
         = link_to "#{@user.username}'s Galleries", user_galleries_path(@user)
     &raquo;
-    %b= @gallery ? @gallery.name : 'Galleryless Icons'
+    %b= @gallery ? @gallery.name : _("Galleryless Icons")
 
   - if icons.methods.include?(:total_pages) && icons.total_pages > 1
     %tfoot

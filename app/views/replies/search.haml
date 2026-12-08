@@ -4,9 +4,9 @@
   %thead
     %tr
       %th.search-params-header
-        Search Replies
+        = _("Search Replies")
         - if @search_results
-          = "- #{@search_results.total_entries} results"
+          = "- " + format(n_("%{count} result", "%{count} results", @search_results.total_entries), count: @search_results.total_entries)
       %th.search-results-header
         - if @search_results
           = render 'posts/paginator', paginated: @search_results, no_per: true
@@ -16,67 +16,65 @@
         = form_tag search_replies_path, method: :get do
           %table.search-form
             %tr
-              %td{style: 'width: 80px;'}= label_tag :board_id, 'Continuity'
+              %td{style: 'width: 80px;'}= label_tag :board_id, _("Continuity")
               %td
                 - if @post
                   %b= @post.board.name
                 - else
                   = select_tag :board_id, options_from_collection_for_select(@boards || [], :id, :name, params[:board_id]),
-                    { class: 'chosen-select', prompt: '— Choose Continuity —' }
+                    { class: 'chosen-select', prompt: _("— Choose Continuity —") }
             - unless @post
               %tr
-                %td= label_tag :exclude_board_ids, 'Exclude Continuity'
+                %td= label_tag :exclude_board_ids, _("Exclude Continuity")
                 %td= select_tag :exclude_board_ids, options_from_collection_for_select(@exclude_boards || [], :id, :name, params[:exclude_board_ids]),
-                  { class: 'chosen-select', prompt: '— Choose Continuity —', multiple: true, name: 'exclude_board_ids[]' }
+                  { class: 'chosen-select', prompt: _("— Choose Continuity —"), multiple: true, name: 'exclude_board_ids[]' }
             %tr
-              %td= label_tag :author_id, 'Author'
+              %td= label_tag :author_id, _("Author")
               %td= select_tag :author_id, options_from_collection_for_select(@users || [], :id, :username, params[:author_id]),
-                { class: 'chosen-select', prompt: '— Choose Author —' }
+                { class: 'chosen-select', prompt: _("— Choose Author —") }
             %tr
-              %td= label_tag :template_id, 'Template'
+              %td= label_tag :template_id, _("Template")
               %td= select_tag :template_id, options_from_collection_for_select(@templates, :id, :name, params[:template_id]),
-                { class: 'chosen-select', prompt: '— Choose Template —' }
+                { class: 'chosen-select', prompt: _("— Choose Template —") }
             %tr
-              %td= label_tag :character_id, 'Character'
+              %td= label_tag :character_id, _("Character")
               %td= select_tag :character_id, options_from_collection_for_select(@characters || [], :id, :selector_name,
-                params[:character_id]), { prompt: '— Choose Character —' }
+                params[:character_id]), { prompt: _("— Choose Character —") }
             %tr
-              %td= label_tag :subj_content, 'Content'
+              %td= label_tag :subj_content, _("Content")
               %td= text_field_tag :subj_content, params[:subj_content], style: 'width: 100%; margin: 5px 0px;'
             %tr
-              %td= label_tag :sort, 'Sort'
-              %td= select_tag :sort, options_for_select([['Best match', 'rank'], ['Newest first', 'created_new'], ['Oldest first', 'created_old']],
+              %td= label_tag :sort, _("Sort")
+              %td= select_tag :sort, options_for_select([[_("Best match"), 'rank'], [_("Newest first"), 'created_new'], [_("Oldest first"), 'created_old']],
                   params[:sort]), { class: 'chosen-select' }
             - if @post.present?
               %tr
-                %td Post
+                %td= _("Post")
                 %td
                   %b= @post.subject
                   = hidden_field_tag :post_id, @post.id
             - if @icon
               %tr
-                %td= label_tag :icon_id, 'Icon'
+                %td= label_tag :icon_id, _("Icon")
                 %td
                   = icon_tag @icon, class: 'preview-icon search-icon-preview'
                   = hidden_field_tag :icon_id, @icon.id
                   %span.search-icon-keyword= @icon.keyword
             %tr
-              %td= label_tag :condensed, 'Condensed'
+              %td= label_tag :condensed, _("Condensed")
               %td
                 = check_box_tag :condensed, nil, (params[:commit].nil? || params[:condensed].present?), class: 'vmid'
-                = label_tag :condensed, 'Hide screennames and icons'
+                = label_tag :condensed, _("Hide screennames and icons")
             %tr
-              %td.centered{colspan: 2}= submit_tag "Search", class: 'button'
+              %td.centered{colspan: 2}= submit_tag _("Search"), class: 'button'
       %td.vtop
         - if @pruned_words.present?
+          - pruned_list = @pruned_words.map { |w| "\"#{w}\"" }.join(', ')
           %p.search-notice
             - if @all_pruned
-              All search terms are too common to search for
-              (#{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}).
-              Add a less common word.
+              = format(_("All search terms are too common to search for (%{words}). Add a less common word."), words: pruned_list)
             - else
-              Some search terms were too common to search for and were ignored:
-              #{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}.
+              = format(_("Some search terms were too common to search for and were ignored: %{words}."), words: pruned_list)
         - if @search_results.present?
           %table
             %tbody
@@ -97,9 +95,9 @@
                         .post-author= user_mem_link(reply.user_id, reply.username, reply.user_deleted?)
                     .post-edit-box
                       = link_to reply_path(reply, anchor: "reply-#{reply.id}") do
-                        = image_tag "icons/link.png".freeze, title: 'Permalink'.freeze, alt: 'Permalink'.freeze
+                        = image_tag "icons/link.png".freeze, title: _("Permalink").freeze, alt: _("Permalink").freeze
                       = link_to stats_post_path(reply.post) do
-                        = image_tag "icons/chart_bar.png".freeze, title: 'View Metadata'.freeze, alt: 'View Metadata'.freeze
+                        = image_tag "icons/chart_bar.png".freeze, title: _("View Metadata").freeze, alt: _("View Metadata").freeze
                     %b= link_to reply.post.subject, reply_path(reply, anchor: "reply-#{reply.id}"), title: strip_tags(reply.post.description)
                     .post-content
                       - if params[:subj_content].present?
@@ -109,12 +107,11 @@
                     .post-footer
                       .right-align>
                         - if reply.created_at
-                          = precede 'Posted '.freeze do
-                            %span.post-posted=pretty_time(reply.created_at)
+                          = safe_format(_("Posted %{time}"), time: tag.span(pretty_time(reply.created_at), class: 'post-posted'))
                         - if has_edit_audits?(@audits, reply)
-                          = surround ' | Updated '.freeze, ' | '.freeze do
-                            %span.post-updated=pretty_time(reply.last_updated)
-                          = link_to 'See History'.freeze, path_for(reply, 'history_%s'), class: 'post-history'.freeze
+                          = surround ' | '.freeze do
+                            = safe_format(_("Updated %{time}"), time: tag.span(pretty_time(reply.last_updated), class: 'post-updated'))
+                          = link_to _("See History").freeze, path_for(reply, 'history_%s'), class: 'post-history'.freeze
 
   - if @search_results && @search_results.total_pages > 1
     %tfoot

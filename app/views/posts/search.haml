@@ -4,9 +4,9 @@
   %thead
     %tr
       %th.search-params-header
-        Search Posts
+        = _("Search Posts")
         - if @search_results
-          = '- ' + @search_results.total_entries.to_s + ' results'
+          = "- " + format(n_("%{count} result", "%{count} results", @search_results.total_entries), count: @search_results.total_entries)
       %th.search-results-header
         - if @search_results
           = render 'paginator', paginated: @search_results
@@ -16,71 +16,68 @@
         = form_tag search_posts_path, method: :get do
           %table.search-form
             %tr
-              %td.width-70= label_tag :board_id, 'Continuity'
+              %td.width-70= label_tag :board_id, _("Continuity")
               %td= select_tag :board_id, options_from_collection_for_select(@board || [], :id, :name, params[:board_id]),
-                { class: 'chosen-select', prompt: '— Choose Continuity —' }
+                { class: 'chosen-select', prompt: _("— Choose Continuity —") }
             %tr
-              %td= label_tag :exclude_board_ids, 'Exclude Continuity'
+              %td= label_tag :exclude_board_ids, _("Exclude Continuity")
               %td= select_tag :exclude_board_ids, options_from_collection_for_select(@exclude_boards || [], :id, :name, params[:exclude_board_ids]),
-                { class: 'chosen-select', prompt: '— Choose Continuity —', multiple: true, name: 'exclude_board_ids[]' }
+                { class: 'chosen-select', prompt: _("— Choose Continuity —"), multiple: true, name: 'exclude_board_ids[]' }
             %tr
-              %td= label_tag :author_id, 'Author'
+              %td= label_tag :author_id, _("Author")
               %td= select_tag :author_id, options_from_collection_for_select(@user || [], :id, :username, params[:author_id]),
-                { class: 'chosen-select', prompt: '— Choose Author —', multiple: true }
+                { class: 'chosen-select', prompt: _("— Choose Author —"), multiple: true }
             %tr
-              %td= label_tag :character_id, 'Character'
+              %td= label_tag :character_id, _("Character")
               %td= select_tag :character_id, options_from_collection_for_select(@character || [], :id, :selector_name, params[:character_id]),
-                { prompt: '— Choose Character —' }
+                { prompt: _("— Choose Character —") }
             %tr
-              %td= label_tag :setting_id, 'Setting'
-              %td= select_tag :setting_id, options_from_collection_for_select(@setting || [], :id, :name, params[:setting_id]), { prompt: '— Choose Setting —' }
+              %td= label_tag :setting_id, _("Setting")
+              %td= select_tag :setting_id, options_from_collection_for_select(@setting || [], :id, :name, params[:setting_id]), { prompt: _("— Choose Setting —") }
             %tr
-              %td= label_tag :subject, 'Subject'
+              %td= label_tag :subject, _("Subject")
               %td= text_field_tag :subject, params[:subject], style: 'width: 100%; margin: 5px 0px;'
             %tr
-              %td Acronym
+              %td= _("Acronym")
               %td.padding-5
                 = check_box_tag :abbrev, true, params[:abbrev].present?, { class: 'vmid no-margin', style: 'margin-bottom: 3px;' }
-                = label_tag :abbrev, 'Search for acronym'
+                = label_tag :abbrev, _("Search for acronym")
             %tr
-              %td Exact
+              %td= _("Exact")
               %td.padding-5
                 = check_box_tag :exact, true, params[:exact].present?, { class: 'vmid no-margin', style: 'margin-bottom: 3px;' }
-                = label_tag :exact, 'Exact string match'
+                = label_tag :exact, _("Exact string match")
             %tr
-              %td Completed
+              %td= _("Completed")
               %td.padding-5
                 = check_box_tag :completed, true, params[:completed].present?, { class: 'vmid no-margin', style: 'margin-bottom: 3px;' }
-                = label_tag :completed, "Completed Only"
+                = label_tag :completed, _("Completed Only")
             - if current_user&.hide_from_all
               %tr
-                %td Ignored
+                %td= _("Ignored")
                 %td.padding-5
                   = check_box_tag :hide_ignored, '1', !params.key?(:commit) || params[:hide_ignored].present?, { class: 'vmid no-margin', style: 'margin-bottom: 3px;' }
-                  = label_tag :hide_ignored, "Hide ignored posts"
+                  = label_tag :hide_ignored, _("Hide ignored posts")
             %tr
-              %td.centered{colspan: 2}= submit_tag "Search", class: 'button'
+              %td.centered{colspan: 2}= submit_tag _("Search"), class: 'button'
       %td.vtop#search_results
         - if @pruned_words.present?
+          - pruned_list = @pruned_words.map { |word| "\"#{word}\"" }.join(', ')
           %p.search-notice
             - if @all_pruned
-              All search terms were too common for full-text search
-              (#{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}).
-              Falling back to exact string matching.
+              = format(_("All search terms were too common for full-text search (%{words}). Falling back to exact string matching."), words: pruned_list)
             - else
-              Some search terms were too common for full-text search and were ignored:
-              #{@pruned_words.map { |w| "\"#{w}\"" }.join(', ')}.
-              Use "Exact string match" to search for the full phrase.
+              = format(_("Some search terms were too common for full-text search and were ignored: %{words}. Use \"Exact string match\" to search for the full phrase."), words: pruned_list)
         - if @search_results.present?
           %table
             %thead
               %tr
                 %th.sub
-                %th.sub Thread
-                %th.sub Continuity
-                %th.sub Authors
-                %th.sub Replies
-                %th.sub Last Updated
+                %th.sub= _("Thread")
+                %th.sub= _("Continuity")
+                %th.sub= _("Authors")
+                %th.sub= _("Replies")
+                %th.sub= _("Last Updated")
             %tbody
               = render partial: 'posts/list_item', collection: @search_results, as: :post
 
