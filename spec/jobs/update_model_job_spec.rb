@@ -63,4 +63,34 @@ RSpec.describe UpdateModelJob do
     expect(audit.user).to eq(reply.user)
     Reply.auditing_enabled = false
   end
+
+  describe "locking" do
+    include ActiveJob::TestHelper
+
+    it "locks the ids it moves between and releases them afterwards" do
+      reply = create(:reply)
+      new_char = create(:character, user: reply.user)
+      keys = UpdateModelJob.lock_keys({ character_id: nil, id: reply.id }, { character_id: new_char.id })
+      expect(keys).to eq(["lock.update_model.character_id.#{new_char.id}"])
+
+      UpdateModelJob.perform_now('Reply', { id: reply.id }, { character_id: new_char.id }, reply.user.id)
+      expect(reply.reload.character).to eq(new_char)
+      expect($redis.get(keys.first)).to be_nil
+    end
+
+    it "re-enqueues itself without updating while another job holds one of its records" do
+      reply = create(:reply)
+      new_char = create(:character, user: reply.user)
+      key = "lock.update_model.character_id.#{new_char.id}"
+      $redis.set(key, 'other-job', ex: 60)
+      allow_any_instance_of(UpdateModelJob).to receive(:sleep) # rubocop:disable RSpec/AnyInstance
+
+      args = ['Reply', { id: reply.id }, { character_id: new_char.id }, reply.user.id]
+      expect { UpdateModelJob.perform_now(*args) }.to have_enqueued_job(UpdateModelJob).with(*args)
+      expect(reply.reload.character).to be_nil
+      expect($redis.get(key)).to eq('other-job')
+    ensure
+      $redis.del(key)
+    end
+  end
 end
