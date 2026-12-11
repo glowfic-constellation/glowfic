@@ -53,7 +53,7 @@ gem 'select2-rails'
 gem 'sprockets'
 gem 'sprockets-rails'
 gem 'terser'
-gem 'test-unit', '~> 3.7' # required by Heroku for production console
+gem 'test-unit', '~> 3.8' # required by Heroku for production console
 gem 'tinymce-rails', '~> 8.10' # when upgrading, bump cache_suffix in app/assets/javascripts/writable.js
 gem 'vernier', '~> 1.12' # sampled request profiling
 gem 'will_paginate'
