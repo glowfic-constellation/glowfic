@@ -87,6 +87,24 @@ RSpec.describe 'OAuth authorization' do
       expect(Bookmark.find_by(reply: reply).user).to eq(user)
     end
 
+    it 'lets an api token favorite a post as the user' do
+      token = Doorkeeper::AccessToken.create!(application: application, resource_owner_id: user.id, scopes: 'api')
+      favorited_post = create(:post)
+
+      post '/api/v1/favorites', params: { post_id: favorited_post.id }, headers: { Authorization: "Bearer #{token.plaintext_token}" }
+      expect(response).to have_http_status(201)
+      expect(Favorite.between(user, favorited_post)).to be_present
+    end
+
+    it 'does not let a token without the api scope favorite a post' do
+      token = Doorkeeper::AccessToken.create!(application: application, resource_owner_id: user.id, scopes: 'openid profile')
+      favorited_post = create(:post)
+
+      post '/api/v1/favorites', params: { post_id: favorited_post.id }, headers: { Authorization: "Bearer #{token.plaintext_token}" }
+      expect(response).to have_http_status(401)
+      expect(Favorite.between(user, favorited_post)).to be_nil
+    end
+
     it 'issues the token and releases the cleanup lock when the enqueue fails' do
       allow(CleanOauthRecordsJob).to receive(:perform_later).and_raise(RuntimeError, 'queue down')
       post '/oauth/authorize', params: authorize_params
