@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       put :upgrade
       get :output
       get :profile_edit
+      get :wrapped
     end
   end
   resources :password_resets, only: [:new, :create, :show, :update]
