@@ -42,6 +42,46 @@ RSpec.describe User do
       expect(user.authenticate('testpass')).to eq(true)
     end
 
+    context "with a legacy hash wrapped in bcrypt" do
+      it "accepts the password for a salted SHA1 hash" do
+        user = create(:user, password: 'testpass')
+        user.update_columns(crypted: user.send(:legacy_salted_sha1, 'testpass')) # rubocop:disable Rails/SkipsModelValidations
+        expect(user.reload.wrap_legacy_hash!).to eq(true)
+
+        user.reload
+        expect(user.crypted).to start_with(User::WRAPPED_LEGACY_PREFIX)
+        expect(user.crypted).not_to include(user.send(:legacy_salted_sha1, 'testpass'))
+        expect(user.authenticate('testpass')).to eq(true)
+        expect(user.authenticate('wrong')).to eq(false)
+      end
+
+      it "accepts the password for a username-salted SHA1 hash" do
+        user = create(:user)
+        user.update_columns(salt_uuid: nil, crypted: user.send(:legacy_username_salted_sha1, 'test')) # rubocop:disable Rails/SkipsModelValidations
+        user.reload.wrap_legacy_hash!
+        expect(user.reload.authenticate('test')).to eq(true)
+        expect(user.authenticate('wrong')).to eq(false)
+      end
+
+      it "upgrades to plain bcrypt on login" do
+        user = create(:user, password: 'testpass')
+        user.update_columns(crypted: user.send(:legacy_salted_sha1, 'testpass')) # rubocop:disable Rails/SkipsModelValidations
+        user.reload.wrap_legacy_hash!
+        expect(Authentication.new.authenticate(user.username, 'testpass')).to be_truthy
+        user.reload
+        expect(user.bcrypt_hash?).to eq(true)
+        expect(user.authenticate('testpass')).to eq(true)
+      end
+
+      it "leaves bcrypt and already wrapped hashes alone" do
+        user = create(:user, password: 'testpass')
+        expect { expect(user.wrap_legacy_hash!).to eq(false) }.not_to change { user.reload.crypted }
+        user.update_columns(crypted: user.send(:legacy_salted_sha1, 'testpass')) # rubocop:disable Rails/SkipsModelValidations
+        user.reload.wrap_legacy_hash!
+        expect { expect(user.reload.wrap_legacy_hash!).to eq(false) }.not_to change { user.reload.crypted }
+      end
+    end
+
     it "does not authenticate a malformed bcrypt hash" do
       user = create(:user, password: 'testpass')
       user.update_columns(crypted: '$2a$garbage') # rubocop:disable Rails/SkipsModelValidations
