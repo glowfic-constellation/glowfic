@@ -377,6 +377,37 @@ td, .table-list li { font-size: $font_size_small; }
 
   &#tag-editor .checkbox-field { grid-template-columns: 17px auto; }
 
+  // one card per language: a compact label/field grid rather than the form's own rows
+  &#tag-editor #tag-translations { display: block; width: 100%; }
+
+  &#tag-editor .tag-translation {
+    display: grid;
+    box-sizing: border-box;
+    width: 100%;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 8px;
+    align-items: center;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border: 1px solid $border_color_input;
+
+    & > div { display: contents; }
+
+    .sub {
+      display: block;
+      padding: 0;
+      background-color: transparent;
+      color: inherit;
+      font-size: inherit;
+      text-align: right;
+      &.vtop { align-self: start; padding-top: 4px; }
+    }
+
+    .tag-translation-field { display: block; }
+    .checkbox-field.tag-translation-field { display: grid; }
+    select, input[type='text'], textarea { width: 100%; box-sizing: border-box; }
+  }
+
   &#user-editor {
     .checkbox-field, .checkbox-fields { grid-template-columns: 17px auto; }
 
