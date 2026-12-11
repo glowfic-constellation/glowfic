@@ -34,6 +34,14 @@ RSpec.describe "Creating a new character" do
       click_button 'Save'
     end
 
+    # the browser stops a missing name before it is sent
+    expect(page.evaluate_script("document.getElementById('character_name').validity.valueMissing")).to be(true)
+    expect(page).to have_no_selector('.flash.error')
+
+    # without the browser's check, the server refuses it and keeps what was entered
+    page.execute_script("document.getElementById('character_name').removeAttribute('required')")
+    within('.form-table') { click_button 'Save' }
+
     error_msg = "Character could not be created because of the following problems:\nName can't be blank"
     expect(page).to have_selector('.flash.error', exact_text: error_msg)
 

@@ -23,11 +23,11 @@
   .gallery-icon-keyword
     - klass = cycle('even', 'odd')
     .centered{class: klass}= f.label :keyword
-    %div{class: klass}= f.text_field :keyword, placeholder: "Keyword"
+    %div{class: klass}= f.text_field :keyword, placeholder: "Keyword", required: true, maxlength: 255
   .gallery-icon-credit
     - klass = cycle('even', 'odd')
     .centered{class: klass}= f.label :credit
-    %div{class: klass}= f.text_field :credit, placeholder: "Credit"
+    %div{class: klass}= f.text_field :credit, placeholder: "Credit", maxlength: 255
   - if gif.present?
     .gallery-icon-remove.checkbox-field{class: cycle('even', 'odd')}
       = gif.check_box :_destroy

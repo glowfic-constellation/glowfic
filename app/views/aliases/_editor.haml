@@ -2,5 +2,5 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Alias"
+  .even= f.text_field :name, placeholder: "Alias", required: true, maxlength: 255
 .form-table-ender= submit_tag "Save", class: 'button'

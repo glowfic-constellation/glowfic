@@ -2,7 +2,7 @@
 
 %div
   .sub= f.label :name
-  .even= f.text_field :name, placeholder: "Continuity Name"
+  .even= f.text_field :name, placeholder: "Continuity Name", required: true
 %div
   .sub Creator
   .odd= @board.creator.username

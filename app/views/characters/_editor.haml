@@ -2,13 +2,13 @@
 
 %div
   .sub= f.label :name
-  %div{class: cycle('even', 'odd')}= f.text_field :name, placeholder: "Character Name"
+  %div{class: cycle('even', 'odd')}= f.text_field :name, placeholder: "Character Name", required: true, maxlength: 255
 %div
   .sub= f.label :nickname, f.object.npc? ? "Original post" : "Nickname"
   %div{class: cycle('even', 'odd')}= f.text_field :nickname, placeholder: f.object.npc? ? "Original Post" : "Template Nickname"
 %div
   .sub= f.label :screenname
-  %div{class: cycle('even', 'odd')}= f.text_field :screenname, placeholder: "Screen Name"
+  %div{class: cycle('even', 'odd')}= f.text_field :screenname, placeholder: "Screen Name", maxlength: 255
 %div
   .sub= f.label :setting_ids, 'Setting'
   .select2-field{class: cycle('even', 'odd')}= tag_select(@character, f, :settings)
@@ -31,7 +31,7 @@
         = ff.text_field :name, placeholder: "Template Name"
 %div
   .sub= f.label :cluster
-  %div{class: cycle('even', 'odd')}= f.text_field :cluster, placeholder: "Template Cluster Name"
+  %div{class: cycle('even', 'odd')}= f.text_field :cluster, placeholder: "Template Cluster Name", maxlength: 255
 - has_galleries = @character.user.galleries.present?
 - if has_galleries || @character.user_id == current_user.id
   %div
@@ -50,7 +50,7 @@
     .select2-field{class: cycle('even', 'odd')}= tag_select(@character, f, :gallery_groups)
 %div
   .sub= f.label :pb, 'Facecast'
-  %div{class: cycle('even', 'odd')}= f.text_field :pb, placeholder: "Facecast"
+  %div{class: cycle('even', 'odd')}= f.text_field :pb, placeholder: "Facecast", maxlength: 255
 %div
   .sub.vtop= f.label :description
   %div{class: cycle('even', 'odd')}= f.text_area :description, placeholder: 'Description', cols: 35
