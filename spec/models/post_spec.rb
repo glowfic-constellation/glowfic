@@ -563,9 +563,17 @@ RSpec.describe Post do
         expect(post).to be_visible_to(post.user)
       end
 
-      it "is not visible to author" do # TODO seems wrong
+      it "is visible to an author who has written in it" do
         reply = create(:reply, post: post)
-        expect(post).not_to be_visible_to(reply.user)
+        expect(post).to be_visible_to(reply.user)
+        expect(Post.visible_to(reply.user)).to include(post)
+      end
+
+      it "is not visible to an invited author who hasn't written in it yet" do
+        coauthor = create(:user)
+        post.update!(unjoined_author_ids: [coauthor.id])
+        expect(post.reload).not_to be_visible_to(coauthor)
+        expect(Post.visible_to(coauthor)).not_to include(post)
       end
 
       it "is not visible to site user" do
