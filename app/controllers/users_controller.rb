@@ -4,7 +4,7 @@ class UsersController < ApplicationController
   include Taggable
 
   before_action :signup_prep, only: :new
-  before_action :login_required, except: [:index, :show, :new, :create, :search]
+  before_action :login_required, except: [:index, :show, :new, :create, :search, :wrapped]
   before_action :logout_required, only: [:new, :create]
   before_action :require_own_user, only: [:edit, :update, :password, :upgrade, :profile_edit]
   before_action :require_readonly_user, only: :upgrade
@@ -82,6 +82,22 @@ class UsersController < ApplicationController
     @posts = posts_from_relation(posts)
     @page_title = @user.username
     @meta_og = og_data
+  end
+
+  def wrapped
+    unless (@user = User.active.find_by(id: params[:id]))
+      flash[:error] = "User could not be found."
+      redirect_to users_path and return
+    end
+
+    response.headers['X-Robots-Tag'] = 'noindex'
+    years = User::Wrapped.years
+    year = params[:year].to_i
+    year = years.first unless years.include?(year)
+    @wrapped = User::Wrapped.new(@user, year, viewer: current_user)
+    @years = years
+    @page_title = "#{@user.username}'s #{year} Wrapped"
+    use_javascript('users/wrapped')
   end
 
   def edit
