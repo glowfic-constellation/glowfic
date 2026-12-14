@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Heroku release phase (Procfile): runs before a new release goes live, while the current code keeps serving.
+# Set the config var SKIP_RELEASE_MIGRATIONS to run a migration by hand instead.
+set -euo pipefail
+if [ -n "${SKIP_RELEASE_MIGRATIONS:-}" ]; then
+  echo "SKIP_RELEASE_MIGRATIONS is set: not running migrations"
+  exit 0
+fi
+# A migration that can't get its table lock within 5 s fails the deploy instead of queueing requests behind it;
+# once it has the lock it may run as long as it needs.
+LOCK_TIMEOUT=5s STATEMENT_TIMEOUT=0 exec bundle exec rails db:migrate
