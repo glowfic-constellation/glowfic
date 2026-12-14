@@ -75,4 +75,17 @@ RSpec.describe "Editing user profile" do
     expect(moiety).to be_present
     expect(moiety[:style]).to eq('cursor: default; color: rgb(255, 0, 0);')
   end
+
+  scenario "User enters a moiety that isn't a hex color", :js do
+    login(user)
+    visit profile_edit_user_path(user)
+    fill_in 'user_moiety', with: 'fffff'
+    click_button 'Save'
+
+    # the browser refuses to send the form, so the page doesn't change
+    expect(page).to have_current_path(profile_edit_user_path(user))
+    expect(page).to have_no_selector('.flash.success, .flash.error')
+    expect(page.evaluate_script("document.getElementById('user_moiety').validity.patternMismatch")).to be(true)
+    expect(user.reload.moiety).to be_nil
+  end
 end
