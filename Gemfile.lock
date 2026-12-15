@@ -343,15 +343,15 @@ GEM
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
-    prism (2.2.0)
-    prism (2.2.0-aarch64-linux-gnu)
-    prism (2.2.0-aarch64-linux-musl)
-    prism (2.2.0-arm-linux-gnu)
-    prism (2.2.0-arm-linux-musl)
-    prism (2.2.0-arm64-darwin)
-    prism (2.2.0-x86_64-darwin)
-    prism (2.2.0-x86_64-linux-gnu)
-    prism (2.2.0-x86_64-linux-musl)
+    prism (2.3.0)
+    prism (2.3.0-aarch64-linux-gnu)
+    prism (2.3.0-aarch64-linux-musl)
+    prism (2.3.0-arm-linux-gnu)
+    prism (2.3.0-arm-linux-musl)
+    prism (2.3.0-arm64-darwin)
+    prism (2.3.0-x86_64-darwin)
+    prism (2.3.0-x86_64-linux-gnu)
+    prism (2.3.0-x86_64-linux-musl)
     public_suffix (7.1.0)
     puma (8.2.0)
       nio4r (~> 2.0)
@@ -656,7 +656,7 @@ DEPENDENCIES
   parallel_tests
   pg (~> 1.7)
   pg_search
-  prism (~> 2.2)
+  prism (~> 2.3)
   puma
   rack-attack
   rack-cors
