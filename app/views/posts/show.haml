@@ -40,7 +40,7 @@
             %ul
               - @author_warnings.each do |author, warnings|
                 %li
-                  = link_to author.username, user_path(author)
+                  = user_link(author)
                   %ul
                     - warnings.each do |warning|
                       %li= link_to warning.tag.name, tag_path(warning.tag)
