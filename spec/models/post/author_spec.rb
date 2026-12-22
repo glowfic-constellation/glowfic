@@ -54,4 +54,34 @@ RSpec.describe Post::Author do
       }.to raise_error(ActiveRecord::RecordInvalid)
     end
   end
+
+  describe "cached lists of blocked and hidden posts" do
+    let(:user) { create(:user) }
+    let(:other) { create(:user) }
+
+    it "shows a user the thread they reply in, though they hide its author" do
+      create(:block, blocking_user: user, blocked_user: other, hide_them: :all)
+      post = create(:post, user: other)
+      expect(user.hidden_posts).to eq([post.id])
+
+      reply = create(:reply, post: post, user: user)
+      expect(user.hidden_posts).to be_empty
+
+      reply.destroy!
+      expect(user.hidden_posts).to eq([post.id])
+    end
+
+    it "shows a user the locked thread they are invited to, though its author blocks them" do
+      create(:block, blocking_user: other, blocked_user: user, hide_me: :posts)
+      post = create(:post, user: other, authors_locked: true)
+      expect(Post.visible_to(user)).to be_empty
+
+      post.unjoined_authors << user
+      expect(post.reload).to be_visible_to(user)
+      expect(Post.visible_to(user)).to eq([post])
+
+      post.unjoined_authors.destroy(user)
+      expect(Post.visible_to(user)).to be_empty
+    end
+  end
 end
