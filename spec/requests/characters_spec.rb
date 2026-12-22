@@ -160,6 +160,18 @@ RSpec.describe "Character" do
       end
     end
 
+    it "handles bad pages without grouping" do
+      user = create(:user)
+      # only paginated above 100
+      Character.insert_all!(Array.new(101) { |i| { user_id: user.id, name: "Character #{i}" } }) # rubocop:disable Rails/SkipsModelValidations
+
+      ['0', '-1', 'abc'].each do |page|
+        get "/users/#{user.id}/characters", params: { character_split: 'none', page: page }
+        expect(response).to have_http_status(200)
+        expect(response.body).to include("Page not recognized, defaulting to page 1.")
+      end
+    end
+
     it "checks for grouped templates in one query" do
       user = login
       create(:character, user: user, character_group: create(:character_group, user: user))
