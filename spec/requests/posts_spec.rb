@@ -28,6 +28,42 @@ RSpec.describe "Post" do
     end
   end
 
+  # A 304 makes the browser show its saved copy, with the old header, theme and unread marks.
+  describe "revisiting a page the browser has saved" do
+    def saved_page_headers
+      { 'If-None-Match' => response.headers['ETag'], 'If-Modified-Since' => response.headers['Last-Modified'] }.compact
+    end
+
+    it "shows new messages on replies owed" do
+      user = login
+      create(:reply, post: create(:post, user: user))
+      2.times { get "/posts/owed" } # the first one has the login message
+      saved = saved_page_headers
+      create(:message, recipient: user)
+
+      get "/posts/owed", headers: saved
+      aggregate_failures do
+        expect(response).to have_http_status(200)
+        expect(response.body).to match(/Inbox\s*<span class=["']badge badge-primary["']>1</)
+      end
+    end
+
+    it "shows post stats as logged out after logging out" do
+      user = login
+      path = "/posts/#{create(:post, user: user).id}/stats"
+      2.times { get path }
+      saved = saved_page_headers
+      delete "/logout"
+      get path # shows the logout message
+
+      get path, headers: saved
+      aggregate_failures do
+        expect(response).to have_http_status(200)
+        expect(response.body).not_to include('header-logout')
+      end
+    end
+  end
+
   describe "audit history" do
     it "shows audit history" do
       user = create(:user, username: "John Doe", password: known_test_password)
