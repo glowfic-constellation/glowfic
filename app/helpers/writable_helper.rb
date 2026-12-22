@@ -66,6 +66,9 @@ module WritableHelper
   BLOCKQUOTE_QUICK_SEARCH = '<blockquote'
   BLOCKQUOTE_TAG = /<blockquote( |>)/
   LINEBREAK = /\r?\n/
+  DETAILS_QUICK_SEARCH = '<details'
+  # the browser already starts a new line after these tags, so converting a single linebreak here would show a blank line
+  DETAILS_LINEBREAK = /(<details(?: [^>]*)?>|<\/details>|<\/summary>)[ \t]*\r?\n(?!\r?\n)/
   BR = '<br>'
   MD_EXTENSIONS = { tables: true, fenced_code_blocks: true, autolink: true, disable_indented_code_blocks: true,
                     strikethrough: true, lax_spacing: true, space_after_headers: true }.freeze
@@ -84,6 +87,8 @@ module WritableHelper
     if editor_mode == 'md'
       content = MD_CONVERTER.render(content).chomp("\n")
     elsif editor_mode == 'html' && !content[P_TAG] && !content[BR_TAG]
+      has_details = content.include?(DETAILS_QUICK_SEARCH)
+      content = content.gsub(DETAILS_LINEBREAK, '\1') if has_details
       content = if content[BLOCKQUOTE_QUICK_SEARCH] && content[BLOCKQUOTE_TAG]
         content.gsub(LINEBREAK, BR)
       else
@@ -91,6 +96,9 @@ module WritableHelper
       end
     end
 
-    Glowfic::Sanitizers.written(content)
+    sanitized = Glowfic::Sanitizers.written(content)
+    return sanitized unless has_details
+    # <details> can't sit inside the <p> we wrapped it in, so the parser leaves empty paragraphs around it
+    sanitized.gsub('<p></p>', '').html_safe
   end
 end

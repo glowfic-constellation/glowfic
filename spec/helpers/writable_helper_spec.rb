@@ -185,6 +185,30 @@ RSpec.describe WritableHelper do
         expect(helper.sanitize_written_content(text, 'html')).to eq(expected)
       end
 
+      it "does not add blank lines inside or around <details>" do
+        text = "<details>\n<summary>Hola</summary>\n\"Hello\"</details>\nShe waves."
+        result = helper.sanitize_written_content(text, 'html')
+        expect(result).to eq("<details><summary>Hola</summary>\"Hello\"</details>She waves.")
+        expect(result).to be_html_safe
+      end
+
+      it "handles Windows linebreaks and attributes in <details>" do
+        text = "<details open>\r\n<summary>Hola</summary>\r\nHello</details>"
+        expect(helper.sanitize_written_content(text, 'html')).to eq("<details><summary>Hola</summary>Hello</details>")
+      end
+
+      it "keeps other linebreaks next to <details>" do
+        text = "line1\nline2\n\n<details><summary>Hola</summary>one\ntwo</details>\n\nline3"
+        expected = "<p>line1\n<br>line2</p>\n\n<details><summary>Hola</summary>one\n<br>two</details>\n\n<p>line3</p>"
+        expect(helper.sanitize_written_content(text, 'html')).to eq(expected)
+      end
+
+      it "tightens <details> next to blockquotes" do
+        text = "<blockquote>Blah</blockquote>\n<details>\n<summary>Hola</summary>\none\ntwo</details>"
+        expected = "<blockquote>Blah</blockquote><br><details><summary>Hola</summary>one<br>two</details>"
+        expect(helper.sanitize_written_content(text, 'html')).to eq(expected)
+      end
+
       it "does not mangle large breaks" do
         text = "line1\n\n\nline2"
         expected = "<p>line1</p>\n\n<p>\n<br>line2</p>"
