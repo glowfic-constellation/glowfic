@@ -13,6 +13,13 @@ $(document).ready(function() {
     return false;
   });
 
+  // Enter and Space press a <button> without help, but not other elements that act as one: those need this class
+  $(document).on('keydown', '.key-pressable', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    this.click();
+  });
+
   $('.check-all').on('change', function() {
     // The check-all's checkbox value will contain the name of the checkboxes which are meant to be checked
     $(`.check-all-item[name="${this.dataset.checkBoxName}"]`).prop('checked', this.checked);

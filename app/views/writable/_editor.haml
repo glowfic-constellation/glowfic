@@ -15,9 +15,9 @@
     .post-info-text
       .post-character{class: ('hidden' unless writable.character), data: { character_id: writable.character_id || '', alias_id: writable.character_alias_id || '' }}
         %span#name= writable.name
-        - klass = ['selector-popup-button']
+        - klass = ['selector-popup-button', 'key-pressable']
         - klass << 'hidden' unless writable.character.try(:aliases).present?
-        = image_tag swap_icon_url, id: 'swap-alias', alt: 'Choose Alias', title: 'Choose Alias', class: klass
+        = image_tag swap_icon_url, id: 'swap-alias', alt: 'Choose Alias', title: 'Choose Alias', class: klass, role: 'button', tabindex: 0
         #alias-selector.selector-popup
           %h4 Choose Alias
           = select_tag :character_alias, options_from_collection_for_select(writable.character.try(:aliases).to_a, :id, :name, writable.character_alias_id), prompt: writable.character.try(:name), class: 'chosen-select'
@@ -25,7 +25,7 @@
       #post-author-spacer.spacer-alt{class: ('hidden' if writable.character)}
       .post-author
         = writable.user.username
-        = image_tag swap_icon_url, id: 'swap-character', alt: 'Choose Character', title: 'Choose Character', class: 'selector-popup-button'
+        = image_tag swap_icon_url, id: 'swap-character', alt: 'Choose Character', title: 'Choose Character', class: 'selector-popup-button key-pressable', role: 'button', tabindex: 0
         #character-selector.selector-popup
           #swap-character-character
             %h4 Choose Character
