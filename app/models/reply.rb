@@ -199,4 +199,8 @@ class Reply < ApplicationRecord
   def ordered_attributes
     [:post_id]
   end
+
+  def order_column
+    :reply_order
+  end
 end

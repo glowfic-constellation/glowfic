@@ -196,6 +196,37 @@ RSpec.describe Reply do
     end
   end
 
+  describe "deleting a reply in the middle of a post" do
+    let(:post) { Timecop.freeze(3.days.ago) { create(:post) } }
+    let!(:replies) { Array.new(4) { |i| Timecop.freeze(2.days.ago + i.minutes) { create(:reply, post: post, user: post.user) } } }
+
+    it "closes the gap in the order" do
+      replies[1].destroy!
+      expect(post.replies.ordered.pluck(:id, :reply_order)).to eq([[replies[0].id, 0], [replies[2].id, 1], [replies[3].id, 2]])
+    end
+
+    it "does not mark the later replies as updated" do
+      expect { replies[1].destroy! }.not_to change { replies.last(2).map { |reply| reply.reload.updated_at } }
+    end
+
+    it "does not count as a new tag" do
+      post.reload.update!(status: :hiatus)
+      expect { Reply.find(replies[1].id).destroy! }.not_to change { post.reload.slice(:tagged_at, :status, :last_reply_id) }
+    end
+
+    it "leaves other posts alone" do
+      other = create_list(:reply, 2, post: create(:post))
+      expect { replies[0].destroy! }.not_to change { other.map { |reply| reply.reload.reply_order } }
+    end
+
+    it "does not run a query per later reply" do
+      updates = 0
+      counter = ->(*, payload) { updates += 1 if payload[:sql].start_with?('UPDATE "replies"') }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { Reply.find(replies[0].id).destroy! }
+      expect(updates).to eq(1)
+    end
+  end
+
   describe "#destroy_subsequent_replies" do
     it "works" do
       post = create(:post)
