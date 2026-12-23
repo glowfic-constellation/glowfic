@@ -63,7 +63,10 @@ class Reply::Searcher < Generic::Searcher
   end
 
   def written_by(writings, params)
-    writings.where({ user_id: params[:author_id], character_id: params[:character_id], icon_id: params[:icon_id] }.compact_blank)
+    writings = writings.where(user_id: params[:author_id]) if params[:author_id].present?
+    writings = writings.where(character_id: params[:character_id]) if params[:character_id].present?
+    writings = writings.where(icon_id: params[:icon_id]) if params[:icon_id].present?
+    writings
   end
 
   def in_threads(writings, params)
