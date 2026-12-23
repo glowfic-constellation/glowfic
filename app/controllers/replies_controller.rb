@@ -449,6 +449,7 @@ class RepliesController < WritableController
         edit_multi_replies(new_multi_reply) if editing_multi_reply
 
         @reply.save!
+        move_last_reply if editing_multi_reply
       end
     rescue ActiveRecord::RecordInvalid => e
       if @multi_replies.blank?
@@ -505,5 +506,12 @@ class RepliesController < WritableController
       # Update the new reply added with the actual params that should be there
       new_reply.update!(reply_params)
     end
+  end
+
+  # The new replies skip updating the post, so if they were added after its last reply it still points at the old one
+  def move_last_reply
+    return if @multi_replies.blank?
+    post = Post.find_by(id: @reply.post_id, last_reply_id: @reply.id)
+    post&.update_columns(last_reply_id: @multi_replies.last.id) # rubocop:disable Rails/SkipsModelValidations
   end
 end

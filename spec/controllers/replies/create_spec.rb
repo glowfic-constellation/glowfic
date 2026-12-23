@@ -667,6 +667,21 @@ RSpec.describe RepliesController, 'POST create' do
       expect(added.content).to eq('added reply')
     end
 
+    it "updates the post's last reply when adding after it" do
+      reply = create(:reply)
+      login_as(reply.user)
+      submit_multi_reply(reply, 'changed')
+      expect(reply.post.reload.last_reply).to eq(reply.post.replies.ordered.last)
+    end
+
+    it "keeps the post's last reply when adding before it" do
+      reply = create(:reply)
+      last_reply = create(:reply, post: reply.post)
+      login_as(reply.user)
+      submit_multi_reply(reply, 'changed')
+      expect(reply.post.reload.last_reply).to eq(last_reply)
+    end
+
     it "does not give added replies an ID from the request" do
       reply = create(:reply, content: 'original')
       other_reply = create(:reply, post: reply.post, user: reply.user, content: 'other')
