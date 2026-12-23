@@ -324,12 +324,5 @@ RSpec.describe Reply do
     it "is not audited" do
       expect(Reply.non_audited_columns).to include('rendered_content', 'rendered_content_version')
     end
-
-    # If this fails after a gem update, change the version here and run `rake replies:backfill_rendered_content`
-    # after the deploy, so replies saved before it are cleaned with the new rules too.
-    it "was last checked with these sanitizer and Markdown versions" do
-      versions = %w(sanitize crass redcarpet).index_with { |name| Gem.loaded_specs[name].version.to_s }
-      expect(versions).to eq('sanitize' => '7.0.4', 'crass' => '1.0.10', 'redcarpet' => '3.6.1')
-    end
   end
 end

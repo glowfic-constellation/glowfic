@@ -44,11 +44,9 @@ gem 'pg_search'
 gem 'prism', '~> 2.2'
 gem 'rack-pratchett'
 gem 'rails', '~> 8.1.4'
-gem "redcarpet", "~> 3.6"
 gem 'redis', '~> 6.1'
 gem 'request_store', '~> 1.7'
 gem 'resque'
-gem 'sanitize'
 gem 'select2-rails'
 gem 'sprockets'
 gem 'sprockets-rails'
@@ -57,6 +55,12 @@ gem 'test-unit', '~> 3.8' # required by Heroku for production console
 gem 'tinymce-rails', '~> 8.10' # when upgrading, bump cache_suffix in app/assets/javascripts/writable.js
 gem 'vernier', '~> 1.12' # sampled request profiling
 gem 'will_paginate'
+
+# Replies are stored as cleaned HTML made by these three. After changing a version, run
+# `rake replies:backfill_rendered_content` once it's deployed, to update the replies already stored.
+gem 'crass', '1.0.10'
+gem 'redcarpet', '3.6.1'
+gem 'sanitize', '7.0.4'
 
 group :production do
   gem 'puma'
