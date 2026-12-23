@@ -61,7 +61,7 @@ class PostImporter < Object
 
   def dreamwidth_doc
     return @dreamwidth_doc if @dreamwidth_doc.present?
-    data = HTTParty.get(@url).body
+    data = DreamwidthFetcher.get(@url)
     Rails.logger.debug { "Downloaded #{@url} for scraping" }
     @dreamwidth_doc = Nokogiri::HTML(data)
   end
