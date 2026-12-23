@@ -59,6 +59,13 @@ RSpec.describe Api::V1::TemplatesController do
       expect(response.parsed_body['results'].count).to eq(1)
     end
 
+    it "does not name a template's owner who deleted their account" do
+      template = create(:template)
+      template.user.archive
+      get :index, params: { dropdown: 'true' }
+      expect(response.parsed_body['results'].first['dropdown']).to eq("#{template.name} (deleted user)")
+    end
+
     it "includes dropdown text when prompted", :show_in_doc do
       create(:template, name: 'Template Dropdown')
       get :index, params: { dropdown: 'true' }

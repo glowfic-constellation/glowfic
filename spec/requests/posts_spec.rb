@@ -1,4 +1,15 @@
 RSpec.describe "Post" do
+  describe "general content warnings" do
+    it "does not name an author who deleted their account" do
+      post = create(:post, user: create(:user, username: "Departed", content_warnings: [create(:content_warning)]))
+      post.user.archive
+      get "/posts/#{post.id}"
+      expect(response.body).to include("general content warnings")
+      expect(response.body).to include("(deleted user)")
+      expect(response.body).not_to include("Departed")
+    end
+  end
+
   describe "hidden list" do
     it "shows hidden posts" do
       user = login

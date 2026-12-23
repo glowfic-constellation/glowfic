@@ -9,8 +9,7 @@ class TemplatePresenter
   def as_json(options={})
     template_json = template.as_json_without_presenter({ only: [:id, :name] }.reverse_merge(options))
     return template_json unless options[:dropdown]
-    template_json.merge({
-      dropdown: "#{template.name} (#{template.user.username})",
-    })
+    username = template.user.deleted? ? 'deleted user' : template.user.username
+    template_json.merge({ dropdown: "#{template.name} (#{username})" })
   end
 end
