@@ -9,6 +9,8 @@ class Post::Author < ApplicationRecord
 
   def invalidate_caches
     self.class.clear_cache_for(user)
+    # an author's own threads are never blocked or hidden for them, so their lists change too
+    ['blocked', 'hidden'].each { |list| Rails.cache.delete(Block.cache_string_for(user_id, list)) }
   end
 
   def self.clear_cache_for(authors)
