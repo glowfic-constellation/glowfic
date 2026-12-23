@@ -27,3 +27,4 @@
 //= require bootstrap.min
 //= require select2
 //= require global
+//= require reverse_image_search
