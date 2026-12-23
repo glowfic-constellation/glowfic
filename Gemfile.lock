@@ -589,7 +589,7 @@ GEM
     unicode-emoji (4.3.0)
     uri (1.1.2)
     useragent (0.16.11)
-    vernier (1.12.0)
+    vernier (1.13.0)
     webmock (5.0.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
@@ -694,7 +694,7 @@ DEPENDENCIES
   timecop
   tinymce-rails (~> 8.10)
   traceroute
-  vernier (~> 1.12)
+  vernier (~> 1.13)
   webmock
   will_paginate
 
