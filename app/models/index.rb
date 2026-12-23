@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 class Index < ApplicationRecord
   include Concealable
+  include Presentable
 
   has_many :index_posts, inverse_of: :index, dependent: :destroy
   has_many :posts, through: :index_posts, dependent: :destroy
