@@ -44,14 +44,23 @@ module Orderable
 
       other_where = ordered_attributes.index_with { |atr| is_after ? attribute_before_last_save(atr) : attribute_was(atr) }
       self.class.lock_ordering(other_where)
-      others = self.class.where(other_where).ordered_manually
-      return unless others.present?
+      close_order_gaps(self.class.where(other_where))
+    end
 
-      others.each_with_index do |other, index|
-        next if other.order == index
-        other.order = index
-        other.save!
+    # Not a save per item: a long post has thousands of replies after the deleted one, and saving them runs their
+    # callbacks, which mark the replies as updated and the post as having a new tag. Items that move by the same
+    # amount are updated together, so closing one gap is one query.
+    def close_order_gaps(items)
+      in_order = items.order(order_column, :id).pluck(:id, order_column).each_with_index
+      moved = in_order.reject { |(_id, order), index| order == index }
+      moved.group_by { |(_id, order), index| index - order.to_i }.each do |shift, group|
+        ids = group.map { |(id, _order), _index| id }
+        items.where(id: ids).update_counters(order_column => shift) # rubocop:disable Rails/SkipsModelValidations
       end
+    end
+
+    def order_column
+      :section_order
     end
 
     def reorder_others_after
