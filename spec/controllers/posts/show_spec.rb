@@ -182,6 +182,18 @@ RSpec.describe PostsController, 'GET show' do
 
     render_views
 
+    it "says where hiding the post hides it from" do
+      user = create(:user)
+      login_as(user)
+      get :show, params: { id: post.id }
+      expect(response.body).to include('Hide from Unread')
+
+      user.update!(hide_from_all: true)
+      get :show, params: { id: post.id }
+      expect(response.body).to match(/^\s*Hide\s*$/)
+      expect(response.body).not_to include('Hide from Unread')
+    end
+
     it "renders HAML with additional attributes" do
       calias = create(:alias, character: reply.character)
       reply.update!(character_alias: calias)

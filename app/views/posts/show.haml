@@ -100,7 +100,7 @@
         = link_to post_path(@post, hidden: true), method: :put do
           %div
             = image_tag "icons/weather_clouds.png".freeze, class: 'vmid'.freeze, style: 'margin-bottom: 3px;'.freeze, alt: ''
-            Hide
+            = current_user.hide_from_all? ? 'Hide' : 'Hide from Unread'
       - if (fav = Favorite.between(current_user, @post))
         = link_to favorite_path(fav), method: :delete do
           %div
