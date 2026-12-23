@@ -111,7 +111,11 @@ FactoryBot.define do
 
   factory :icon do
     user
-    url { "https://example.com/fake-icon.png" }
+    # unique per icon (the reupload specs need distinct URLs); example.com as in #2829, so the browser can't hang on it
+    sequence :url, ordered_numbers do |n|
+      "https://example.com/fake-icon-#{n}.png"
+    end
+
     sequence :keyword, ordered_numbers do |n|
       "totally fake #{n}"
     end
