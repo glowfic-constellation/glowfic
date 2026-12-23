@@ -127,9 +127,9 @@ class Reply::Searcher < Generic::Searcher
   def search_with_first_posts(replies, posts, params, page)
     found = [replies, posts].map do |writings|
       rank = @sorted_by_date ? '0' : "#{PgSearch::Configuration.alias(writings.table_name)}.rank"
-      writings.reorder(nil).select("'#{writings.klass}' AS kind", :id, :created_at, "#{rank} AS rank").to_sql
+      writings.reorder(nil).select("'#{writings.klass}' AS kind", :id, :created_at, "#{rank} AS rank").arel
     end
-    ids = Reply.unscoped.from("(#{found.join(' UNION ALL ')}) AS replies")
+    ids = Reply.unscoped.from(found.first.union(:all, found.last).as('replies'))
     ids = sort_results(ids.order(rank: :desc), params[:sort]).order(:kind, id: :desc).paginate(page: page)
 
     rows = ids.pluck(:kind, :id)
