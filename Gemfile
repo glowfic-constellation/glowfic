@@ -41,7 +41,7 @@ gem 'nilify_blanks'
 gem 'nokogiri'
 gem 'pg', '~> 1.7'
 gem 'pg_search'
-gem 'prism', '~> 2.2'
+gem 'prism', '~> 2.3'
 gem 'rack-pratchett'
 gem 'rails', '~> 8.1.4'
 gem "redcarpet", "~> 3.6"
