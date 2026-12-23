@@ -48,7 +48,7 @@
 
 .content-header
   %span#post-title= link_to @post.subject, @post
-  .view-button#post-menu
+  .view-button.key-pressable#post-menu{role: 'button', tabindex: 0}
     = image_tag menu_img, class: 'icon-view'.freeze, alt: 'Show Menu'
   #post-privacy= privacy_icon(@post.privacy.to_sym, dark_layout: current_user&.layout_darkmode?)
 #post-menu-holder
@@ -186,7 +186,7 @@
   = render 'replies/single', reply: @post, split_ui: split_ui
 - else
   .post-expander
-    .info + Show First Post
+    .info.key-pressable{role: 'button', tabindex: 0} + Show First Post
     .hidden
       = render 'replies/single', reply: @post, split_ui: split_ui
 - if @replies.present?
@@ -217,7 +217,7 @@
     = render 'replies/write', reply: @reply
   - elsif post_open
     .post-expander.post-editor-expander
-      .info + Join Thread
+      .info.key-pressable{role: 'button', tabindex: 0} + Join Thread
       .hidden
         = render 'replies/write', reply: @reply
 

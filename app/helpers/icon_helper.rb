@@ -33,8 +33,9 @@ module IconHelper
   end
 
   def quick_switch_tag(image_url, short_text, hover_name, char_id)
-    return tag.div short_text, class: CHAR_ICON_FAKE, title: hover_name, data: { character_id: char_id } if image_url.nil?
-    tag.img(src: image_url, class: CHAR_ICON, alt: hover_name, title: hover_name, data: { character_id: char_id })
+    args = { title: hover_name, data: { character_id: char_id }, role: 'button', tabindex: 0 }
+    return tag.div(short_text, class: [CHAR_ICON_FAKE, 'key-pressable'], 'aria-label': hover_name, **args) if image_url.nil?
+    tag.img(src: image_url, class: [CHAR_ICON, 'key-pressable'], alt: hover_name, **args)
   end
 
   def user_icon_tag(user)

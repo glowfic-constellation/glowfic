@@ -60,7 +60,7 @@
           = image_tag "icons/accept.png", title: 'Saved', class: 'vmid', alt: ''
           Saved
         %b Your Author Notes
-        = image_tag "icons/pencil.png".freeze, title: 'Edit', alt: 'Edit', class: 'edit-private-notes pointer'
+        = image_tag "icons/pencil.png".freeze, title: 'Edit', alt: 'Edit', class: 'edit-private-notes pointer key-pressable', role: 'button', tabindex: 0
         %br
         .private-note
           - if (note = reply.post.author_for(current_user).private_note).present?
