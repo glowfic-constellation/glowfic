@@ -126,17 +126,17 @@ class User < ApplicationRecord
   end
 
   def blocked_posts
-    blocks = Block.where(blocked_user_id: self.id)
-    posts_blockers = blocks.where(hide_me: :posts).pluck(:blocking_user_id)
-    full_blockers = blocks.where(hide_me: :all).pluck(:blocking_user_id)
-    blocked_or_hidden_posts('blocked', posts_blockers, full_blockers)
+    blocked_or_hidden_posts('blocked') do
+      blocks = Block.where(blocked_user_id: self.id)
+      [blocks.where(hide_me: :posts).pluck(:blocking_user_id), blocks.where(hide_me: :all).pluck(:blocking_user_id)]
+    end
   end
 
   def hidden_posts
-    blocks = Block.where(blocking_user_id: self.id)
-    posts_blocked = blocks.where(hide_them: :posts).pluck(:blocked_user_id)
-    full_blocked = blocks.where(hide_them: :all).pluck(:blocked_user_id)
-    blocked_or_hidden_posts('hidden', posts_blocked, full_blocked)
+    blocked_or_hidden_posts('hidden') do
+      blocks = Block.where(blocking_user_id: self.id)
+      [blocks.where(hide_them: :posts).pluck(:blocked_user_id), blocks.where(hide_them: :all).pluck(:blocked_user_id)]
+    end
   end
 
   private
@@ -193,8 +193,10 @@ class User < ApplicationRecord
     errors.add(:username, 'is invalid')
   end
 
-  def blocked_or_hidden_posts(keyword, post_user_ids, full_user_ids)
+  # the block yields [user ids whose posts are hidden, user ids hidden entirely]; it only runs when the cache misses
+  def blocked_or_hidden_posts(keyword)
     Rails.cache.fetch(Block.cache_string_for(self.id, keyword), expires_in: 1.month) do
+      post_user_ids, full_user_ids = yield
       all_user_ids = (post_user_ids + full_user_ids).uniq
       post_ids = Post.unscoped.where(
         authors_locked: true,

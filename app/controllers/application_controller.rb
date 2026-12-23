@@ -151,8 +151,22 @@ class ApplicationController < ActionController::Base
     posts = posts.paginate(page: page, total_entries: posts_count) if with_pagination
     attach_reply_counts(posts) if with_pagination
     calculate_view_status(posts, with_unread: with_unread) if logged_in?
+    (@listed_posts ||= []).concat(posts.to_a) if with_pagination
     posts
   end
+
+  # Content warning names for a post in a list, loaded for every listed post with warnings in one query the
+  # first time a list row asks. (Rails can't preload Post#content_warnings: its tag type condition is on the
+  # joined tags table.)
+  def content_warning_names(post)
+    @content_warning_names ||= begin
+      ids = (@listed_posts || []).select(&:has_content_warnings?).map(&:id)
+      PostTag.joins(:content_warning).where(post_id: ids).order('post_tags.id')
+        .pluck(:post_id, 'tags.name').group_by(&:first).transform_values { |rows| rows.map(&:last) }
+    end
+    @content_warning_names.fetch(post.id) { post.content_warnings.map(&:name) }
+  end
+  helper_method :content_warning_names
 
   def attach_reply_counts(posts)
     loaded = posts.to_a

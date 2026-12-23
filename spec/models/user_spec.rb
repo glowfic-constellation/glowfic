@@ -406,4 +406,20 @@ RSpec.describe User do
       expect(user.as_json).to match_hash({ id: user.id, username: '(deleted user)' })
     end
   end
+
+  describe "#blocked_posts and #hidden_posts" do
+    it "only looks up blocks when the cache misses" do
+      user = create(:user)
+      blocker = create(:user)
+      create(:block, blocking_user: blocker, blocked_user: user, hide_me: :posts)
+      post = create(:post, user: blocker, authors_locked: true)
+
+      expect(user.blocked_posts).to eq([post.id])
+      expect(user.hidden_posts).to eq([])
+
+      expect(Block).not_to receive(:where)
+      expect(user.blocked_posts).to eq([post.id])
+      expect(user.hidden_posts).to eq([])
+    end
+  end
 end
