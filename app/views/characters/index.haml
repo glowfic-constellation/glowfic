@@ -97,5 +97,5 @@
     - characters = @user.characters.ordered
     - characters = character_split == 'npcs' ? characters.npcs : characters.non_npcs
     - characters = characters.includes(:template) unless character_split == 'npcs'
-    - characters = characters.paginate(per_page: per_page, page: params[:page]) if characters.count > 100
+    - characters = characters.paginate(per_page: per_page, page: page) if characters.count > 100
     = render partial_type, name: nil, characters: characters, show_template: false
