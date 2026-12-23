@@ -1,24 +1,33 @@
 # frozen_string_literal: true
 namespace :replies do
-  desc "Backfill rendered_content for replies, newest first. BACKFILL_SLEEP sets the pause between batches."
+  desc "Re-render stored replies, newest first, saving those whose HTML changes. " \
+       "BACKFILL_SLEEP sets the pause between batches, START_ID resumes from a printed id."
   task backfill_rendered_content: :environment do
-    scope = Reply.where('rendered_content_version IS DISTINCT FROM ?', Reply::RENDER_VERSION)
     pause = ENV.fetch('BACKFILL_SLEEP', '0.2').to_f
-    total = scope.count
-    puts "Backfilling rendered_content for #{total} replies"
+    scope = Reply.select(:id, :post_id, :content, :editor_mode, :rendered_content, :rendered_content_version)
+    scope = scope.where(id: ..ENV['START_ID'].to_i) if ENV['START_ID'].present?
 
-    done = 0
-    scope.select(:id, :content, :editor_mode).in_batches(of: 500, order: :desc) do |batch|
+    done = changed = 0
+    scope.in_batches(of: 500, order: :desc, load: true) do |batch|
       batch.each do |reply|
-        Reply.where(id: reply.id).update_all( # rubocop:disable Rails/SkipsModelValidations
-          rendered_content: Reply.render_content(reply.content, reply.editor_mode),
+        html = Reply.render_content(reply.content, reply.editor_mode)
+        next if reply.current_rendered_content == html
+
+        # matching the content skips replies edited since the batch loaded: saving already rendered those
+        unedited = Reply.where(id: reply.id, content: reply.content, editor_mode: reply.editor_mode)
+        updated = unedited.update_all( # rubocop:disable Rails/SkipsModelValidations
+          rendered_content: html,
           rendered_content_version: Reply::RENDER_VERSION,
         )
+        next if updated.zero?
+
+        changed += 1
+        GenerateFlatPostJob.enqueue(reply.post_id) if reply.rendered_content != html
       end
       done += batch.size
-      puts "  #{done} / #{total}" if (done % 10_000).zero?
+      puts "  #{done} checked, #{changed} changed, down to id #{batch.last.id}" if (done % 10_000).zero?
       sleep pause
     end
-    puts "Done."
+    puts "Done: #{done} checked, #{changed} changed."
   end
 end

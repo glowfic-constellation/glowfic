@@ -632,6 +632,7 @@ DEPENDENCIES
   byebug
   capybara
   connection_pool (~> 3.0)
+  crass (= 1.0.10)
   dartsass-sprockets
   database_cleaner
   doorkeeper (~> 5.9)
@@ -666,7 +667,7 @@ DEPENDENCIES
   rails (~> 8.1.4)
   rails-controller-testing
   rake (~> 13.4)
-  redcarpet (~> 3.6)
+  redcarpet (= 3.6.1)
   redis (~> 6.1)
   request_store (~> 1.7)
   resque
@@ -681,7 +682,7 @@ DEPENDENCIES
   rubocop-rspec (~> 3.11.0)
   rubocop-rspec_rails (~> 2.33.0)
   rubydex
-  sanitize
+  sanitize (= 7.0.4)
   seed_dump (~> 3.4)
   select2-rails
   selenium-webdriver

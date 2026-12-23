@@ -160,6 +160,19 @@ RSpec.describe GenerateFlatPostJob do
       expect(FlatPost.find_by(post: post)).not_to be_nil
     end
 
+    it "uses each reply's stored HTML, and cleans the content when that is out of date" do
+      post = create(:post)
+      current, outdated = create_list(:reply, 2, post: post, content: "from content")
+      current.update_columns(rendered_content: "<p>stored</p>") # rubocop:disable Rails/SkipsModelValidations
+      outdated.update_columns(rendered_content: "<p>old</p>", rendered_content_version: 0) # rubocop:disable Rails/SkipsModelValidations
+
+      GenerateFlatPostJob.perform_now(post.id)
+
+      content = post.flat_post.reload.content
+      expect(content).to include("<p>stored</p>").and include("from content").once
+      expect(content).not_to include("<p>old</p>")
+    end
+
     it "does not look up each reply's user or alias" do
       post = create(:post)
       add_aliased_reply = lambda do

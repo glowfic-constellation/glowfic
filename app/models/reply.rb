@@ -69,7 +69,9 @@ class Reply < ApplicationRecord
     end
   end
 
-  # Bump when the sanitizer or Markdown rules change, so stored HTML is re-rendered.
+  # Bump when stored HTML has to stop being shown straight away. Every reply is then rendered on each view
+  # until `rake replies:backfill_rendered_content` has rewritten it. For smaller sanitizer or Markdown changes,
+  # run the task without a bump: it only writes the replies whose HTML changes.
   RENDER_VERSION = 1
 
   # Sanitized HTML for display, or nil when it has to be rendered from content.
