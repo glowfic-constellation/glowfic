@@ -31,3 +31,6 @@ production:
   checkout_timeout: <%= ENV["DB_CHECKOUT_TIMEOUT"] || 5 %>
   variables:
     statement_timeout: <%= ENV["STATEMENT_TIMEOUT"] %>
+    # set for the release phase (Procfile), so a migration that can't get its table lock fails the deploy quickly
+    # instead of queueing every request behind it
+    lock_timeout: <%= ENV["LOCK_TIMEOUT"] %>
