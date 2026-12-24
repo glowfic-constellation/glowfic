@@ -121,7 +121,7 @@ RSpec.describe Icon do
     it "deletes uploaded on destroy" do
       icon = create(:uploaded_icon)
       Audited.audit_class.as_user(icon.user) { icon.destroy! }
-      expect(DeleteIconFromS3Job).to have_been_enqueued.with(icon.s3_key).on_queue('high')
+      expect(DeleteIconFromS3Job).to have_been_enqueued.with(icon.s3_key).on_queue('low')
     end
 
     it "does not delete non-uploaded on destroy" do
@@ -136,7 +136,7 @@ RSpec.describe Icon do
       icon.url = "https://d1anwqy6ci9o1i.cloudfront.net/users%2F#{icon.user.id}%2Ficons%2Fnonsense-fakeimg2.png"
       icon.s3_key = "users/#{icon.user.id}/icons/nonsense-fakeimg2.png"
       icon.save!
-      expect(DeleteIconFromS3Job).to have_been_enqueued.with(old_key).on_queue('high')
+      expect(DeleteIconFromS3Job).to have_been_enqueued.with(old_key).on_queue('low')
     end
 
     it "does not delete uploaded on non-url update" do

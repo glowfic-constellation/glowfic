@@ -5,6 +5,12 @@ RSpec.describe UserMailer do
     Nokogiri::HTML5.parse(html_part.body.to_s).at("body").text.gsub(/[\s\n]+/, " ").strip
   end
 
+  it "queues emails ahead of other jobs" do
+    expect {
+      UserMailer.password_reset_link(create(:password_reset).id).deliver_later
+    }.to have_enqueued_job(ActionMailer::MailDeliveryJob).on_queue('mailer')
+  end
+
   describe "#post_has_new_reply" do
     it "sends email" do
       reply = create(:reply, with_icon: true)
