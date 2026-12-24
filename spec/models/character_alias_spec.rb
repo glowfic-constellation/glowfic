@@ -13,14 +13,14 @@ RSpec.describe CharacterAlias do
     end
 
     it "regenerates threads that use the alias when it is renamed" do
-      expect(GenerateFlatPostJob).to receive(:enqueue).with(thread.id)
-      expect(GenerateFlatPostJob).to receive(:enqueue).with(reply.post_id)
+      expect(GenerateFlatPostJob).to receive(:enqueue_bulk).with(thread.id)
+      expect(GenerateFlatPostJob).to receive(:enqueue_bulk).with(reply.post_id)
       calias.update!(name: "New name")
     end
 
     it "regenerates threads that use the alias when it is deleted" do
-      expect(GenerateFlatPostJob).to receive(:enqueue).with(thread.id)
-      expect(GenerateFlatPostJob).to receive(:enqueue).with(reply.post_id)
+      expect(GenerateFlatPostJob).to receive(:enqueue_bulk).with(thread.id)
+      expect(GenerateFlatPostJob).to receive(:enqueue_bulk).with(reply.post_id)
       Audited.audit_class.as_user(user) { calias.destroy! }
     end
   end

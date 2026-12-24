@@ -224,20 +224,20 @@ RSpec.describe Icon do
 
       it "updates posts on update to external icon" do
         update_external_icon(icon)
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
       end
 
       it "updates posts on update to uploaded icon" do
         update_uploaded_icon(icon)
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
       end
 
       it "updates posts on keyword edit" do
         icon.update!(keyword: 'new')
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+        expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
       end
 
       it "does not update posts on credit edit" do

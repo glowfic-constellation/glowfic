@@ -201,6 +201,6 @@ class Character < ApplicationRecord
   def update_flat_posts
     return unless saved_change_to_name? || saved_change_to_screenname?
     post_ids = (Post.where(character_id: id).pluck(:id) + Reply.where(character_id: id).select(:post_id).distinct.pluck(:post_id)).uniq
-    post_ids.each { |id| GenerateFlatPostJob.enqueue(id) }
+    post_ids.each { |id| GenerateFlatPostJob.enqueue_bulk(id) }
   end
 end
