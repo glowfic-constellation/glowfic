@@ -43,7 +43,10 @@ input, textarea, button {
 }
 
 input[type='checkbox'] { height: 23px; }
-textarea { padding: 5px; }
+textarea {
+  padding: 5px;
+  resize: vertical; // dragged wider than the screen, it makes phones zoom the whole page out
+}
 
 button, .button {
   background: $bg_color_button;
