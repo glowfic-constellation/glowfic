@@ -18,7 +18,7 @@ RSpec.describe "replies:backfill_rendered_content" do # rubocop:disable RSpec/De
   it "only writes replies whose HTML changes" do
     store(reply, rendered_content: "outdated")
     create(:reply)
-    expect(GenerateFlatPostJob).to receive(:enqueue).once.with(reply.post_id)
+    expect(GenerateFlatPostJob).to receive(:enqueue_bulk).once.with(reply.post_id)
 
     expect { task.invoke }.to output("Done: 2 checked, 1 changed.\n").to_stdout
     expect(reply.reload.current_rendered_content).to eq(Reply.render_content("<b>old</b>", reply.editor_mode))
