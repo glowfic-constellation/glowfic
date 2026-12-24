@@ -22,6 +22,33 @@ RSpec.describe GenerateFlatPostJob do
     end
   end
 
+  describe ".enqueue_bulk" do
+    let(:post) { create(:post) }
+
+    before(:each) do
+      post
+      clear_enqueued_jobs
+      $redis.del(GenerateFlatPostJob.lock_key(post.id), GenerateFlatPostJob.bulk_lock_key(post.id))
+    end
+
+    it "enqueues each post once, at the lowest priority" do
+      2.times { GenerateFlatPostJob.enqueue_bulk(post.id) }
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('lowest').once
+    end
+
+    it "does not hold back the rebuild for a new reply" do
+      GenerateFlatPostJob.enqueue_bulk(post.id)
+      create(:reply, post: post)
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('high')
+    end
+
+    it "can be enqueued again after running" do
+      GenerateFlatPostJob.enqueue_bulk(post.id)
+      GenerateFlatPostJob.perform_now(post.id)
+      expect { GenerateFlatPostJob.enqueue_bulk(post.id) }.to have_enqueued_job.with(post.id).on_queue('lowest')
+    end
+  end
+
   describe "when saving a reply" do
     let(:post) { create(:post) }
 

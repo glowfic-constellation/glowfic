@@ -22,7 +22,7 @@ namespace :replies do
         next if updated.zero?
 
         changed += 1
-        GenerateFlatPostJob.enqueue(reply.post_id) if reply.rendered_content != html
+        GenerateFlatPostJob.enqueue_bulk(reply.post_id) if reply.rendered_content != html
       end
       done += batch.size
       puts "  #{done} checked, #{changed} changed, down to id #{batch.last.id}" if (done % 10_000).zero?

@@ -21,7 +21,7 @@ RSpec.describe FlatPost do
 
   describe ".regenerate_all" do
     def delete_lock(post)
-      lock_key = GenerateFlatPostJob.lock_key(post.id)
+      lock_key = GenerateFlatPostJob.bulk_lock_key(post.id)
       $redis.del(lock_key)
     end
 
@@ -29,7 +29,7 @@ RSpec.describe FlatPost do
       post = create(:post)
       delete_lock(post)
       FlatPost.regenerate_all(nil, true)
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('lowest')
     end
 
     it "regenerates only old flat posts with argument" do
@@ -38,8 +38,8 @@ RSpec.describe FlatPost do
       delete_lock(post)
       delete_lock(nonpost)
       FlatPost.regenerate_all(post.tagged_at + 1.hour)
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('high')
-      expect(GenerateFlatPostJob).not_to have_been_enqueued.with(nonpost.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).not_to have_been_enqueued.with(nonpost.id).on_queue('lowest')
     end
 
     it "regenerates only matching flat posts with arguments" do
@@ -53,8 +53,8 @@ RSpec.describe FlatPost do
       delete_lock(post)
       delete_lock(nonpost)
       FlatPost.regenerate_all(nil)
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('high')
-      expect(GenerateFlatPostJob).not_to have_been_enqueued.with(nonpost.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).not_to have_been_enqueued.with(nonpost.id).on_queue('lowest')
     end
 
     it "handles missing flat posts" do
@@ -62,7 +62,7 @@ RSpec.describe FlatPost do
       post.flat_post.delete
       delete_lock(post)
       FlatPost.regenerate_all
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post.id).on_queue('lowest')
     end
   end
 end
