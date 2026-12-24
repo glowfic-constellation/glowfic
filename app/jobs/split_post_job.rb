@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 class SplitPostJob < ApplicationJob
-  queue_as :low
+  queue_as :default
 
   REPLY_ATTRS = [:character_id, :icon_id, :character_alias_id, :user_id, :content, :created_at, :updated_at, :editor_mode].map(&:to_s)
   POST_ATTRS = [:board_id, :section_id, :privacy, :status, :authors_locked].map(&:to_s)

@@ -4,7 +4,7 @@
 # Doorkeeper's doorkeeper:db:cleanup task does. Successful token requests enqueue it at most
 # once a day, so it needs no scheduler.
 class CleanOauthRecordsJob < ApplicationJob
-  queue_as :default
+  queue_as :low
 
   LOCK_KEY = 'oauth-records-cleanup-enqueued'
 

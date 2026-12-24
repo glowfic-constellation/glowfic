@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 class DeleteIconFromS3Job < ApplicationJob
-  queue_as :high
+  queue_as :low
 
   def perform(s3_key)
     # the key may have been re-used by another icon row (or the update that freed it rolled back)

@@ -5,7 +5,7 @@
 # the updates synchronously in the API is undesirable.
 
 class UpdateModelJob < ApplicationJob
-  queue_as :low
+  queue_as :default
 
   def perform(klass, where_vals, new_attrs, user_id=0)
     # hopefully only necessary for the migration when old jobs won't yet have ID sent

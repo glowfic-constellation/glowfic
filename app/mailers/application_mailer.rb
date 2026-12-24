@@ -4,8 +4,5 @@ class ApplicationMailer < ActionMailer::Base
   helper :application
   helper :mailer
   layout 'mailer'
-
-  def queue
-    :mailer
-  end
+  self.deliver_later_queue_name = :mailer
 end
