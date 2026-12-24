@@ -104,7 +104,7 @@ class Icon < ApplicationRecord
   def update_flat_posts
     return unless saved_change_to_url? || saved_change_to_keyword?
     post_ids = (Post.where(icon_id: id).pluck(:id) + Reply.where(icon_id: id).select(:post_id).distinct.pluck(:post_id)).uniq
-    post_ids.each { |id| GenerateFlatPostJob.enqueue(id) }
+    post_ids.each { |id| GenerateFlatPostJob.enqueue_bulk(id) }
   end
 
   class UploadError < RuntimeError

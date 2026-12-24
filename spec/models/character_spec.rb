@@ -396,21 +396,21 @@ RSpec.describe Character do
 
     it "regenerates flatposts on character name edit" do
       character.update!(name: 'New Name')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
     end
 
     it "regenerates flatposts on screenname addition" do
       character.update!(screenname: 'new_screenname')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
     end
 
     it "regenerates flatposts on screenname edit" do
       perform_enqueued_jobs { character.update!(screenname: 'test_character') }
       character.update!(screenname: 'new_screenname')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
     end
 
     it "does not regenerate flatposts on description edit" do

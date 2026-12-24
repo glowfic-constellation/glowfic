@@ -260,8 +260,8 @@ RSpec.describe User do
       post2 = create(:post)
       create(:reply, post: post2, user: user)
       user.archive
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
     end
   end
 
@@ -368,8 +368,8 @@ RSpec.describe User do
 
     it 'regenerates post when username is changed' do
       user.update!(username: 'foobar')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('high')
-      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('high')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post1.id).on_queue('lowest')
+      expect(GenerateFlatPostJob).to have_been_enqueued.with(post2.id).on_queue('lowest')
     end
 
     it 'does not regenerate when moiety is changed' do

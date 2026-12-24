@@ -25,6 +25,6 @@ class CharacterAlias < ApplicationRecord
     # character_id is there for its index: character_alias_id has none, so alone it reads every reply
     reply_ids = Reply.where(character_id: character_id, character_alias_id: id).select(:post_id).distinct.pluck(:post_id)
     post_ids = (Post.where(character_alias_id: id).pluck(:id) + reply_ids).uniq
-    post_ids.each { |id| GenerateFlatPostJob.enqueue(id) }
+    post_ids.each { |id| GenerateFlatPostJob.enqueue_bulk(id) }
   end
 end
