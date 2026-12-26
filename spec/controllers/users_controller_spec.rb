@@ -734,6 +734,62 @@ user: { username: user.username, email: user.email, password: 'password1', passw
     end
   end
 
+  describe "GET wrapped" do
+    let(:user) { create(:user, timezone: 'UTC') }
+
+    it "requires a valid user" do
+      get :wrapped, params: { id: -1 }
+      expect(response).to redirect_to(users_path)
+      expect(flash[:error]).to eq("User could not be found.")
+    end
+
+    it "defaults to this year and ignores bad years" do
+      get :wrapped, params: { id: user.id, year: 1990 }
+      expect(response).to have_http_status(200)
+      expect(assigns(:wrapped).year).to eq(Time.zone.now.year)
+      expect(response.headers['X-Robots-Tag']).to eq('noindex')
+    end
+
+    context "with views" do
+      render_views
+
+      before(:each) { Rails.cache.clear }
+
+      it "shows an empty year" do
+        get :wrapped, params: { id: user.id, year: 2025 }
+        expect(response.body).to include('No posts or replies')
+      end
+
+      it "shows a full year to the author" do
+        coauthor = create(:user)
+        character = create(:character, user: user, default_icon: create(:icon, user: user))
+        post = Timecop.freeze(Time.utc(2025, 3, 1)) { create(:post, user: user, character: character, subject: 'My Big Thread') }
+        Timecop.freeze(Time.utc(2025, 3, 2, 15)) { create(:reply, post: post, user: coauthor) }
+        Timecop.freeze(Time.utc(2025, 3, 2, 15, 5)) do
+          create_list(:reply, User::Wrapped::PERSONA_MIN_REPLIES, post: post, user: user, character: character, content: 'word ' * 120)
+        end
+
+        login_as(user)
+        get :wrapped, params: { id: user.id, year: 2025 }
+        expect(response).to have_http_status(200)
+        expect(response.body).to include("#{user.username}'s 2025")
+        expect(response.body).to include('My Big Thread')
+        expect(response.body).to include(character.name)
+        expect(response.body).to include(coauthor.username)
+        expect(response.body).to include('Long replies')
+      end
+
+      it "hides private writing from others" do
+        post = Timecop.freeze(Time.utc(2025, 3, 1)) { create(:post, user: user, privacy: :private, subject: 'Secret Thread') }
+        Timecop.freeze(Time.utc(2025, 3, 2)) { create(:reply, post: post, user: user) }
+        login
+        get :wrapped, params: { id: user.id, year: 2025 }
+        expect(response.body).not_to include('Secret Thread')
+        expect(response.body).to include('No posts or replies')
+      end
+    end
+  end
+
   describe "GET output" do
     let(:user) { create(:user) }
 

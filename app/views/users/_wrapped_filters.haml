@@ -1,0 +1,22 @@
+-# locals: ()
+-# haml-lint:disable TagName
+-# The watercolor filters for WrappedHelper#wrapped_wash. Low-frequency turbulence bends each shape into loose
+-# lobes and finer turbulence frays the edge; a slow noise varies the pigment inside the wash; a sharpened blur
+-# pools pigment at every edge, as a drying wash does; and a fine noise breaks it up like paper grain.
+%svg.wrapped-filters{aria: { hidden: true }, focusable: 'false'}
+  %defs
+    - [[0.008, 7, 85], [0.011, 21, 95], [0.006, 42, 75]].each_with_index do |(frequency, seed, scale), i|
+      %filter{id: "wrapped-watercolor-#{i}", x: '-40%', y: '-40%', width: '180%', height: '180%', 'color-interpolation-filters': 'sRGB'}
+        %feTurbulence{type: 'fractalNoise', baseFrequency: frequency, numOctaves: 2, seed: seed, result: 'lobe-noise'}
+        %feDisplacementMap{in: 'SourceGraphic', in2: 'lobe-noise', scale: scale, xChannelSelector: 'R', yChannelSelector: 'G', result: 'lobed'}
+        %feTurbulence{type: 'fractalNoise', baseFrequency: 0.04, numOctaves: 2, seed: seed + 1, result: 'fray-noise'}
+        %feDisplacementMap{in: 'lobed', in2: 'fray-noise', scale: 5, xChannelSelector: 'R', yChannelSelector: 'G', result: 'frayed'}
+        %feTurbulence{type: 'fractalNoise', baseFrequency: 0.007, numOctaves: 1, seed: seed + 2, result: 'bloom-noise'}
+        %feColorMatrix{in: 'bloom-noise', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.2 0 0 0 0.25', result: 'bloom'}
+        %feComposite{in: 'frayed', in2: 'bloom', operator: 'in', result: 'bloomed'}
+        %feGaussianBlur{in: 'bloomed', stdDeviation: 1, result: 'soft'}
+        %feGaussianBlur{in: 'bloomed', stdDeviation: 5, result: 'spread'}
+        %feComposite{in: 'soft', in2: 'spread', operator: 'arithmetic', k2: 3.2, k3: -2.2, result: 'pooled'}
+        %feTurbulence{type: 'fractalNoise', baseFrequency: 0.75, numOctaves: 1, seed: seed + 3, result: 'grain-noise'}
+        %feColorMatrix{in: 'grain-noise', type: 'matrix', values: '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.18 1.06', result: 'grain'}
+        %feComposite{in: 'pooled', in2: 'grain', operator: 'in'}

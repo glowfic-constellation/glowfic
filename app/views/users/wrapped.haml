@@ -1,0 +1,224 @@
+- w = @wrapped
+- me = current_user&.id == @user.id
+
+.wrapped#wrapped
+  = render 'wrapped_filters'
+  .wrapped-years
+    = link_to @user.username, user_path(@user)
+    \&middot;
+    - @years.each do |year|
+      - if year == w.year
+        %b= year
+      - else
+        = link_to year, wrapped_user_path(@user, year: year), rel: 'nofollow'
+
+  - if w.empty?
+    .wrapped-deck
+      %section.wrapped-card.wrapped-theme-0
+        = wrapped_wash(0)
+        .wrapped-kicker #{@user.username} · #{w.year}
+        .wrapped-headline No posts or replies
+        %p
+          - if me
+            You have no posts or replies in #{w.year}. Choose another year above.
+          - else
+            There are no posts or replies by #{@user.username} in #{w.year} that you can see. Choose another year above.
+  - else
+    - persona = w.persona
+    .wrapped-deck
+      %section.wrapped-card.wrapped-theme-0
+        = wrapped_wash(1)
+        .wrapped-kicker Glowfic Wrapped
+        .wrapped-headline #{@user.username}'s #{w.year}
+        - if @user.avatar
+          .wrapped-avatar= icon_tag @user.avatar
+        %p.wrapped-hint Click or press &rarr; for the next card
+
+      %section.wrapped-card.wrapped-theme-1
+        = wrapped_wash(2)
+        .wrapped-kicker Words written
+        .wrapped-big{data: { count: w.word_count }}= number_with_delimiter(w.word_count)
+        .wrapped-sub words
+        - hours = w.reading_minutes / 60
+        - reading = hours >= 2 ? pluralize(number_with_delimiter(hours), 'hour') : pluralize(w.reading_minutes, 'minute')
+        %p
+          - if w.novels >= 1
+            About #{pluralize(w.novels.round(1).to_s.delete_suffix('.0'), 'novel')} at #{number_with_delimiter(User::Wrapped::NOVEL_WORDS)} words each.
+          #{reading.capitalize} to read at #{User::Wrapped::WORDS_PER_MINUTE} words a minute.
+
+      - if (percent = w.top_percent) && percent <= 50
+        %section.wrapped-card.wrapped-theme-2
+          = wrapped_wash(3)
+          .wrapped-kicker Compared with other authors
+          .wrapped-big Top #{percent}%
+          .wrapped-sub by words in replies in #{w.year}
+          %p
+            Counts only
+            = logged_in? ? 'public posts and posts open to all members.' : 'public posts.'
+
+      %section.wrapped-card.wrapped-theme-3
+        = wrapped_wash(4)
+        .wrapped-kicker Posts and replies
+        .wrapped-trio.wrapped-tally
+          .wrapped-stat
+            .wrapped-mid{data: { count: w.reply_count }}= number_with_delimiter(w.reply_count)
+            = 'reply'.pluralize(w.reply_count)
+          .wrapped-stat
+            .wrapped-mid{data: { count: w.thread_count }}= number_with_delimiter(w.thread_count)
+            = 'thread'.pluralize(w.thread_count)
+          .wrapped-stat
+            .wrapped-mid{data: { count: w.post_count }}= number_with_delimiter(w.post_count)
+            = 'post'.pluralize(w.post_count) + ' started'
+
+      - if w.reply_count.positive?
+        - turnaround = w.median_turnaround
+        - site_median = w.site_median_reply_words
+        %section.wrapped-card.wrapped-theme-13
+          = wrapped_wash(5)
+          .wrapped-kicker Reply speed and length
+          - if turnaround
+            .wrapped-big= turnaround < 60 ? turnaround : (turnaround / 60.0).round(1).to_s.delete_suffix('.0')
+            .wrapped-sub= turnaround < 60 ? 'minutes' : 'hours'
+            %p Median time from a co-author's reply to the next reply by #{me ? 'you' : @user.username}
+          .wrapped-trio
+            .wrapped-stat
+              .wrapped-mid= number_with_delimiter(w.average_reply_words)
+              words per reply, on average
+            - if site_median
+              .wrapped-stat
+                .wrapped-mid= site_median
+                words in the median reply on the site
+
+      - if (characters = w.top_characters).present?
+        - top, top_count = characters.first
+        %section.wrapped-card.wrapped-theme-4
+          = wrapped_wash(6)
+          .wrapped-kicker Most-used character
+          - if top.default_icon
+            .wrapped-feature-icon= icon_tag top.default_icon
+          .wrapped-headline= link_to top.name, character_path(top)
+          .wrapped-sub #{number_with_delimiter(top_count)} posts and replies
+          - if characters.size > 1
+            %ol.wrapped-list{start: 2}
+              - characters.drop(1).each do |character, count|
+                %li
+                  = link_to character.name, character_path(character)
+                  %span.wrapped-count= number_with_delimiter(count)
+
+      - if (icons = w.top_icons).present?
+        %section.wrapped-card.wrapped-theme-5
+          = wrapped_wash(7)
+          .wrapped-kicker Most-used icons
+          .wrapped-icons
+            - icons.each_with_index do |(icon, count), i|
+              .wrapped-icon-tile
+                .wrapped-rank= i + 1
+                = link_to icon_tag(icon), icon_path(icon)
+                .wrapped-icon-keyword= icon.keyword
+                .wrapped-count #{number_with_delimiter(count)}&times;
+
+      - if (coauthors = w.top_coauthors).present?
+        %section.wrapped-card.wrapped-theme-6
+          = wrapped_wash(8)
+          .wrapped-kicker Most threads shared with
+          .wrapped-headline= user_link(coauthors.first.first)
+          .wrapped-sub= pluralize(coauthors.first.last, 'thread')
+          - if coauthors.size > 1
+            %ol.wrapped-list{start: 2}
+              - coauthors.drop(1).each do |coauthor, count|
+                %li
+                  = user_link(coauthor)
+                  %span.wrapped-count= pluralize(count, 'thread')
+
+      - if (top_posts = w.top_posts).present?
+        %section.wrapped-card.wrapped-theme-7
+          = wrapped_wash(9)
+          .wrapped-kicker Most words written in
+          %ol.wrapped-list.wrapped-list-wide
+            - top_posts.each do |post, words|
+              %li
+                = link_to post.subject, post_path(post)
+                %span.wrapped-count #{number_with_delimiter(words)} words
+
+      - if (boards = w.top_boards).present?
+        %section.wrapped-card.wrapped-theme-8
+          = wrapped_wash(10)
+          .wrapped-kicker Most active continuity
+          .wrapped-headline= link_to boards.first.first.name, continuity_path(boards.first.first)
+          - if boards.size > 1
+            %ol.wrapped-list{start: 2}
+              - boards.drop(1).each do |board, count|
+                %li
+                  = link_to board.name, continuity_path(board)
+                  %span.wrapped-count= number_with_delimiter(count)
+
+      %section.wrapped-card.wrapped-theme-9
+        = wrapped_wash(11)
+        .wrapped-kicker Posts and replies by month
+        - months = w.by_month
+        - peak = [months.values.max, 1].max
+        .wrapped-months
+          - months.each do |month, count|
+            .wrapped-month{title: "#{Date::MONTHNAMES[month]}: #{number_with_delimiter(count)}"}
+              .wrapped-bar{style: "height: #{(count * 100.0 / peak).round(1)}%"}
+              .wrapped-month-label= Date::ABBR_MONTHNAMES[month].first
+        .wrapped-trio
+          - if (day = w.busiest_day)
+            .wrapped-stat
+              .wrapped-mid= day.first.strftime('%b %-d')
+              busiest day (#{number_with_delimiter(day.last)} posts and replies)
+          .wrapped-stat
+            .wrapped-mid= pluralize(w.longest_streak, 'day')
+            longest streak
+          - if (weekday = w.favorite_weekday)
+            .wrapped-stat
+              .wrapped-mid= weekday.pluralize
+              most active day
+          - if (hour = w.favorite_hour)
+            .wrapped-stat
+              .wrapped-mid= Time.zone.local(2000, 1, 1, hour).strftime('%-l %p')
+              most active hour
+
+      - if (longest = w.longest_reply)
+        %section.wrapped-card.wrapped-theme-10
+          = wrapped_wash(12)
+          .wrapped-kicker Longest reply
+          .wrapped-big{data: { count: longest.word_count }}= number_with_delimiter(longest.word_count)
+          .wrapped-sub words
+          %p
+            In
+            = succeed ", #{longest.created_at.strftime('%B %-d')}" do
+              = link_to longest.post.subject, reply_path(longest, anchor: "reply-#{longest.id}")
+
+      - if persona
+        %section.wrapped-card.wrapped-theme-11
+          = wrapped_wash(13)
+          .wrapped-kicker Writing style
+          .wrapped-headline= persona[:name]
+          %p= persona[:detail]
+
+      %section.wrapped-card.wrapped-theme-12.wrapped-summary
+        = wrapped_wash(14)
+        .wrapped-kicker Glowfic Wrapped #{w.year}
+        .wrapped-summary-head
+          - if @user.avatar
+            .wrapped-avatar= icon_tag @user.avatar
+          .wrapped-headline= @user.username
+        .wrapped-summary-grid
+          %div
+            .wrapped-summary-label Top characters
+            %ol
+              - w.top_characters.map(&:first).each do |character|
+                %li= character.name
+          %div
+            .wrapped-summary-label Co-authors
+            %ol
+              - w.top_coauthors.map(&:first).each do |coauthor|
+                %li= coauthor.username
+          %div
+            .wrapped-summary-label Words
+            .wrapped-mid= number_with_delimiter(w.word_count)
+          %div
+            .wrapped-summary-label= persona ? 'Style' : 'Replies'
+            .wrapped-mid= persona ? persona[:name] : number_with_delimiter(w.reply_count)
+        %button.wrapped-share{type: 'button', data: { url: wrapped_user_url(@user, year: w.year) }} Copy link
