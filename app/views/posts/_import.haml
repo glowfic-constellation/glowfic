@@ -18,4 +18,7 @@
     = label_tag :threaded, "Threaded?", style: "width: 150px; display: inline-block;"
     = check_box_tag :threaded, "1", params[:threaded].present?
     %br
+    = label_tag :import_anyway, "Import anyway?", style: "width: 150px; display: inline-block;", title: 'Import even if a thread with this title is already in another continuity'
+    = check_box_tag :import_anyway, "1", false
+    %br
     = submit_tag "Import", class: 'button', id: 'import_button', name: 'button_import'
