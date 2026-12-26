@@ -365,6 +365,18 @@ class RepliesController < WritableController
     preview_replies
   end
 
+  # The previewed multi replies again, under the unseen ones, with an empty editor to add more
+  def show_previewed_replies_again(last_reply)
+    @post = last_reply.post
+    @reply = @post.build_new_reply_for(current_user, {})
+    @reply.assign_default_icon(current_user)
+    @reply.editor_mode = last_reply.editor_mode
+    @adding_to_multi_reply = true
+    @audits ||= {}
+    @reply_bookmarks = {}
+    preview_replies
+  end
+
   def preview_replies
     @page_title = @post.subject
 
@@ -399,6 +411,8 @@ class RepliesController < WritableController
           @allow_dupe = true
           if most_recent_unseen_reply.nil? || (most_recent_unseen_reply.id == last_by_user.id && @unseen_replies.one?)
             preview_reply(first_reply)
+          elsif new_reply.nil?
+            show_previewed_replies_again(first_reply)
           else
             draft = make_draft(false)
             preview_reply(ReplyDraft.reply_from_draft(draft))
@@ -417,6 +431,9 @@ class RepliesController < WritableController
         # special handling to keep the latest reply out of the preview list
         @multi_replies.delete(new_reply)
         @multi_replies_params.delete(permitted_params)
+
+        # Posting replies already previewed sends no editor to keep as a draft (#2532): show them again to post
+        show_previewed_replies_again(first_reply) and return if new_reply.nil?
 
         draft = make_draft
         preview_reply(ReplyDraft.reply_from_draft(draft)) and return

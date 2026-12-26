@@ -45,4 +45,27 @@ RSpec.describe "Reply" do
       expect(response.parsed_body['results'].size).to eq(3)
     end
   end
+
+  describe "posting previewed replies after someone else replied (#2532)" do
+    it "shows the new reply and the previewed replies again" do
+      reply_post = create(:post)
+      login(reply_post.user)
+      reply_post.mark_read(reply_post.user)
+      create(:reply, post: reply_post, content: "Someone else's reply")
+
+      post "/replies", params: {
+        button_submit_previewed_multi_reply: true,
+        multi_replies_json: [
+          { post_id: reply_post.id, content: 'my first', editor_mode: 'html' },
+          { post_id: reply_post.id, content: 'my second', editor_mode: 'html' },
+        ].to_json,
+      }
+
+      aggregate_failures do
+        expect(response).to have_http_status(200)
+        expect(response.body).to include("There has been 1 new reply since you last viewed this post.")
+        expect(response.body).to include("Someone else's reply", "my first", "my second", "Post Previewed")
+      end
+    end
+  end
 end
