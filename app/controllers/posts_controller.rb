@@ -44,7 +44,6 @@ class PostsController < WritableController
     @posts = posts_from_relation(@posts.ordered)
     @page_title = 'Replies Owed'
     @page_title = "[#{@posts.count}] Replies Owed" if @posts.any?
-    fresh_when(etag: @posts, public: false)
   end
 
   def unread
@@ -206,8 +205,6 @@ class PostsController < WritableController
       description: post_description,
       url: stats_post_url(@post),
     }
-
-    fresh_when(etag: @post, last_modified: @post.updated_at, public: false)
   end
 
   def edit
