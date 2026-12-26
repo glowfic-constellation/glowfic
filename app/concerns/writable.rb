@@ -10,6 +10,16 @@ module Writable
   end
 
   included do
+    include PgSearch::Model
+
+    # Each uses its table's full-text index on content (idx_fts_reply_content, idx_fts_post_content)
+    content_search = { against: %i(content), using: { tsearch: { dictionary: "english", highlight: { MaxFragments: 10 } } } }
+    pg_search_scope(:search_content, **content_search)
+
+    # Same match, but newest first instead of by ts_rank. Ranking has to re-tokenise every matching reply, which for
+    # very common words takes longer than the statement timeout.
+    pg_search_scope(:search_content_newest_first, ranked_by: "#{table_name}.created_at", **content_search)
+
     belongs_to :character, optional: true
     belongs_to :icon, optional: true
     belongs_to :user, optional: false

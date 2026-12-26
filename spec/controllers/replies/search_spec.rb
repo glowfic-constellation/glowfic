@@ -134,8 +134,9 @@ RSpec.describe RepliesController, 'GET search' do
     end
 
     it "ranks by relevance for ordinary words" do
+      relevant = create(:reply, content: 'seagull seagull seagull seagull', created_at: 2.days.ago)
       get :search, params: { commit: true, subj_content: 'seagull' }
-      expect(assigns(:search_results).to_sql).to include('ts_rank')
+      expect(assigns(:search_results).first).to eq(relevant)
       expect(flash[:notice]).to be_nil
     end
 
@@ -150,7 +151,6 @@ RSpec.describe RepliesController, 'GET search' do
         get :search, params: { commit: true, subj_content: 'seagull' }
 
         expect(assigns(:search_results).to_a).to eq([recent, old])
-        expect(assigns(:search_results).to_sql).not_to include('ts_rank')
         expect(flash[:notice]).to include('sorted newest first')
       end
     end

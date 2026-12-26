@@ -82,6 +82,9 @@
             %tbody
               - @search_results.each do |reply|
                 - klass = cycle('even'.freeze, 'odd'.freeze)
+                - first_post = reply.is_a?(Post)
+                - thread = first_post ? reply : reply.post
+                - permalink = first_post ? post_path(reply) : reply_path(reply, anchor: "reply-#{reply.id}")
                 %tr
                   %td.vtop{class: klass}
                     .post-info-box
@@ -96,11 +99,13 @@
                           .post-screenname= breakable_text(reply.screenname)
                         .post-author= user_mem_link(reply.user_id, reply.username, reply.user_deleted?)
                     .post-edit-box
-                      = link_to reply_path(reply, anchor: "reply-#{reply.id}") do
+                      = link_to permalink do
                         = image_tag "icons/link.png".freeze, title: 'Permalink'.freeze, alt: 'Permalink'.freeze
-                      = link_to stats_post_path(reply.post) do
+                      = link_to stats_post_path(thread) do
                         = image_tag "icons/chart_bar.png".freeze, title: 'View Metadata'.freeze, alt: 'View Metadata'.freeze
-                    %b= link_to reply.post.subject, reply_path(reply, anchor: "reply-#{reply.id}"), title: strip_tags(reply.post.description)
+                    %b= link_to thread.subject, permalink, title: strip_tags(thread.description)
+                    - if first_post
+                      %span.details (first post)
                     .post-content
                       - if params[:subj_content].present?
                         = Glowfic::Sanitizers.written(reply.pg_search_highlight)

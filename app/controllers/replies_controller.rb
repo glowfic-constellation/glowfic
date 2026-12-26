@@ -30,7 +30,7 @@ class RepliesController < WritableController
       flash.now[:error] = "You do not have permission to view this post."
     end
 
-    searcher = Reply::Searcher.new(current_user: current_user, post: @post)
+    searcher = Reply::Searcher.new(current_user: current_user, post: @post, include_posts: true)
     searcher.setup(params)
 
     @users = searcher.users
@@ -54,7 +54,7 @@ class RepliesController < WritableController
       # Postgres drops every word, and a search with no words matches nothing; say so instead of running it.
       @search_results = Reply.none.paginate(page: 1)
       @templates = searcher.templates
-      @audits = []
+      @audits = {}
       @reply_bookmarks = {}
       return
     end
@@ -63,7 +63,7 @@ class RepliesController < WritableController
       @search_results = searcher.search(params, page: page)
       # Run the page query and the total count here rather than lazily in the view, so a statement
       # timeout can be reported to the person searching instead of being a 500 page.
-      @search_results.load
+      @search_results.load if @search_results.is_a?(ActiveRecord::Relation) # combined reply + first post results are already loaded
       @search_results.total_entries
     rescue ActiveRecord::QueryCanceled
       # Logged with a fixed prefix so it can be found in the logs (it no longer raises an error report).
@@ -81,7 +81,7 @@ class RepliesController < WritableController
                            "Add more words or filters to rank by relevance."
     end
     @templates = searcher.templates
-    @audits = []
+    @audits = {}
     @reply_bookmarks = {}
   end
 
