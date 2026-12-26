@@ -698,6 +698,26 @@ RSpec.describe PostsController, 'PUT update' do
     end
 
     context "with author changes" do
+      it "refuses to invite more than the limit of coauthors who haven't replied" do
+        user_post
+        invitees = create_list(:user, Post::MAX_UNJOINED_AUTHORS + 1)
+        expect {
+          put :update, params: { id: user_post.id, post: { subject: 'new subject', unjoined_author_ids: invitees.map(&:id) } }
+        }.not_to change { Post::Author.count }
+        expect(response).to render_template(:edit)
+        expect(flash[:error]).to eq("You can invite at most #{Post::MAX_UNJOINED_AUTHORS} coauthors who haven't replied yet.")
+        expect(user_post.reload.subject).not_to eq('new subject')
+      end
+
+      it "lets a post already over the limit keep its invites" do
+        invitees = create_list(:user, Post::MAX_UNJOINED_AUTHORS + 1)
+        over = create(:post, user: user, unjoined_authors: invitees)
+        put :update, params: { id: over.id, post: { subject: 'kept', unjoined_author_ids: invitees.map(&:id) } }
+        expect(response).to redirect_to(post_url(over))
+        expect(over.reload.subject).to eq('kept')
+        expect(over.unjoined_authors).to match_array(invitees)
+      end
+
       it "correctly updates when adding new authors" do
         user_post
 
